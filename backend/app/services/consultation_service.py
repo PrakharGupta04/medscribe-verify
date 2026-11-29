@@ -345,7 +345,7 @@ def update_soap_draft(
         objective=objective.strip() if objective else "Not documented.",
         assessment=assessment.strip() if assessment else "Not explicitly documented.",
         plan=plan.strip() if plan else "Not documented.",
-        provenance="ai-generated-draft-unverified",
+        provenance="doctor-edited-draft",
         generated_at=generated_at,
         updated_at=now,
     )

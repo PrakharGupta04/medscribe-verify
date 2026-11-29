@@ -176,7 +176,7 @@ export interface SoapDraft {
   objective: string;
   assessment: string;
   plan: string;
-  provenance?: string;
+  provenance?: 'ai-generated-draft-unverified' | 'doctor-edited-draft' | string;
   generated_at?: string | null;
   updated_at?: string | null;
 }

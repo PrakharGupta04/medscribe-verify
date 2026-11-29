@@ -1802,14 +1802,15 @@ function SOAPTab({ consultation, onConsultationUpdated, onGoToTranscript, onGoTo
           <span className="text-base text-amber-700">⚠</span>
           <div>
             <div className="font-semibold flex items-center gap-2 mb-0.5 text-amber-900">
-              <span>AI-Generated · Draft · Unverified</span>
+              <span>{consultation?.soap_draft?.provenance === 'doctor-edited-draft' ? 'Doctor-Edited Draft · Not Finalized' : 'AI-Generated · Draft · Unverified'}</span>
               <span className="px-1.5 py-0.5 bg-amber-200/80 text-amber-900 rounded font-mono text-[10px] uppercase font-semibold">
                 Working Draft Only
               </span>
             </div>
             <p className="text-amber-800 leading-relaxed">
-              This SOAP note is an automated working draft generated from the consultation transcript and extracted facts.
-              It is <strong>unverified</strong> and has <strong>NOT</strong> been reviewed, approved, or signed by a physician.
+              {consultation?.soap_draft?.provenance === 'doctor-edited-draft'
+                ? 'This SOAP note contains doctor edits. It remains a working draft until approved and signed.'
+                : 'This SOAP note is an automated working draft generated from the consultation transcript and extracted facts. It is unverified and has NOT been reviewed, approved, or signed by a physician.'}
             </p>
           </div>
         </div>
@@ -1986,7 +1987,7 @@ function SOAPTab({ consultation, onConsultationUpdated, onGoToTranscript, onGoTo
                 SOAP Working Draft
               </span>
               <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">
-                Unverified Draft
+                {consultation?.soap_draft?.provenance === 'doctor-edited-draft' ? 'Doctor-Edited Draft' : 'Unverified Draft'}
               </span>
               {hasUnsavedChanges && (
                 <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-amber-50 text-amber-700 border border-amber-200">

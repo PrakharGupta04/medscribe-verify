@@ -171,20 +171,22 @@ def get_patient_longitudinal_record(db: Session, patient_id: str) -> Dict[str, A
         elif is_finalized and soap_draft_data:
             # Visit is finalized but no SOAP was saved inside final_record — the
             # draft exists but was not explicitly doctor-approved as final SOAP.
+            draft_prov = soap_draft_data.get("provenance")
             soap_entry = {
                 "subjective": soap_draft_data.get("subjective") or "Not documented",
                 "objective": soap_draft_data.get("objective") or "Not documented",
                 "assessment": soap_draft_data.get("assessment") or "Not documented",
                 "plan": soap_draft_data.get("plan") or "Not documented",
-                "provenance": "ai-generated-draft-unverified",
+                "provenance": "doctor-edited-draft" if draft_prov == "doctor-edited-draft" else "ai-generated-draft-unverified",
             }
         elif soap_draft_data:
+            draft_prov = soap_draft_data.get("provenance")
             soap_entry = {
                 "subjective": soap_draft_data.get("subjective") or "Not documented",
                 "objective": soap_draft_data.get("objective") or "Not documented",
                 "assessment": soap_draft_data.get("assessment") or "Not documented",
                 "plan": soap_draft_data.get("plan") or "Not documented",
-                "provenance": "ai-generated-draft-unverified",
+                "provenance": "doctor-edited-draft" if draft_prov == "doctor-edited-draft" else "ai-generated-draft-unverified",
             }
         else:
             soap_entry = None
@@ -545,6 +547,11 @@ def generate_patient_pdf(db: Session, patient_id: str) -> bytes:
             is_doctor_approved_soap = soap_provenance == "doctor-approved"
             if is_doctor_approved_soap:
                 story.append(Paragraph("SOAP Note (Doctor-Approved Final)", label_style))
+            elif soap_provenance == "doctor-edited-draft":
+                story.append(Paragraph(
+                    "SOAP Note (Doctor-Edited Draft, Not Finalized)",
+                    draft_label_style,
+                ))
             else:
                 story.append(Paragraph(
                     "SOAP Note (AI-Generated Draft — Not Doctor-Approved)",
