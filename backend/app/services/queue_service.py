@@ -65,8 +65,6 @@ def get_queue_list(db: Session) -> QueueListResponse:
     for idx, entry in enumerate(waiting_entries):
         pos = idx + 1
         est_wait = max(5, (pos - 1) * 15 + 10)
-        entry.position = pos
-        entry.wait_time_minutes = est_wait
 
         patient = entry.patient
         intake = (
@@ -115,8 +113,6 @@ def get_queue_list(db: Session) -> QueueListResponse:
                 submitted_at=entry.created_at,
             )
         )
-
-    db.commit()
 
     return QueueListResponse(
         items=items,
