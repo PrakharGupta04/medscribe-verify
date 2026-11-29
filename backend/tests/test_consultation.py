@@ -199,6 +199,7 @@ def test_consultation_voice_transcription_integration(client: TestClient):
     assert get_res.json()["transcript"] == consultation_transcript
 
 
+@pytest.mark.live_llm
 def test_consultation_clinical_extraction(client: TestClient):
     # 1. Create intake session and patient
     s_res = client.post("/api/intake/sessions")
@@ -337,6 +338,7 @@ def test_consultation_extraction_error_preserves_transcript_and_data(client: Tes
     assert get_res.json()["transcript"] == raw_transcript
 
 
+@pytest.mark.live_llm
 def test_consultation_hindi_clinical_extraction_fidelity(client: TestClient):
     # 1. Create intake session and patient
     s_res = client.post("/api/intake/sessions")
@@ -463,6 +465,7 @@ def test_soap_draft_empty_transcript_and_missing_extraction_protection(client: T
     assert get_res.json()["soap_draft"] is None
 
 
+@pytest.mark.live_llm
 def test_soap_generation_english_and_absence_fidelity(client: TestClient):
     # 1. Create patient and consultation
     s_res = client.post("/api/intake/sessions")
@@ -521,6 +524,7 @@ def test_soap_generation_english_and_absence_fidelity(client: TestClient):
     assert soap["provenance"] == "ai-generated-draft-unverified"
 
 
+@pytest.mark.live_llm
 def test_soap_generation_hindi_normalization(client: TestClient):
     # 1. Create patient and consultation
     s_res = client.post("/api/intake/sessions")
@@ -575,6 +579,7 @@ def test_soap_generation_hindi_normalization(client: TestClient):
     assert soap["plan"] == "Not documented."
 
 
+@pytest.mark.live_llm
 def test_soap_presence_fidelity_explicit_diagnosis_and_plan(client: TestClient):
     # 1. Create patient and consultation
     s_res = client.post("/api/intake/sessions")
@@ -673,6 +678,7 @@ def test_soap_generation_failure_preserves_existing_data(client: TestClient, mon
     assert get_res.json()["soap_draft"] is None
 
 
+@pytest.mark.live_llm
 def test_soap_draft_persistence_and_update(client: TestClient):
     # 1. Create patient and consultation
     s_res = client.post("/api/intake/sessions")

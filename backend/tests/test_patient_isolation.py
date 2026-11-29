@@ -37,6 +37,7 @@ def test_new_patient_has_zero_previous_visits(client: TestClient):
     assert visits == [], "New patient must have zero previous visits"
 
 
+@pytest.mark.live_llm
 def test_patient_history_isolation_between_patients(client: TestClient):
     """
     2. Patient A's history must never appear for Patient B.
@@ -144,6 +145,7 @@ def test_patient_history_isolation_between_patients(client: TestClient):
     assert not any("penicillin" in item.get("substance", "").lower() for item in ext_data_b.get("allergies", []))
 
 
+@pytest.mark.live_llm
 def test_patient_can_have_multiple_visits_independently(client: TestClient):
     """
     3. Patient A can have multiple visits.
@@ -256,6 +258,7 @@ def test_patient_can_have_multiple_visits_independently(client: TestClient):
     assert "tension headache" not in soap_v2["soap_draft"]["assessment"].lower()
 
 
+@pytest.mark.live_llm
 def test_new_patient_does_not_inherit_demo_history(client: TestClient):
     """
     7. A new patient cannot inherit demo/seed historical records.

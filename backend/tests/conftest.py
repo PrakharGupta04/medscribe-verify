@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -57,3 +58,46 @@ def client():
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def fake_llm(monkeypatch):
+    from backend.app.schemas.consultation import (
+        ClinicalExtraction,
+        ExtractedSymptom,
+        ExtractedMedication,
+        ExtractedAllergy,
+        SoapDraft,
+    )
+    from backend.app.services import extraction_service, soap_service
+
+    def fake_extract(transcript):
+        now = datetime.now(timezone.utc)
+        return ClinicalExtraction(
+            symptoms=[ExtractedSymptom(name="Fever", duration="3 days")],
+            medical_history=["Hypertension"],
+            medications=[ExtractedMedication(name="Paracetamol", dose="500mg", frequency="twice daily", status="active")],
+            allergies=[ExtractedAllergy(substance="Penicillin", reaction="rash")],
+            observations=["BP 120/80"],
+            diagnoses=["Viral infection"],
+            plan=["Rest and hydration"],
+            negative_findings=["No vomiting"],
+            provenance="ai-extracted",
+            extracted_at=now,
+        )
+
+    def fake_soap(transcript, clinical_data):
+        now = datetime.now(timezone.utc)
+        return SoapDraft(
+            subjective="Patient reports fever for 3 days.",
+            objective="BP 120/80.",
+            assessment="Viral infection.",
+            plan="Rest and hydration.",
+            provenance="ai-generated-draft-unverified",
+            generated_at=now,
+            updated_at=now,
+        )
+
+    monkeypatch.setattr(extraction_service, "extract_clinical_facts_groq", fake_extract)
+    monkeypatch.setattr(soap_service, "generate_soap_draft_groq", fake_soap)
+    return {"extract": fake_extract, "soap": fake_soap}

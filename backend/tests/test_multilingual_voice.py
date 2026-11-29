@@ -24,6 +24,7 @@ def test_is_hindi_or_hinglish():
     assert is_hindi_or_hinglish("Sulfa dawai se allergic reaction hota hai")
 
 
+@pytest.mark.live_llm
 def test_normalize_to_clinical_english():
     # English stays English
     en_input = "Penicillin allergy with mild skin rash"
@@ -79,6 +80,7 @@ def test_english_text_to_english_doctor_summary(client: TestClient):
     assert "bright fluorescent light" in summary["additional_notes"]
 
 
+@pytest.mark.live_llm
 def test_hindi_text_to_english_doctor_summary(client: TestClient):
     # 1. Create session
     s_res = client.post("/api/intake/sessions")
@@ -125,6 +127,7 @@ def test_hindi_text_to_english_doctor_summary(client: TestClient):
     assert "पैरासिटामोल" in draft["medications"]
 
 
+@pytest.mark.live_llm
 def test_hinglish_text_to_english_doctor_summary(client: TestClient):
     # 1. Create session
     s_res = client.post("/api/intake/sessions")
