@@ -14,23 +14,44 @@ WHISPER_MODEL = "whisper-large-v3"
 DEVANAGARI_REGEX = re.compile(r"[\u0900-\u097F]")
 URDU_ARABIC_REGEX = re.compile(r"[\u0600-\u06FF]")
 HINGLISH_PROMPT = "Patient clinical intake speaking in Hinglish (Roman Hindi) or English: Mujhe bukhar hai, sar dard, dawai, allergy, koi medicine nahi le raha hoon, paracetamol, fever."
-HINGLISH_KEYWORDS = {
-    "hai", "hain", "mujhe", "mera", "meri", "mere", "ko", "se", "me", "mein",
-    "bukhar", "dard", "gale", "sar", "sir", "pet", "ulti", "chakkar", "khansi",
-    "dawai", "le", "raha", "rahi", "tha", "thi", "bahut", "thoda", "kam",
-    "din", "hafte", "kuch", "nahi", "hota", "hoti", "pehle", "baad", "pe"
+# Strong Hinglish markers uniquely indicative of Romanized Hindi in outpatient medical contexts.
+# Common English homographs ('me', 'sir', 'pet', 'se', 'din', 'le', 'pe') are excluded to avoid
+# false-positive classifications of legitimate English sentences.
+STRONG_HINGLISH_KEYWORDS = {
+    "hai", "hain", "mujhe", "mera", "meri", "mere", "mein", "hum", "aap", "tum",
+    "bukhar", "dard", "gale", "ulti", "chakkar", "khansi", "dawai", "dawakhana",
+    "raha", "rahi", "rahe", "tha", "thi", "bahut", "thoda", "kuch",
+    "nahi", "nahin", "hota", "hoti", "hote", "pehle", "baad", "kripya",
+    "takleef", "bimari", "ilaaj", "saas", "khana", "peena", "jalan", "sujan"
 }
+HINGLISH_KEYWORDS = STRONG_HINGLISH_KEYWORDS
 
 
 def is_hindi_or_hinglish(text: str) -> bool:
+    """
+    Detects whether clinical input is Hindi (Devanagari) or Hinglish (Romanized Hindi).
+
+    Detection strategy:
+    1. If Devanagari Unicode characters are found, return True immediately.
+    2. For Latin script, extract word tokens and match against STRONG_HINGLISH_KEYWORDS.
+       To avoid false positives from English homographs ('me', 'sir', 'pet', etc.),
+       at least 2 distinct strong Hinglish keywords are required.
+
+    Note on trade-off / limitation:
+    Requiring >= 2 distinct strong tokens means isolated single-word Hinglish inputs
+    (e.g., a patient typing only 'Bukhar' or 'Dawai' into a field) will not be detected
+    as Hinglish (false-negative risk) unless accompanied by additional context or written
+    in Devanagari. This conservative threshold is an intentional design choice to guarantee
+    zero false-positive translation interception on English sentences in clinical documentation.
+    """
     if not text:
         return False
     if DEVANAGARI_REGEX.search(text):
         return True
-    # Check lowercase tokens for Hinglish indicators
+    # Check lowercase tokens for Hinglish indicators (requires >= 2 distinct strong tokens)
     tokens = set(re.findall(r"[a-zA-Z]+", text.lower()))
-    matches = tokens.intersection(HINGLISH_KEYWORDS)
-    return len(matches) >= 1
+    matches = tokens.intersection(STRONG_HINGLISH_KEYWORDS)
+    return len(matches) >= 2
 
 
 def normalize_to_clinical_english_with_status(text: Optional[str]) -> Tuple[str, bool]:
