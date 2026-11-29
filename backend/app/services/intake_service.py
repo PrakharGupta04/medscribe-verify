@@ -27,8 +27,16 @@ def utc_now() -> datetime:
 
 
 def generate_next_mrn(db: Session) -> str:
-    count = db.query(func.count(Patient.id)).scalar() or 0
-    return f"MRN-2026-{count + 1:04d}"
+    year = datetime.now(timezone.utc).year
+    prefix = f"MRN-{year}-"
+    mrn_records = db.query(Patient.mrn).filter(Patient.mrn.like(f"{prefix}%")).all()
+    max_suffix = 0
+    for (mrn_val,) in mrn_records:
+        if mrn_val and mrn_val.startswith(prefix):
+            suffix_part = mrn_val[len(prefix):]
+            if suffix_part.isdigit():
+                max_suffix = max(max_suffix, int(suffix_part))
+    return f"{prefix}{max_suffix + 1:04d}"
 
 
 def create_session(db: Session) -> SessionCreateResponse:
@@ -154,18 +162,26 @@ def submit_intake(
     submitted_gender = req.gender.strip() if req.gender and req.gender.strip() else None
 
     if not patient:
-        mrn = generate_next_mrn(db)
-        patient = Patient(
-            mrn=mrn,
-            name=req.name.strip(),
-            dob=req.dob.strip() if req.dob else None,
-            phone=req.phone.strip() if req.phone else None,
-            gender=submitted_gender or "Not documented",
-            created_at=now,
-            updated_at=now,
-        )
-        db.add(patient)
-        db.flush()
+        from sqlalchemy.exc import IntegrityError
+        for attempt in range(3):
+            mrn = generate_next_mrn(db)
+            patient = Patient(
+                mrn=mrn,
+                name=req.name.strip(),
+                dob=req.dob.strip() if req.dob else None,
+                phone=req.phone.strip() if req.phone else None,
+                gender=submitted_gender or "Not documented",
+                created_at=now,
+                updated_at=now,
+            )
+            try:
+                with db.begin_nested():
+                    db.add(patient)
+                    db.flush()
+                break
+            except IntegrityError:
+                if attempt == 2:
+                    raise
     else:
         patient.updated_at = now
         if req.dob and not patient.dob:
