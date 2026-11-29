@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,35 +14,33 @@ from backend.app.core.config import settings
 from backend.app.db.base import Base
 from backend.app.db.session import engine
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-# Initialize SQLite database tables
-Base.metadata.create_all(bind=engine)
 
-
-def ensure_schema_migrations():
-    """Ensures additive columns exist on existing SQLite databases without requiring full migrations."""
+def add_column_if_missing(conn, table: str, column: str, ddl: str) -> bool:
     from sqlalchemy import text
+    result = conn.execute(text(f"PRAGMA table_info({table})")).fetchall()
+    col_names = [row[1] for row in result]
+    if col_names and column not in col_names:
+        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+        return True
+    return False
+
+
+def ensure_schema_migrations(target_engine=None):
+    """Ensures additive columns exist on existing SQLite databases without requiring full migrations."""
+    eng = target_engine or engine
     try:
-        with engine.begin() as conn:
-            result = conn.execute(text("PRAGMA table_info(consultations)")).fetchall()
-            col_names = [row[1] for row in result]
-            if col_names and "extracted_clinical_data" not in col_names:
-                conn.execute(text("ALTER TABLE consultations ADD COLUMN extracted_clinical_data TEXT"))
-            if col_names and "soap_draft" not in col_names:
-                conn.execute(text("ALTER TABLE consultations ADD COLUMN soap_draft TEXT"))
-            if col_names and "verification_results" not in col_names:
-                conn.execute(text("ALTER TABLE consultations ADD COLUMN verification_results TEXT"))
-            if col_names and "comparison_results" not in col_names:
-                conn.execute(text("ALTER TABLE consultations ADD COLUMN comparison_results TEXT"))
-            if col_names and "final_record" not in col_names:
-                conn.execute(text("ALTER TABLE consultations ADD COLUMN final_record TEXT"))
-            if col_names and "finalized_at" not in col_names:
-                conn.execute(text("ALTER TABLE consultations ADD COLUMN finalized_at TIMESTAMP"))
+        with eng.begin() as conn:
+            add_column_if_missing(conn, "consultations", "extracted_clinical_data", "TEXT")
+            add_column_if_missing(conn, "consultations", "soap_draft", "TEXT")
+            add_column_if_missing(conn, "consultations", "verification_results", "TEXT")
+            add_column_if_missing(conn, "consultations", "comparison_results", "TEXT")
+            add_column_if_missing(conn, "consultations", "final_record", "TEXT")
+            add_column_if_missing(conn, "consultations", "finalized_at", "TIMESTAMP")
     except Exception:
-        pass
-
-
-ensure_schema_migrations()
+        logger.exception("Failed to run additive schema migrations")
 
 
 @asynccontextmanager
