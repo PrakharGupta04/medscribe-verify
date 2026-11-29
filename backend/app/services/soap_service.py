@@ -2,7 +2,7 @@ import json
 import re
 import time
 from datetime import datetime, timezone
-from typing import Optional
+from typing import List, Optional
 import httpx
 
 from backend.app.core.config import settings
@@ -15,6 +15,26 @@ SOAP_MAX_TOKENS = 750
 SENTINEL_OBJECTIVE = "Not documented."
 SENTINEL_ASSESSMENT = "Not explicitly documented."
 SENTINEL_PLAN = "Not documented."
+
+
+def has_term(text_lower: str, terms: List[str]) -> bool:
+    """Checks whether any term in terms appears with word boundaries in text_lower."""
+    if not text_lower:
+        return False
+    tl = text_lower.lower()
+    for term in terms:
+        t = term.strip().lower()
+        if not t:
+            continue
+        if t == "temp":
+            pattern = r"\btemp(?:erature)?\b"
+        elif t.endswith(":"):
+            pattern = r"\b" + re.escape(t)
+        else:
+            pattern = r"\b" + re.escape(t) + r"\b"
+        if re.search(pattern, tl):
+            return True
+    return False
 
 
 def utc_now() -> datetime:
@@ -150,9 +170,9 @@ def generate_soap_draft_groq(
             or "not documented" in obj_lower
             or len(clinical_data.observations) == 0
         ):
-            has_explicit_exam = any(
-                term in cleaned_transcript.lower()
-                for term in ["blood pressure", "bp", "pulse", "heart rate", "exam:", "examination:", "temperature:"]
+            has_explicit_exam = has_term(
+                cleaned_transcript.lower(),
+                ["blood pressure", "bp", "pulse", "heart rate", "exam:", "examination:", "temperature:"]
             )
             if not has_explicit_exam and len(clinical_data.observations) == 0:
                 objective = SENTINEL_OBJECTIVE

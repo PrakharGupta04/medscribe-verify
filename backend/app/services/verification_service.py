@@ -53,8 +53,9 @@ def find_matching_snippet(claim: str, text: str) -> Optional[str]:
         if not sent_clean:
             continue
         sent_lower = sent_clean.lower()
-        matches = sum(1 for w in words if w in sent_lower)
-        content_matches = sum(1 for w in content_words if w in sent_lower)
+        sent_tokens = set(re.findall(r"\b[a-zA-Z0-9]+\b", sent_lower))
+        matches = sum(1 for w in words if w in sent_tokens)
+        content_matches = sum(1 for w in content_words if w in sent_tokens)
 
         # Allow content_matches >= 2, or for concise claims (<= 2 content words), require at least 1 content word match (e.g. 'vomiting')
         is_candidate = (content_matches >= 2) or (len(content_words) <= 2 and content_matches >= 1)
@@ -95,6 +96,26 @@ def best_sentence_overlap(claim: str, transcript: str) -> Optional[Tuple[str, in
     if best_sentence is None:
         return None
     return best_sentence, best_matched, len(content_words)
+
+
+def has_term(text_lower: str, terms: List[str]) -> bool:
+    """Checks whether any term in terms appears with word boundaries in text_lower."""
+    if not text_lower:
+        return False
+    tl = text_lower.lower()
+    for term in terms:
+        t = term.strip().lower()
+        if not t:
+            continue
+        if t == "temp":
+            pattern = r"\btemp(?:erature)?\b"
+        elif t.endswith(":"):
+            pattern = r"\b" + re.escape(t)
+        else:
+            pattern = r"\b" + re.escape(t) + r"\b"
+        if re.search(pattern, tl):
+            return True
+    return False
 
 
 def verify_soap_claims(
@@ -216,9 +237,9 @@ def verify_soap_claims(
         or obj_text.lower() in {"none", "n/a", "not documented."}
     ):
         # Absence verification: verify that no vitals or exam findings exist
-        has_vitals_in_transcript = any(
-            v in t_lower
-            for v in ["blood pressure", "bp", "pulse", "heart rate", "temperature", "temp", "spo2", "saturation", "exam:", "examination:"]
+        has_vitals_in_transcript = has_term(
+            t_lower,
+            ["blood pressure", "bp", "pulse", "heart rate", "temperature", "temp", "spo2", "saturation", "exam:", "examination:"]
         )
         has_extracted_obs = len(clinical_data.observations) > 0
 

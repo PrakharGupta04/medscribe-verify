@@ -634,6 +634,7 @@ def test_soap_presence_fidelity_explicit_diagnosis_and_plan(client: TestClient):
     assert "amoxicillin" in soap["plan"].lower()
 
 
+@pytest.mark.live_llm
 def test_soap_generation_failure_preserves_existing_data(client: TestClient, monkeypatch):
     # 1. Create patient, consultation, transcript, and extraction
     s_res = client.post("/api/intake/sessions")
