@@ -26,7 +26,7 @@ def download_patient_record_pdf(
     patient_record = record_service.get_patient_longitudinal_record(db, patient_id)
     mrn = patient_record["patient"]["mrn"]
 
-    pdf_bytes = record_service.generate_patient_pdf(db, patient_id)
+    pdf_bytes = record_service.generate_patient_pdf(db, patient_id, record=patient_record)
 
     safe_mrn = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in mrn)
     filename = f"medscribe-{safe_mrn}-record.pdf"

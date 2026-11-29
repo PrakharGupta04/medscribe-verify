@@ -283,7 +283,11 @@ def get_patient_longitudinal_record(db: Session, patient_id: str) -> Dict[str, A
 # PDF generation
 # ---------------------------------------------------------------------------
 
-def generate_patient_pdf(db: Session, patient_id: str) -> bytes:
+def generate_patient_pdf(
+    db: Session,
+    patient_id: str,
+    record: Optional[Dict[str, Any]] = None,
+) -> bytes:
     """
     Generate a longitudinal patient record PDF and return it as bytes.
     Uses reportlab. Raises HTTP 404 if patient not found, HTTP 400 if no records.
@@ -291,7 +295,8 @@ def generate_patient_pdf(db: Session, patient_id: str) -> bytes:
     All dynamic text is HTML-escaped before insertion into Paragraph markup to
     prevent special characters from breaking the ReportLab XML parser.
     """
-    record = get_patient_longitudinal_record(db, patient_id)
+    if record is None:
+        record = get_patient_longitudinal_record(db, patient_id)
 
     if record["total_visits"] == 0:
         raise HTTPException(
@@ -618,9 +623,9 @@ def generate_patient_pdf(db: Session, patient_id: str) -> bytes:
 
         # Diagnoses
         if visit["diagnoses"]:
-            story.append(Paragraph("Diagnoses / Assessment", label_style))
+            story.append(Paragraph("Diagnoses / Assessment (AI-Extracted, Unverified)", label_style))
             for d in visit["diagnoses"]:
-                story.append(Paragraph(f"\u2022 {_esc(d)}", body_style))
+                story.append(Paragraph(f"\u2022 {_esc(d)} (AI-Extracted, Unverified)", body_style))
 
         # Verification summary
         if visit["verification_summary"]:
