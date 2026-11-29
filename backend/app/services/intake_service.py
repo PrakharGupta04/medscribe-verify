@@ -150,14 +150,24 @@ def submit_intake(
     if not patient and req.mrn:
         patient = db.query(Patient).filter(Patient.mrn == req.mrn.strip()).first()
     if not patient and req.name and req.phone:
-        patient = (
+        candidates = (
             db.query(Patient)
             .filter(
                 Patient.name == req.name.strip(),
                 Patient.phone == req.phone.strip(),
             )
-            .first()
+            .all()
         )
+        req_dob = req.dob.strip() if req.dob else None
+        for cand in candidates:
+            cand_dob = cand.dob.strip() if cand.dob else None
+            if req_dob and cand_dob:
+                if req_dob == cand_dob:
+                    patient = cand
+                    break
+            else:
+                patient = cand
+                break
 
     submitted_gender = req.gender.strip() if req.gender and req.gender.strip() else None
 
