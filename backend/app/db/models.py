@@ -28,7 +28,7 @@ class Patient(Base):
     name = Column(String(128), nullable=False)
     dob = Column(String(32), nullable=True)
     phone = Column(String(32), nullable=True)
-    gender = Column(String(32), nullable=True, default="Not specified")
+    gender = Column(String(32), nullable=True, default="Not documented")
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
 
