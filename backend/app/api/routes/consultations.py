@@ -97,7 +97,7 @@ def update_consultation_transcript(
 
 
 @router.post("/{consultation_id}/diarize", response_model=DiarizationProposal)
-async def diarize_consultation_audio(
+def diarize_consultation_audio(
     consultation_id: str,
     audio: UploadFile = File(...),
     language: Optional[str] = Form(None),
@@ -126,7 +126,7 @@ async def diarize_consultation_audio(
             detail="Cannot diarize audio for a finalized consultation.",
         )
 
-    content = await audio.read()
+    content = audio.file.read()
     if not content or len(content) == 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
