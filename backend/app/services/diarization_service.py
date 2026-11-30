@@ -244,10 +244,96 @@ def segments_to_transcript(segments: List[Union[dict, Any]]) -> str:
     return "\n".join(lines)
 
 
+def build_label_units(
+    segments: List[Union[dict, Any]],
+    min_words: int = 3,
+    min_seconds: float = 1.0,
+    max_gap: float = 1.5,
+) -> List[Dict[str, Any]]:
+    """
+    Merge consecutive tiny fragments before role labeling.
+    A unit is extended with the next segment if the earlier unit is shorter than
+    min_words words or min_seconds, and the gap to the next segment is at most max_gap seconds.
+    If timestamps are missing on either segment, segments are not merged.
+    Each unit retains the list of original segment ids and segment indices.
+    """
+    if not segments:
+        return []
+
+    units: List[Dict[str, Any]] = []
+
+    def _get_seg_id(s: Any, idx: int) -> str:
+        val = _get_val(s, "id")
+        return str(val) if val is not None else f"seg-{idx + 1}"
+
+    first_text = str(_get_val(segments[0], "text", "")).strip()
+    first_st = _get_val(segments[0], "start", None)
+    first_en = _get_val(segments[0], "end", None)
+    first_start = float(first_st) if first_st is not None else None
+    first_end = float(first_en) if first_en is not None else None
+    first_id = _get_seg_id(segments[0], 0)
+
+    current_unit: Dict[str, Any] = {
+        "text": first_text,
+        "start": first_start,
+        "end": first_end,
+        "segment_ids": [first_id],
+        "segment_indices": [0],
+    }
+
+    for idx in range(1, len(segments)):
+        s = segments[idx]
+        nxt_text = str(_get_val(s, "text", "")).strip()
+        nxt_st = _get_val(s, "start", None)
+        nxt_en = _get_val(s, "end", None)
+        nxt_start = float(nxt_st) if nxt_st is not None else None
+        nxt_end = float(nxt_en) if nxt_en is not None else None
+        nxt_id = _get_seg_id(s, idx)
+
+        has_timing = (
+            current_unit["start"] is not None
+            and current_unit["end"] is not None
+            and nxt_start is not None
+            and nxt_end is not None
+        )
+
+        should_merge = False
+        if has_timing:
+            word_count = len(current_unit["text"].split()) if current_unit["text"] else 0
+            duration = current_unit["end"] - current_unit["start"]
+            is_earlier_tiny = (word_count < min_words) or (duration < min_seconds)
+            gap = nxt_start - current_unit["end"]
+            should_merge = is_earlier_tiny and (gap <= max_gap)
+
+        if should_merge:
+            current_unit["end"] = nxt_end
+            if nxt_text:
+                current_unit["text"] = (
+                    f"{current_unit['text']} {nxt_text}".strip()
+                    if current_unit["text"]
+                    else nxt_text
+                )
+            current_unit["segment_ids"].append(nxt_id)
+            current_unit["segment_indices"].append(idx)
+        else:
+            units.append(current_unit)
+            current_unit = {
+                "text": nxt_text,
+                "start": nxt_start,
+                "end": nxt_end,
+                "segment_ids": [nxt_id],
+                "segment_indices": [idx],
+            }
+
+    units.append(current_unit)
+    return units
+
+
 def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
     """
     Assign clinical dialogue roles ('doctor', 'patient', 'unknown') to transcript segments
     using Groq LLM based on clinical context and dialogue cues.
+    Merges tiny fragments into units before LLM labeling and fans out assigned roles to original segments.
     Retries once on malformed/invalid response, then falls back to 'unknown'.
     """
     if not segments:
@@ -259,10 +345,18 @@ def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
         logger.warning("GROQ_API_KEY is not configured; assigning 'unknown' roles.")
         return fallback
 
+    units = build_label_units(segments)
     items = [
-        {"i": idx, "text": str(_get_val(s, "text", "")).strip()}
-        for idx, s in enumerate(segments)
+        {"i": idx, "text": u["text"]}
+        for idx, u in enumerate(units)
     ]
+
+    def _fan_out(unit_roles: List[str]) -> List[str]:
+        roles = ["unknown"] * len(segments)
+        for u, role in zip(units, unit_roles):
+            for orig_idx in u["segment_indices"]:
+                roles[orig_idx] = role
+        return roles
 
     system_prompt = (
         "You are an expert clinical dialogue speaker identifier.\n"
@@ -336,7 +430,7 @@ def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
         if not isinstance(parsed, list):
             return None
 
-        expected_count = len(segments)
+        expected_count = len(units)
         role_map: Dict[int, str] = {}
         valid_roles = {"doctor", "patient", "unknown"}
 
@@ -363,7 +457,7 @@ def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
     if raw:
         validated = _parse_and_validate(raw)
         if validated is not None:
-            return validated
+            return _fan_out(validated)
 
     # Retry once on failure / invalid output
     logger.warning("First attempt at text-LLM role assignment failed or was invalid. Retrying once...")
@@ -371,7 +465,7 @@ def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
     if raw_retry:
         validated_retry = _parse_and_validate(raw_retry)
         if validated_retry is not None:
-            return validated_retry
+            return _fan_out(validated_retry)
 
     logger.warning("Text-LLM role assignment failed after retry; falling back to 'unknown'.")
     return fallback
