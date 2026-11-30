@@ -1,0 +1,13 @@
+# Optional dependencies for acoustic speaker diarization using pyannote.audio.
+# To use pyannote:
+# 1. Accept user conditions for pyannote/speaker-diarization-community-1 on Hugging Face:
+#    https://huggingface.co/pyannote/speaker-diarization-community-1
+# 2. Accept conditions for pyannote/segmentation-3.0:
+#    https://huggingface.co/pyannote/segmentation-3.0
+# 3. Create a Hugging Face user access token (read permission) and set HF_TOKEN in .env.
+# 4. Install ffmpeg on your system PATH.
+# 5. Install these dependencies: pip install -r requirements-diarization.txt
+
+pyannote.audio>=3.1.0
+torch>=2.0.0
+torchaudio>=2.0.0

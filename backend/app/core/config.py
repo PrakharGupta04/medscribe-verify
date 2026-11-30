@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     DEFAULT_DOCTOR_NAME: str = "Attending Physician"
 
+    # Speaker Diarization
+    DIARIZATION_BACKEND: str = "text_llm"
+    HF_TOKEN: str = ""
+    DIARIZATION_MODEL: str = "pyannote/speaker-diarization-community-1"
+    DIARIZATION_MAX_AUDIO_MB: int = 24
+    DIARIZATION_NUM_SPEAKERS: int = 2
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
