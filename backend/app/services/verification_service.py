@@ -98,14 +98,28 @@ def best_sentence_overlap(claim: str, transcript: str) -> Optional[Tuple[str, in
     return best_sentence, best_matched, len(content_words)
 
 
-NEGATION_SINGLE_WORDS = {"no", "not", "denies", "denied", "without", "never", "none", "nil", "dont", "doesnt"}
+NEGATION_SINGLE_WORDS = {
+    "no",
+    "not",
+    "denies",
+    "denied",
+    "deny",
+    "denying",
+    "denial",
+    "without",
+    "never",
+    "none",
+    "nil",
+    "dont",
+    "doesnt",
+}
 
 
 def polarity(text: str) -> str:
     """
     Returns 'negative' if text contains a negation cue within 4 tokens before
     a matched content word, else 'positive'.
-    Cues: no, not, denies, denied, without, never, none, nil, 'do not', 'don't', 'does not'.
+    Cues: no, not, denies, denied, deny, denying, denial, without, never, none, nil, 'do not', 'don't', 'does not'.
     """
     if not text:
         return "positive"
