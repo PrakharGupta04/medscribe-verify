@@ -3,7 +3,17 @@ Speaker Diarization Service: Aligning acoustic speaker turns, role assignment,
 and transcript assembly.
 """
 
+import json
+import logging
+import re
+import time
 from typing import Any, Dict, List, Optional, Tuple, Union
+import httpx
+
+from backend.app.core.config import settings
+from backend.app.services.extraction_service import GROQ_CHAT_URL, EXTRACTION_MODEL
+
+logger = logging.getLogger(__name__)
 
 
 def _get_val(obj: Any, key: str, default: Any = None) -> Any:
@@ -220,3 +230,137 @@ def segments_to_transcript(segments: List[Union[dict, Any]]) -> str:
             prefix = "Speaker"
         lines.append(f"{prefix}: {text}")
     return "\n".join(lines)
+
+
+def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
+    """
+    Assign clinical dialogue roles ('doctor', 'patient', 'unknown') to transcript segments
+    using Groq LLM based on clinical context and dialogue cues.
+    Retries once on malformed/invalid response, then falls back to 'unknown'.
+    """
+    if not segments:
+        return []
+
+    fallback = ["unknown"] * len(segments)
+
+    if not settings.GROQ_API_KEY:
+        logger.warning("GROQ_API_KEY is not configured; assigning 'unknown' roles.")
+        return fallback
+
+    items = [
+        {"i": idx, "text": str(_get_val(s, "text", "")).strip()}
+        for idx, s in enumerate(segments)
+    ]
+
+    system_prompt = (
+        "You are an expert clinical dialogue speaker identifier.\n"
+        "Given a numbered list of dialogue utterances from an outpatient consultation transcript, "
+        "assign each utterance index to one role: 'doctor', 'patient', or 'unknown'.\n"
+        "Guidelines:\n"
+        "- 'doctor': asks clinical questions, takes history, gives instructions, explains diagnoses, orders tests, or discusses treatment plans.\n"
+        "- 'patient': describes symptoms, feelings, personal medical history, answers doctor questions, or asks for help.\n"
+        "- Speech may be in English, Hindi (Devanagari), or Hinglish (Roman Hindi).\n"
+        "- If an utterance is ambiguous, greeting without clinical context, or uncertain, assign 'unknown'.\n"
+        "You MUST return ONLY a JSON array of objects with keys 'i' (integer index) and 'role' (strictly one of: 'doctor', 'patient', 'unknown').\n"
+        "Example format:\n"
+        '[{"i": 0, "role": "doctor"}, {"i": 1, "role": "patient"}]'
+    )
+
+    payload = {
+        "model": EXTRACTION_MODEL,
+        "temperature": 0.0,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {
+                "role": "user",
+                "content": f"Assign clinical roles to these transcript segments:\n\n{json.dumps(items, ensure_ascii=False)}\n\nJSON Output:",
+            },
+        ],
+    }
+
+    def _call_groq() -> Optional[str]:
+        for attempt in range(4):
+            with httpx.Client(timeout=30.0) as client:
+                resp = client.post(
+                    GROQ_CHAT_URL,
+                    headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
+                    json=payload,
+                )
+            if resp.status_code == 429 and attempt < 3:
+                wait_sec = 4.0 + (attempt * 2.0)
+                try:
+                    err_data = resp.json()
+                    err_msg = err_data.get("error", {}).get("message", "")
+                    match = re.search(r"try again in ([0-9.]+)s", err_msg)
+                    if match:
+                        wait_sec = float(match.group(1)) + 0.5
+                except Exception:
+                    pass
+                time.sleep(wait_sec)
+                continue
+            if resp.status_code == 200:
+                try:
+                    data = resp.json()
+                    return data["choices"][0]["message"]["content"].strip()
+                except Exception:
+                    return None
+            return None
+        return None
+
+    def _parse_and_validate(raw_content: str) -> Optional[List[str]]:
+        if not raw_content:
+            return None
+        content = raw_content.strip()
+        if content.startswith("```"):
+            content = re.sub(r"^```(?:json)?\s*", "", content)
+            content = re.sub(r"\s*```$", "", content)
+        content = content.strip()
+
+        try:
+            parsed = json.loads(content)
+        except Exception:
+            return None
+
+        if not isinstance(parsed, list):
+            return None
+
+        expected_count = len(segments)
+        role_map: Dict[int, str] = {}
+        valid_roles = {"doctor", "patient", "unknown"}
+
+        for item in parsed:
+            if not isinstance(item, dict):
+                return None
+            idx = item.get("i")
+            role = item.get("role")
+            if not isinstance(idx, int) or idx < 0 or idx >= expected_count:
+                return None
+            if idx in role_map:
+                return None
+            if not isinstance(role, str) or role.lower() not in valid_roles:
+                return None
+            role_map[idx] = role.lower()
+
+        if len(role_map) != expected_count:
+            return None
+
+        return [role_map[i] for i in range(expected_count)]
+
+    # Attempt 1
+    raw = _call_groq()
+    if raw:
+        validated = _parse_and_validate(raw)
+        if validated is not None:
+            return validated
+
+    # Retry once on failure / invalid output
+    logger.warning("First attempt at text-LLM role assignment failed or was invalid. Retrying once...")
+    raw_retry = _call_groq()
+    if raw_retry:
+        validated_retry = _parse_and_validate(raw_retry)
+        if validated_retry is not None:
+            return validated_retry
+
+    logger.warning("Text-LLM role assignment failed after retry; falling back to 'unknown'.")
+    return fallback
+
