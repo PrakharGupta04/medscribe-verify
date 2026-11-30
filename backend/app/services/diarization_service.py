@@ -329,7 +329,10 @@ def build_label_units(
     return units
 
 
-def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
+def assign_roles_text_llm(
+    segments: List[Union[dict, Any]],
+    language: Optional[str] = None,
+) -> List[str]:
     """
     Assign clinical dialogue roles ('doctor', 'patient', 'unknown') to transcript segments
     using Groq LLM based on clinical context and dialogue cues.
@@ -358,18 +361,57 @@ def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
                 roles[orig_idx] = role
         return roles
 
+    lang_line = f"Language hint: The dialogue is expected to be in {language}." if language else "No explicit language hint provided."
+
     system_prompt = (
-        "You are an expert clinical dialogue speaker identifier.\n"
-        "Given a numbered list of dialogue utterances from an outpatient consultation transcript, "
-        "assign each utterance index to one role: 'doctor', 'patient', or 'unknown'.\n"
-        "Guidelines:\n"
-        "- 'doctor': asks clinical questions, takes history, gives instructions, explains diagnoses, orders tests, or discusses treatment plans.\n"
-        "- 'patient': describes symptoms, feelings, personal medical history, answers doctor questions, or asks for help.\n"
-        "- Speech may be in English, Hindi (Devanagari), or Hinglish (Roman Hindi).\n"
-        "- If an utterance is ambiguous, greeting without clinical context, or uncertain, assign 'unknown'.\n"
-        "You MUST return ONLY a JSON array of objects with keys 'i' (integer index) and 'role' (strictly one of: 'doctor', 'patient', 'unknown').\n"
-        "Example format:\n"
-        '[{"i": 0, "role": "doctor"}, {"i": 1, "role": "patient"}]'
+        "You are an expert clinical dialogue speaker identifier in an outpatient healthcare setting.\n"
+        "Your task is to assign each numbered utterance in a consultation transcript to one of three roles: 'doctor', 'patient', or 'unknown'.\n\n"
+        "LANGUAGES & CLINICAL CONTEXT:\n"
+        "- The transcript may be in English, Hindi (Devanagari), or Hinglish (Roman Hindi), or code-switched.\n"
+        f"- {lang_line}\n\n"
+        "ROLE DEFINITIONS & CUES:\n"
+        "1. 'doctor':\n"
+        "   - Opening / greetings with clinical intent ('bataiye', 'kya takleef hai', 'what brings you in').\n"
+        "   - Inquiring about symptom onset and timeline ('kab se', 'kitne din se', 'since when', 'how long').\n"
+        "   - Inquiring medical history, prior meds, or allergies ('koi allergy to nahi', 'kaunsi dawai le rahe ho', 'any other medicines').\n"
+        "   - Physical examination commands ('dikhaiye', 'muh kholiye', 'saans lijiye', 'let me examine you').\n"
+        "   - Explaining diagnosis, test findings, or prognosis.\n"
+        "   - Prescribing and dosing instructions ('ye dawai lijiye', 'din me do baar', 'paanch din tak', 'take this twice a day').\n"
+        "   - Advising follow-up, lifestyle changes, or warning signs.\n\n"
+        "2. 'patient':\n"
+        "   - Expressing chief complaints and symptoms ('mujhe ... hai', 'mere ... me dard hai', 'bukhar hai', 'chakkar aa rahe hain', 'I feel pain').\n"
+        "   - Answering doctor questions regarding duration ('do din se', 'kal raat se', 'for 3 days').\n"
+        "   - Answering yes/no confirmations ('haan', 'nahi', 'ji doctor sahab', 'yes doctor').\n"
+        "   - Describing medications taken at home ('maine paracetamol li thi', 'I took some pills').\n"
+        "   - Asking questions about diagnosis, recovery, or diet.\n\n"
+        "3. 'unknown':\n"
+        "   - Allowed ONLY when the text is genuinely uninformative (e.g., 'hmm', 'theek hai', 'okay', cough/noise) and surrounding context does not resolve who is speaking.\n\n"
+        "TURN-TAKING PRIOR:\n"
+        "- Speaker alternation is a weak prior only. A patient or a doctor may speak across several consecutive segments.\n\n"
+        "WORKED EXAMPLES:\n\n"
+        "Example 1 (English):\n"
+        'Input: [{"i": 0, "text": "Good morning, what brings you to the clinic today?"}, {"i": 1, "text": "I have had a severe throbbing headache since yesterday morning."}]\n'
+        'Output: [{"i": 0, "role": "doctor", "confidence": "high"}, {"i": 1, "role": "patient", "confidence": "high"}]\n\n'
+        "Example 2 (English):\n"
+        'Input: [{"i": 0, "text": "Take paracetamol 500mg twice a day after meals for 3 days."}, {"i": 1, "text": "Sure doctor, thank you."}]\n'
+        'Output: [{"i": 0, "role": "doctor", "confidence": "high"}, {"i": 1, "role": "patient", "confidence": "high"}]\n\n'
+        "Example 3 (Hinglish):\n"
+        'Input: [{"i": 0, "text": "Haan ji, bataiye kya takleef hai? Kab se bukhar hai?"}, {"i": 1, "text": "Doctor sahab mujhe teen din se tez bukhar hai aur badan me dard hai."}]\n'
+        'Output: [{"i": 0, "role": "doctor", "confidence": "high"}, {"i": 1, "role": "patient", "confidence": "high"}]\n\n'
+        "Example 4 (Hinglish):\n"
+        'Input: [{"i": 0, "text": "Koi dawai li thi aapne? Koi allergy to nahi hai?"}, {"i": 1, "text": "Maine kal paracetamol li thi, koi allergy nahi hai."}, {"i": 2, "text": "Theek hai, muh kholiye aur saans lijiye, ye dawai paanch din tak lijiye."}]\n'
+        'Output: [{"i": 0, "role": "doctor", "confidence": "high"}, {"i": 1, "role": "patient", "confidence": "high"}, {"i": 2, "role": "doctor", "confidence": "high"}]\n\n'
+        "Example 5 (Hindi Devanagari):\n"
+        'Input: [{"i": 0, "text": "नमस्ते, बताइए क्या परेशानी है? कब से दिक्कत हो रही है?"}, {"i": 1, "text": "डॉक्टर साहब मुझे दो दिन से बहुत खांसी और सीने में दर्द है।"}]\n'
+        'Output: [{"i": 0, "role": "doctor", "confidence": "high"}, {"i": 1, "role": "patient", "confidence": "high"}]\n\n'
+        "Example 6 (Hindi Devanagari):\n"
+        'Input: [{"i": 0, "text": "क्या पहले से कोई दवा ले रहे हैं? कोई एलर्जी तो नहीं?"}, {"i": 1, "text": "नहीं डॉक्टर साहब, कोई दवा नहीं ले रहे हैं।"}, {"i": 2, "text": "ठीक है, यह गोली दिन में दो बार पांच दिन तक लीजिए।"}]\n'
+        'Output: [{"i": 0, "role": "doctor", "confidence": "high"}, {"i": 1, "role": "patient", "confidence": "high"}, {"i": 2, "role": "doctor", "confidence": "high"}]\n\n'
+        "OUTPUT FORMAT:\n"
+        "Return ONLY a JSON array of objects with keys 'i', 'role', and 'confidence'.\n"
+        "- 'i': integer index matching the input\n"
+        "- 'role': strictly one of 'doctor', 'patient', 'unknown'\n"
+        "- 'confidence': 'high' or 'low'\n"
     )
 
     payload = {
@@ -626,7 +668,7 @@ def propose_diarization(
         try:
             turns = diarize_pyannote(audio_bytes, filename)
             aligned = align_segments(whisper_segments, turns)
-            text_roles = assign_roles_text_llm(aligned)
+            text_roles = assign_roles_text_llm(aligned, language=language)
             for s, r in zip(aligned, text_roles):
                 s["role"] = r
             unique_speakers = list(dict.fromkeys(
@@ -658,7 +700,7 @@ def propose_diarization(
             warnings.append(f"Pyannote diarization unavailable ({e}); fell back to text-LLM speaker identification.")
 
     # backend == "text_llm" (or fallback)
-    roles = assign_roles_text_llm(whisper_segments)
+    roles = assign_roles_text_llm(whisper_segments, language=language)
     annotated = []
     for s, r in zip(whisper_segments, roles):
         seg_dict = dict(s)
