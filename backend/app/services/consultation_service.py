@@ -677,6 +677,9 @@ def _soap_draft_is_doctor_edited(consultation: Consultation) -> bool:
     except Exception:
         return True
 
+    if getattr(draft, "provenance", None) == "doctor-edited-draft":
+        return True
+
     if not draft.generated_at or not draft.updated_at:
         return True
 
