@@ -11,6 +11,8 @@ import type {
   SoapDraftUpdateRequest,
   FinalizeConsultationRequest,
   PipelineRunResponse,
+  DiarizationProposal,
+  SpeakerSegment,
 } from '../types/intake';
 
 const API_BASE_URL =
@@ -33,12 +35,17 @@ async function request<T>(endpoint: string, options?: RequestInit, timeoutMs?: n
   }
 
   try {
+    const isFormData = typeof FormData !== 'undefined' && options?.body instanceof FormData;
+    const headers: Record<string, string> = isFormData
+      ? { ...((options?.headers as Record<string, string>) || {}) }
+      : {
+          'Content-Type': 'application/json',
+          ...((options?.headers as Record<string, string>) || {}),
+        };
+
     response = await fetch(url, {
       ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
+      headers,
       signal: controller ? controller.signal : options?.signal,
     });
   } catch (err: unknown) {
@@ -171,14 +178,37 @@ export const api = {
   updateConsultationTranscript(
     consultationId: string,
     transcript: string,
-    allowClear: boolean = false
+    allowClear: boolean = false,
+    segments?: SpeakerSegment[],
+    diarizationMethod?: string,
+    speakersConfirmed?: boolean
   ): Promise<ConsultationResponse> {
     return request<ConsultationResponse>(`/consultations/${consultationId}/transcript`, {
       method: 'PUT',
       body: JSON.stringify({
         transcript,
         allow_clear: allowClear,
+        segments,
+        diarization_method: diarizationMethod,
+        speakers_confirmed: speakersConfirmed,
       }),
+    });
+  },
+
+  /** Upload audio to transcribe and diarize speakers */
+  diarizeConsultation(
+    consultationId: string,
+    file: Blob | File,
+    language?: string
+  ): Promise<DiarizationProposal> {
+    const formData = new FormData();
+    formData.append('audio', file, file instanceof File ? file.name : 'audio.webm');
+    if (language) {
+      formData.append('language', language);
+    }
+    return request<DiarizationProposal>(`/consultations/${consultationId}/diarize`, {
+      method: 'POST',
+      body: formData,
     });
   },
 

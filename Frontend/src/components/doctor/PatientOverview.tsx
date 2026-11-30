@@ -3,6 +3,7 @@ import {
   Tabs, Card, SectionLabel, SourceBadge, VerifBadge, AINotice, Button, AllergyTag, Expandable, VoiceButton
 } from '../ui';
 import { api } from '../../services/api';
+import { SpeakerReview } from './SpeakerReview';
 import type {
   DoctorIntakeSummaryResponse,
   PreConsultationSummary,
@@ -1241,6 +1242,41 @@ function TranscriptTab({
             ✕
           </button>
         </div>
+      )}
+
+      {/* Speaker Diarization & Voice Review */}
+      {consultation?.id && (
+        <SpeakerReview
+          consultationId={consultation.id}
+          isFinalized={isFinalized}
+          existingTranscript={text}
+          onApplyTranscript={async (newTranscript, segments, method) => {
+            setText(newTranscript);
+            setSaveSuccess(false);
+            if (consultation?.id) {
+              try {
+                setSaving(true);
+                const updated = await api.updateConsultationTranscript(
+                  consultation.id,
+                  newTranscript,
+                  true,
+                  segments,
+                  method,
+                  true
+                );
+                if (onConsultationUpdated) {
+                  onConsultationUpdated(updated);
+                }
+                setSaveSuccess(true);
+                setTimeout(() => setSaveSuccess(false), 4000);
+              } catch (err: unknown) {
+                setSaveError(err instanceof Error ? err.message : 'Failed to save diarized transcript');
+              } finally {
+                setSaving(false);
+              }
+            }
+          }}
+        />
       )}
 
       {/* Manual text input / editable transcript area */}

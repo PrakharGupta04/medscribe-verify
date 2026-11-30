@@ -220,6 +220,7 @@ export interface ComparisonItem {
   description: string;
   resolution?: string | null;
   status: 'unresolved' | 'resolved';
+  discrepancy?: boolean;
 }
 
 export interface ComparisonResults {
