@@ -5,7 +5,10 @@ and transcript assembly.
 
 import json
 import logging
+import os
 import re
+import subprocess
+import tempfile
 import time
 from typing import Any, Dict, List, Optional, Tuple, Union
 import httpx
@@ -14,6 +17,13 @@ from backend.app.core.config import settings
 from backend.app.services.extraction_service import GROQ_CHAT_URL, EXTRACTION_MODEL
 
 logger = logging.getLogger(__name__)
+
+_cached_pyannote_pipeline = None
+
+
+class DiarizationUnavailable(Exception):
+    """Raised when acoustic speaker diarization cannot be performed."""
+    pass
 
 
 def _get_val(obj: Any, key: str, default: Any = None) -> Any:
@@ -363,4 +373,121 @@ def assign_roles_text_llm(segments: List[Union[dict, Any]]) -> List[str]:
 
     logger.warning("Text-LLM role assignment failed after retry; falling back to 'unknown'.")
     return fallback
+
+
+def diarize_pyannote(audio_bytes: bytes, filename: str) -> List[Dict[str, Any]]:
+    """
+    Perform acoustic speaker diarization using pyannote.audio.
+    Extracts speaker turn boundaries and labels.
+    Raises DiarizationUnavailable if dependencies, HF token, or ffmpeg are missing.
+    """
+    if not settings.HF_TOKEN:
+        raise DiarizationUnavailable("HF_TOKEN is not configured for pyannote diarization.")
+
+    try:
+        import torch  # noqa: F401
+        from pyannote.audio import Pipeline
+    except Exception as e:
+        raise DiarizationUnavailable(f"pyannote.audio or torch is not installed: {e}")
+
+    # Check and convert audio to 16 kHz mono WAV via ffmpeg
+    ext = os.path.splitext(filename)[1] or ".webm"
+    temp_in_path = None
+    temp_out_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as f_in:
+            f_in.write(audio_bytes)
+            temp_in_path = f_in.name
+
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f_out:
+            temp_out_path = f_out.name
+
+        try:
+            res = subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-i",
+                    temp_in_path,
+                    "-ar",
+                    "16000",
+                    "-ac",
+                    "1",
+                    temp_out_path,
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                check=False,
+            )
+        except FileNotFoundError:
+            raise DiarizationUnavailable("ffmpeg executable is not installed or not in PATH.")
+
+        if res.returncode != 0:
+            err_msg = res.stderr.decode("utf-8", errors="ignore")
+            raise DiarizationUnavailable(f"ffmpeg conversion failed: {err_msg}")
+
+        # Load or use cached pipeline
+        global _cached_pyannote_pipeline
+        if _cached_pyannote_pipeline is None:
+            try:
+                try:
+                    _cached_pyannote_pipeline = Pipeline.from_pretrained(
+                        settings.DIARIZATION_MODEL,
+                        token=settings.HF_TOKEN,
+                    )
+                except TypeError:
+                    _cached_pyannote_pipeline = Pipeline.from_pretrained(
+                        settings.DIARIZATION_MODEL,
+                        use_auth_token=settings.HF_TOKEN,
+                    )
+            except Exception as e:
+                raise DiarizationUnavailable(f"Failed to load pyannote pipeline: {e}")
+
+        pipeline = _cached_pyannote_pipeline
+        if pipeline is None:
+            raise DiarizationUnavailable("Failed to initialize pyannote pipeline.")
+
+        try:
+            diarization = pipeline(
+                temp_out_path,
+                num_speakers=settings.DIARIZATION_NUM_SPEAKERS,
+            )
+        except Exception as e:
+            raise DiarizationUnavailable(f"Pyannote diarization failed during inference: {e}")
+
+        turns: List[Dict[str, Any]] = []
+        annot = diarization
+        if not hasattr(annot, "itertracks"):
+            if hasattr(diarization, "speaker_diarization"):
+                annot = diarization.speaker_diarization
+            elif hasattr(diarization, "exclusive_speaker_diarization"):
+                annot = diarization.exclusive_speaker_diarization
+            elif isinstance(diarization, dict) and "speaker_diarization" in diarization:
+                annot = diarization["speaker_diarization"]
+
+        if hasattr(annot, "itertracks"):
+            for turn, _, speaker in annot.itertracks(yield_label=True):
+                turns.append({
+                    "start": round(float(turn.start), 2),
+                    "end": round(float(turn.end), 2),
+                    "speaker": str(speaker),
+                })
+        else:
+            raise DiarizationUnavailable("Unexpected pyannote output structure; cannot extract tracks.")
+
+        return turns
+
+    finally:
+        if temp_in_path and os.path.exists(temp_in_path):
+            try:
+                os.remove(temp_in_path)
+            except Exception:
+                pass
+        if temp_out_path and os.path.exists(temp_out_path):
+            try:
+                os.remove(temp_out_path)
+            except Exception:
+                pass
+
 
