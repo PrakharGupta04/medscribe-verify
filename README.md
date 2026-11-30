@@ -173,10 +173,44 @@ Medscribe/
 
 ---
 
+## 🎙️ Automatic Speaker Identification & Diarization
+
+Medscribe includes automatic doctor/patient speaker identification and diarization for recorded consultation audio.
+
+### Supported Backends
+1. **`text_llm` (Default & Zero-Dependency Setup)**:
+   - Uses Groq Whisper timestamped verbose segments followed by Groq LLM clinical dialogue analysis.
+   - Identifies Doctor vs. Patient turns using conversational, syntactic, and medical context (questions, exam queries, prescription vs. symptom reporting).
+   - Works immediately with standard installation and existing `GROQ_API_KEY`.
+2. **`pyannote` (Optional Acoustic Diarization)**:
+   - Uses PyTorch, `ffmpeg`, and Hugging Face `pyannote/speaker-diarization-community-1` for acoustic turn clustering.
+   - Aligns Whisper speech segments to acoustic turn boundaries with duration-weighted voting.
+   - Falls back gracefully to `text_llm` if Pyannote dependencies or Hugging Face tokens are unavailable.
+   - Install dependencies via: `pip install -r requirements-diarization.txt`.
+3. **`off`**:
+   - Completely disables the diarization endpoint.
+
+### Configuration
+Set in `.env`:
+```env
+DIARIZATION_BACKEND=text_llm            # Options: text_llm, pyannote, off
+HF_TOKEN=your_huggingface_token_here   # Required only if DIARIZATION_BACKEND=pyannote
+DIARIZATION_MODEL=pyannote/speaker-diarization-community-1
+DIARIZATION_MAX_AUDIO_MB=24
+DIARIZATION_NUM_SPEAKERS=2
+```
+
+### Clinical Safety & Physician Review
+In accordance with Medscribe clinical safety invariants:
+- **No Automatic Approval**: Diarization proposals are NEVER saved or applied to the consultation automatically.
+- **Clinician Review UI**: Physicians review speaker turns, can edit transcript text or adjust roles, use a one-click "Swap Doctor & Patient" toggle, and must explicitly confirm before the diarized transcript is committed.
+
+---
+
 ## ⚠️ Known Limitations
 
 - **Simulated Doctor Sign-In**: Doctor authentication is simulated for demo purposes (no JWT, RBAC, audit logging, or encryption).
-- **Manual Speaker Labeling**: Consultation transcripts use manual speaker tagging; automatic speaker diarization is not implemented.
+- **Speaker Diarization Verification**: Automatic speaker identification (via Groq text-LLM or optional pyannote acoustic clustering) proposes doctor/patient labels, but strictly requires clinician review and confirmation before being applied to the clinical record. Acoustic pyannote mode requires optional dependencies and ffmpeg.
 - **SQLite Single-User Database**: Uses a local SQLite database suited for single-user prototyping and demonstration, not concurrent multi-tenant production.
 
 ---
