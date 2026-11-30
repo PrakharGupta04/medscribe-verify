@@ -303,10 +303,25 @@ export function SpeakerReview({
             {segments.map((seg, idx) => {
               const isDoc = seg.role === 'doctor';
               const isPat = seg.role === 'patient';
-              const roleBg = isDoc ? 'bg-blue-50 border-blue-200 text-blue-800' : isPat ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-100 border-slate-200 text-slate-700';
+              const roleBg = isDoc
+                ? 'bg-blue-50 border-blue-200 text-blue-800'
+                : isPat
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-slate-100 border-slate-200 text-slate-700';
+
+              const isLowConfidence =
+                seg.role === 'unknown' ||
+                (seg.confidence !== undefined && seg.confidence !== null && seg.confidence < 0.7);
 
               return (
-                <div key={seg.id || idx} className="p-2.5 flex items-start gap-3 bg-white hover:bg-slate-50 transition-colors">
+                <div
+                  key={seg.id || idx}
+                  className={`p-2.5 flex items-start gap-3 transition-colors ${
+                    isLowConfidence
+                      ? 'bg-amber-50/80 border-l-4 border-l-amber-400 hover:bg-amber-100/70'
+                      : 'bg-white hover:bg-slate-50'
+                  }`}
+                >
                   <div className="w-24 shrink-0 text-slate-400 font-mono text-[11px] pt-1">
                     {seg.start.toFixed(1)}s – {seg.end.toFixed(1)}s
                     {seg.speaker_label && (
@@ -316,7 +331,7 @@ export function SpeakerReview({
                     )}
                   </div>
 
-                  <div className="w-28 shrink-0">
+                  <div className="w-28 shrink-0 space-y-1">
                     <select
                       value={seg.role}
                       onChange={(e) => handleRoleChange(idx, e.target.value as 'doctor' | 'patient' | 'unknown')}
@@ -327,6 +342,11 @@ export function SpeakerReview({
                       <option value="patient">Patient</option>
                       <option value="unknown">Unknown</option>
                     </select>
+                    {isLowConfidence && (
+                      <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                        check this line
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex-1">
