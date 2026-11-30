@@ -186,3 +186,143 @@ def test_assign_roles_text_llm_parses_confidence_field():
         with patch("httpx.Client.post", return_value=mock_resp):
             roles = assign_roles_text_llm(segments)
             assert roles == ["doctor", "patient"]
+
+
+def test_second_pass_triggers_when_unknowns_under_60_percent():
+    segments = [
+        {"start": 0.0, "end": 2.0, "text": "What brings you to the clinic today?"},
+        {"start": 2.5, "end": 4.5, "text": "I have had a terrible headache since yesterday."},
+        {"start": 5.0, "end": 7.0, "text": "I am really not sure about that."},
+        {"start": 7.5, "end": 9.5, "text": "Do you have any fever or nausea with it?"},
+        {"start": 10.0, "end": 12.0, "text": "Yes I am feeling very feverish since this morning."},
+    ]
+    # Pass 1 response has 1 unknown out of 5 (20% < 60%)
+    pass1_resp = MagicMock()
+    pass1_resp.status_code = 200
+    pass1_resp.json.return_value = {
+        "choices": [
+            {
+                "message": {
+                    "content": json.dumps([
+                        {"i": 0, "role": "doctor", "confidence": "high"},
+                        {"i": 1, "role": "patient", "confidence": "high"},
+                        {"i": 2, "role": "unknown"},
+                        {"i": 3, "role": "doctor", "confidence": "high"},
+                        {"i": 4, "role": "patient", "confidence": "high"},
+                    ])
+                }
+            }
+        ]
+    }
+
+    # Pass 2 response resolves index 2 to doctor
+    pass2_resp = MagicMock()
+    pass2_resp.status_code = 200
+    pass2_resp.json.return_value = {
+        "choices": [
+            {
+                "message": {
+                    "content": json.dumps([
+                        {"i": 2, "role": "doctor"}
+                    ])
+                }
+            }
+        ]
+    }
+
+    with patch.object(settings, "GROQ_API_KEY", "test-key"):
+        with patch("httpx.Client.post", side_effect=[pass1_resp, pass2_resp]) as mock_post:
+            roles, confs = assign_roles_text_llm(segments, return_confidences=True)
+            assert mock_post.call_count == 2
+            assert roles[2] == "doctor"
+            assert confs[2] == 0.5
+            assert confs[0] == 0.9
+
+
+def test_second_pass_does_not_trigger_when_unknowns_ge_60_percent():
+    segments = [
+        {"start": 0.0, "end": 2.0, "text": "What brings you to the clinic today?"},
+        {"start": 2.5, "end": 4.5, "text": "I am not really sure what happened."},
+        {"start": 5.0, "end": 7.0, "text": "Maybe something else is going on."},
+        {"start": 7.5, "end": 9.5, "text": "I do not know what to say here."},
+        {"start": 10.0, "end": 12.0, "text": "Could be anything I suppose right now."},
+    ]
+    # 4 unknowns out of 5 = 80% (>= 60%)
+    pass1_resp = MagicMock()
+    pass1_resp.status_code = 200
+    pass1_resp.json.return_value = {
+        "choices": [
+            {
+                "message": {
+                    "content": json.dumps([
+                        {"i": 0, "role": "doctor", "confidence": "high"},
+                        {"i": 1, "role": "unknown"},
+                        {"i": 2, "role": "unknown"},
+                        {"i": 3, "role": "unknown"},
+                        {"i": 4, "role": "unknown"},
+                    ])
+                }
+            }
+        ]
+    }
+
+    with patch.object(settings, "GROQ_API_KEY", "test-key"):
+        with patch("httpx.Client.post", return_value=pass1_resp) as mock_post:
+            roles, confs = assign_roles_text_llm(segments, return_confidences=True)
+            assert mock_post.call_count == 1
+            assert roles == ["doctor", "unknown", "unknown", "unknown", "unknown"]
+            assert confs == [0.9, 0.0, 0.0, 0.0, 0.0]
+
+
+def test_second_pass_does_not_trigger_when_zero_unknowns():
+    segments = [
+        {"start": 0.0, "end": 2.0, "text": "What brings you in today?"},
+        {"start": 2.1, "end": 4.0, "text": "I have had a high fever for three days."},
+    ]
+    pass1_resp = MagicMock()
+    pass1_resp.status_code = 200
+    pass1_resp.json.return_value = {
+        "choices": [
+            {
+                "message": {
+                    "content": json.dumps([
+                        {"i": 0, "role": "doctor", "confidence": "high"},
+                        {"i": 1, "role": "patient", "confidence": "low"},
+                    ])
+                }
+            }
+        ]
+    }
+
+    with patch.object(settings, "GROQ_API_KEY", "test-key"):
+        with patch("httpx.Client.post", return_value=pass1_resp) as mock_post:
+            roles, confs = assign_roles_text_llm(segments, return_confidences=True)
+            assert mock_post.call_count == 1
+            assert roles == ["doctor", "patient"]
+            assert confs == [0.9, 0.7]
+
+
+def test_propose_diarization_warning_when_ge_40_percent_unknown():
+    from backend.app.services.diarization_service import propose_diarization
+
+    fake_segments = [
+        {"id": f"seg-{i}", "start": float(i * 2), "end": float(i * 2 + 1), "text": f"text {i}"}
+        for i in range(5)
+    ]
+
+    with patch("backend.app.services.diarization_service.transcribe_with_segments", return_value=fake_segments):
+        with patch(
+            "backend.app.services.diarization_service.assign_roles_text_llm",
+            return_value=(
+                ["doctor", "unknown", "unknown", "doctor", "unknown"],
+                [0.9, 0.0, 0.0, 0.9, 0.0],
+            ),
+        ):
+            proposal = propose_diarization(b"fake-audio-content", filename="test.wav", backend_preference="text_llm")
+            assert any(
+                "Speaker roles could not be determined reliably for several turns; please review speaker labels." in w
+                for w in proposal.warnings
+            )
+            # Check segments have confidence assigned
+            for seg, expected_c in zip(proposal.segments, [0.9, 0.0, 0.0, 0.9, 0.0]):
+                assert seg.confidence == expected_c

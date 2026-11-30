@@ -332,34 +332,40 @@ def build_label_units(
 def assign_roles_text_llm(
     segments: List[Union[dict, Any]],
     language: Optional[str] = None,
-) -> List[str]:
+    return_confidences: bool = False,
+) -> Union[List[str], Tuple[List[str], List[float]]]:
     """
     Assign clinical dialogue roles ('doctor', 'patient', 'unknown') to transcript segments
     using Groq LLM based on clinical context and dialogue cues.
     Merges tiny fragments into units before LLM labeling and fans out assigned roles to original segments.
+    Optionally performs a second-pass resolution for unknown turns when unknowns < 60%.
     Retries once on malformed/invalid response, then falls back to 'unknown'.
     """
     if not segments:
-        return []
+        return ([], []) if return_confidences else []
 
-    fallback = ["unknown"] * len(segments)
+    fallback_roles = ["unknown"] * len(segments)
+    fallback_confs = [0.0] * len(segments)
 
     if not settings.GROQ_API_KEY:
         logger.warning("GROQ_API_KEY is not configured; assigning 'unknown' roles.")
-        return fallback
+        return (fallback_roles, fallback_confs) if return_confidences else fallback_roles
 
     units = build_label_units(segments)
     items = [
         {"i": idx, "text": u["text"]}
         for idx, u in enumerate(units)
     ]
+    expected_unit_count = len(units)
 
-    def _fan_out(unit_roles: List[str]) -> List[str]:
+    def _fan_out(u_roles: List[str], u_confs: List[float]) -> Tuple[List[str], List[float]]:
         roles = ["unknown"] * len(segments)
-        for u, role in zip(units, unit_roles):
+        confs = [0.0] * len(segments)
+        for u, role, c in zip(units, u_roles, u_confs):
             for orig_idx in u["segment_indices"]:
                 roles[orig_idx] = role
-        return roles
+                confs[orig_idx] = c
+        return roles, confs
 
     lang_line = f"Language hint: The dialogue is expected to be in {language}." if language else "No explicit language hint provided."
 
@@ -414,7 +420,7 @@ def assign_roles_text_llm(
         "- 'confidence': 'high' or 'low'\n"
     )
 
-    payload = {
+    payload_pass1 = {
         "model": EXTRACTION_MODEL,
         "temperature": 0.0,
         "messages": [
@@ -426,13 +432,13 @@ def assign_roles_text_llm(
         ],
     }
 
-    def _call_groq() -> Optional[str]:
+    def _call_groq(req_payload: dict) -> Optional[str]:
         for attempt in range(4):
             with httpx.Client(timeout=30.0) as client:
                 resp = client.post(
                     GROQ_CHAT_URL,
                     headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-                    json=payload,
+                    json=req_payload,
                 )
             if resp.status_code == 429 and attempt < 3:
                 wait_sec = 4.0 + (attempt * 2.0)
@@ -455,7 +461,7 @@ def assign_roles_text_llm(
             return None
         return None
 
-    def _parse_and_validate(raw_content: str) -> Optional[List[str]]:
+    def _parse_and_validate_pass1(raw_content: str) -> Optional[Tuple[List[str], List[float]]]:
         if not raw_content:
             return None
         content = raw_content.strip()
@@ -472,8 +478,8 @@ def assign_roles_text_llm(
         if not isinstance(parsed, list):
             return None
 
-        expected_count = len(units)
-        role_map: Dict[int, str] = {}
+        unit_roles: Dict[int, str] = {}
+        unit_confs: Dict[int, float] = {}
         valid_roles = {"doctor", "patient", "unknown"}
 
         for item in parsed:
@@ -481,36 +487,133 @@ def assign_roles_text_llm(
                 return None
             idx = item.get("i")
             role = item.get("role")
-            if not isinstance(idx, int) or idx < 0 or idx >= expected_count:
+            conf_val = item.get("confidence")
+            if not isinstance(idx, int) or idx < 0 or idx >= expected_unit_count:
                 return None
-            if idx in role_map:
+            if idx in unit_roles:
                 return None
             if not isinstance(role, str) or role.lower() not in valid_roles:
                 return None
-            role_map[idx] = role.lower()
+            clean_role = role.lower()
+            unit_roles[idx] = clean_role
+            if clean_role == "unknown":
+                unit_confs[idx] = 0.0
+            elif conf_val == "high":
+                unit_confs[idx] = 0.9
+            else:
+                unit_confs[idx] = 0.7
 
-        if len(role_map) != expected_count:
+        if len(unit_roles) != expected_unit_count:
             return None
 
-        return [role_map[i] for i in range(expected_count)]
+        return (
+            [unit_roles[i] for i in range(expected_unit_count)],
+            [unit_confs[i] for i in range(expected_unit_count)],
+        )
 
-    # Attempt 1
-    raw = _call_groq()
-    if raw:
-        validated = _parse_and_validate(raw)
-        if validated is not None:
-            return _fan_out(validated)
+    pass1_result = None
+    raw1 = _call_groq(payload_pass1)
+    if raw1:
+        pass1_result = _parse_and_validate_pass1(raw1)
 
-    # Retry once on failure / invalid output
-    logger.warning("First attempt at text-LLM role assignment failed or was invalid. Retrying once...")
-    raw_retry = _call_groq()
-    if raw_retry:
-        validated_retry = _parse_and_validate(raw_retry)
-        if validated_retry is not None:
-            return _fan_out(validated_retry)
+    if pass1_result is None:
+        logger.warning("First attempt at text-LLM role assignment failed or was invalid. Retrying once...")
+        raw1_retry = _call_groq(payload_pass1)
+        if raw1_retry:
+            pass1_result = _parse_and_validate_pass1(raw1_retry)
 
-    logger.warning("Text-LLM role assignment failed after retry; falling back to 'unknown'.")
-    return fallback
+    if pass1_result is None:
+        logger.warning("Text-LLM role assignment failed after retry; falling back to 'unknown'.")
+        return (fallback_roles, fallback_confs) if return_confidences else fallback_roles
+
+    unit_roles, unit_confs = pass1_result
+
+    # Second pass for unknown roles:
+    # Trigger ONLY if unknowns > 0 AND unknowns < 60% of total units
+    unknown_indices = [i for i, r in enumerate(unit_roles) if r == "unknown"]
+    unknown_count = len(unknown_indices)
+
+    if 0 < unknown_count and (unknown_count / expected_unit_count) < 0.60:
+        context_lines = []
+        for idx, u in enumerate(units):
+            context_lines.append(f"[{unit_roles[idx]}] {idx}: {u['text']}")
+        dialogue_str = "\n".join(context_lines)
+
+        system_prompt_pass2 = (
+            "You are an expert clinical dialogue speaker identifier in an outpatient healthcare setting.\n"
+            "You are given a transcript of an outpatient consultation where some speaker turns have already been identified with high confidence, but a few turns remain 'unknown'.\n"
+            "Your task is to resolve ONLY the unknown turns using the surrounding conversational context and clinical dialogue flow.\n"
+            "Guidelines:\n"
+            "- Use conversational context (e.g., doctors typically ask questions and give instructions; patients describe symptoms and answer doctor questions).\n"
+            "- Do NOT force alternation; a speaker may speak across multiple consecutive turns.\n"
+            "- If a turn remains genuinely ambiguous or uninformative, leave its role as 'unknown'.\n"
+            "You MUST return ONLY a JSON array of objects for the requested unknown indices with keys 'i' (integer index) and 'role' ('doctor', 'patient', or 'unknown').\n"
+            'Example format: [{"i": 2, "role": "patient"}]'
+        )
+
+        payload_pass2 = {
+            "model": EXTRACTION_MODEL,
+            "temperature": 0.0,
+            "messages": [
+                {"role": "system", "content": system_prompt_pass2},
+                {
+                    "role": "user",
+                    "content": (
+                        f"Full consultation dialogue:\n{dialogue_str}\n\n"
+                        f"Please resolve the speaker roles for ONLY the following unknown turn indices: {unknown_indices}.\n\n"
+                        "JSON Output:"
+                    ),
+                },
+            ],
+        }
+
+        def _parse_and_validate_pass2(raw_content: str) -> Optional[Dict[int, str]]:
+            if not raw_content:
+                return None
+            content = raw_content.strip()
+            if content.startswith("```"):
+                content = re.sub(r"^```(?:json)?\s*", "", content)
+                content = re.sub(r"\s*```$", "", content)
+            content = content.strip()
+            try:
+                parsed = json.loads(content)
+            except Exception:
+                return None
+            if not isinstance(parsed, list):
+                return None
+            resolved: Dict[int, str] = {}
+            for item in parsed:
+                if not isinstance(item, dict):
+                    continue
+                idx = item.get("i")
+                role = item.get("role")
+                if idx in unknown_indices and isinstance(role, str) and role.lower() in {"doctor", "patient", "unknown"}:
+                    resolved[idx] = role.lower()
+            return resolved
+
+        raw2 = _call_groq(payload_pass2)
+        pass2_result = None
+        if raw2:
+            pass2_result = _parse_and_validate_pass2(raw2)
+        if pass2_result is None:
+            logger.warning("First attempt at second-pass role resolution failed or was invalid. Retrying once...")
+            raw2_retry = _call_groq(payload_pass2)
+            if raw2_retry:
+                pass2_result = _parse_and_validate_pass2(raw2_retry)
+
+        if pass2_result:
+            for idx, resolved_role in pass2_result.items():
+                if resolved_role in {"doctor", "patient"}:
+                    unit_roles[idx] = resolved_role
+                    unit_confs[idx] = 0.5  # role resolved in pass 2
+                elif resolved_role == "unknown":
+                    unit_roles[idx] = "unknown"
+                    unit_confs[idx] = 0.0  # remains unknown
+
+    final_roles, final_confs = _fan_out(unit_roles, unit_confs)
+    if return_confidences:
+        return final_roles, final_confs
+    return final_roles
 
 
 def diarize_pyannote(audio_bytes: bytes, filename: str) -> List[Dict[str, Any]]:
@@ -668,9 +771,16 @@ def propose_diarization(
         try:
             turns = diarize_pyannote(audio_bytes, filename)
             aligned = align_segments(whisper_segments, turns)
-            text_roles = assign_roles_text_llm(aligned, language=language)
-            for s, r in zip(aligned, text_roles):
+            text_roles_res = assign_roles_text_llm(aligned, language=language, return_confidences=True)
+            if isinstance(text_roles_res, tuple):
+                text_roles, text_confs = text_roles_res
+            else:
+                text_roles = text_roles_res
+                text_confs = [0.7 if r in {"doctor", "patient"} else 0.0 for r in text_roles]
+
+            for s, r, c in zip(aligned, text_roles, text_confs):
                 s["role"] = r
+                s["confidence"] = c
             unique_speakers = list(dict.fromkeys(
                 s.get("speaker_label", "unknown") for s in aligned if s.get("speaker_label") != "unknown"
             ))
@@ -686,6 +796,12 @@ def propose_diarization(
 
             merged = merge_adjacent(final_segments)
             transcript_text = segments_to_transcript(merged)
+
+            total_segs = len(merged)
+            unknown_segs = sum(1 for s in merged if s.get("role") == "unknown")
+            if total_segs > 0 and (unknown_segs / total_segs) >= 0.40:
+                warnings.append("Speaker roles could not be determined reliably for several turns; please review speaker labels.")
+
             return DiarizationProposal(
                 segments=_build_speaker_segments(merged),
                 transcript=transcript_text,
@@ -700,17 +816,29 @@ def propose_diarization(
             warnings.append(f"Pyannote diarization unavailable ({e}); fell back to text-LLM speaker identification.")
 
     # backend == "text_llm" (or fallback)
-    roles = assign_roles_text_llm(whisper_segments, language=language)
+    roles_res = assign_roles_text_llm(whisper_segments, language=language, return_confidences=True)
+    if isinstance(roles_res, tuple):
+        roles, confs = roles_res
+    else:
+        roles = roles_res
+        confs = [0.7 if r in {"doctor", "patient"} else 0.0 for r in roles]
+
     annotated = []
-    for s, r in zip(whisper_segments, roles):
+    for s, r, c in zip(whisper_segments, roles, confs):
         seg_dict = dict(s)
         seg_dict["role"] = r
+        seg_dict["confidence"] = c
         annotated.append(seg_dict)
 
     merged = merge_adjacent(annotated)
     transcript_text = segments_to_transcript(merged)
     has_roles = any(s.get("role") in {"doctor", "patient"} for s in merged)
     confidence = 0.75 if has_roles else 0.40
+
+    total_segs = len(merged)
+    unknown_segs = sum(1 for s in merged if s.get("role") == "unknown")
+    if total_segs > 0 and (unknown_segs / total_segs) >= 0.40:
+        warnings.append("Speaker roles could not be determined reliably for several turns; please review speaker labels.")
 
     return DiarizationProposal(
         segments=_build_speaker_segments(merged),
