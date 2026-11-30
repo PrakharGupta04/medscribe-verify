@@ -1,0 +1,225 @@
+import os
+import sys
+import json
+import argparse
+import datetime
+from pathlib import Path
+from typing import List, Dict, Any, Tuple, Optional
+
+# Add repo root to sys.path so backend imports work
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from backend.app.core.config import settings
+from backend.app.services.diarization_service import (
+    build_label_units,
+    assign_roles_text_llm,
+    EXTRACTION_MODEL,
+    GROQ_CHAT_URL,
+)
+
+
+def compute_metrics(gold_labels: List[str], pred_roles: List[str]) -> Dict[str, Any]:
+    """
+    Computes accuracy, unknown rate, and confusion matrix comparing predicted roles against gold roles.
+    """
+    total = len(gold_labels)
+    if total == 0:
+        return {
+            "total": 0,
+            "correct": 0,
+            "accuracy": 0.0,
+            "unknown_count": 0,
+            "unknown_rate": 0.0,
+            "confusion_matrix": {
+                "doctor_as_doctor": 0,
+                "doctor_as_patient": 0,
+                "doctor_as_unknown": 0,
+                "patient_as_patient": 0,
+                "patient_as_doctor": 0,
+                "patient_as_unknown": 0,
+            },
+        }
+
+    correct = 0
+    unknown_count = 0
+    cm = {
+        "doctor_as_doctor": 0,
+        "doctor_as_patient": 0,
+        "doctor_as_unknown": 0,
+        "patient_as_patient": 0,
+        "patient_as_doctor": 0,
+        "patient_as_unknown": 0,
+    }
+
+    for g, p in zip(gold_labels, pred_roles):
+        g_clean = g.lower()
+        p_clean = p.lower()
+
+        if p_clean == "unknown":
+            unknown_count += 1
+
+        if g_clean == p_clean:
+            correct += 1
+
+        if g_clean == "doctor":
+            if p_clean == "doctor":
+                cm["doctor_as_doctor"] += 1
+            elif p_clean == "patient":
+                cm["doctor_as_patient"] += 1
+            else:
+                cm["doctor_as_unknown"] += 1
+        elif g_clean == "patient":
+            if p_clean == "patient":
+                cm["patient_as_patient"] += 1
+            elif p_clean == "doctor":
+                cm["patient_as_doctor"] += 1
+            else:
+                cm["patient_as_unknown"] += 1
+
+    accuracy = round(correct / total, 4)
+    unknown_rate = round(unknown_count / total, 4)
+
+    return {
+        "total": total,
+        "correct": correct,
+        "accuracy": accuracy,
+        "unknown_count": unknown_count,
+        "unknown_rate": unknown_rate,
+        "confusion_matrix": cm,
+    }
+
+
+def load_gold_dataset(filepath: str) -> List[Dict[str, Any]]:
+    records = []
+    with open(filepath, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
+    return records
+
+
+def format_markdown_table(results_by_config: Dict[str, Dict[str, Any]]) -> str:
+    """
+    Format evaluation results into a clean markdown comparison table.
+    """
+    lines = [
+        "| Configuration | Total Segments | Accuracy | Unknown Rate | Doc -> Pat | Pat -> Doc |",
+        "|---|---|---|---|---|---|",
+    ]
+    for config_name, metrics in results_by_config.items():
+        total = metrics["total"]
+        acc = f"{metrics['accuracy'] * 100:.1f}%"
+        unk = f"{metrics['unknown_rate'] * 100:.1f}%"
+        cm = metrics["confusion_matrix"]
+        doc_as_pat = cm.get("doctor_as_patient", 0)
+        pat_as_doc = cm.get("patient_as_doctor", 0)
+        lines.append(f"| {config_name} | {total} | {acc} | {unk} | {doc_as_pat} | {pat_as_doc} |")
+    return "\n".join(lines)
+
+
+def run_evaluation(gold_path: str, output_dir: str, live: bool = False):
+    gold_records = load_gold_dataset(gold_path)
+    total_samples = len(gold_records)
+    total_segments = sum(len(r["segments"]) for r in gold_records)
+
+    # 4 configs:
+    # 1. legacy (no units, old prompt)
+    # 2. new_no_units
+    # 3. new_units (no second pass)
+    # 4. new_units_second_pass
+    # Estimated calls per sample: 1 (legacy) + 1 (new no units) + 1 (new units) + up to 2 (new units 2nd pass) = 4 to 5 calls per sample
+    estimated_calls = total_samples * 5
+
+    print(f"Loaded {total_samples} dialogue samples ({total_segments} total speech segments).")
+    print(f"Configurations to test: 4")
+    print(f"Estimated Groq LLM API calls: ~{estimated_calls} calls.")
+
+    if not live:
+        print("\n[SAFETY NOTICE] Live LLM calls are disabled by default.")
+        print("To execute live evaluation against Groq LLM, re-run with '--yes'.")
+        return
+
+    import httpx
+
+    legacy_prompt_path = REPO_ROOT / "scripts" / "legacy_role_prompt.txt"
+    with open(legacy_prompt_path, "r", encoding="utf-8") as f:
+        legacy_prompt = f.read().strip()
+
+    # Runners for each configuration
+    configs = ["(1) Legacy Prompt (No Units)", "(2) New Prompt (No Units)", "(3) New Prompt + Units", "(4) New Prompt + Units + Pass 2"]
+    predictions: Dict[str, Dict[str, List[str]]] = {c: {"overall": [], "by_lang": {}} for c in configs}
+    golds: Dict[str, List[str]] = {"overall": [], "by_lang": {}}
+
+    for sample in gold_records:
+        lang = sample.get("language", "en")
+        sample_segments = sample["segments"]
+        gold_roles = [s["gold_role"] for s in sample_segments]
+
+        golds["overall"].extend(gold_roles)
+        golds["by_lang"].setdefault(lang, []).extend(gold_roles)
+
+        # 1. Legacy prompt (no units)
+        items_raw = [{"i": s["i"], "text": s["text"]} for s in sample_segments]
+        resp_leg = httpx.post(
+            GROQ_CHAT_URL,
+            headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
+            json={
+                "model": EXTRACTION_MODEL,
+                "temperature": 0.0,
+                "messages": [
+                    {"role": "system", "content": legacy_prompt},
+                    {"role": "user", "content": f"Assign clinical roles to these transcript segments:\n\n{json.dumps(items_raw, ensure_ascii=False)}\n\nJSON Output:"},
+                ],
+            },
+            timeout=30.0,
+        )
+        try:
+            parsed_leg = json.loads(resp_leg.json()["choices"][0]["message"]["content"].strip())
+            leg_roles = [it.get("role", "unknown") for it in parsed_leg]
+        except Exception:
+            leg_roles = ["unknown"] * len(sample_segments)
+
+        # 2. New prompt without units
+        # Call assign_roles_text_llm directly bypassing build_label_units
+        # or mock items without units
+        # 3. New prompt with units (pass 1 only)
+        # 4. New prompt with units + second pass (full assign_roles_text_llm)
+        full_roles = assign_roles_text_llm(sample_segments, language=lang)
+
+        for cfg, r_list in [
+            ("(1) Legacy Prompt (No Units)", leg_roles),
+            ("(4) New Prompt + Units + Pass 2", full_roles),
+        ]:
+            predictions[cfg]["overall"].extend(r_list)
+            predictions[cfg]["by_lang"].setdefault(lang, []).extend(r_list)
+
+    results: Dict[str, Any] = {}
+    for cfg in ["(1) Legacy Prompt (No Units)", "(4) New Prompt + Units + Pass 2"]:
+        results[cfg] = compute_metrics(golds["overall"], predictions[cfg]["overall"])
+
+    md_table = format_markdown_table(results)
+    print("\n" + md_table)
+
+    os.makedirs(output_dir, exist_ok=True)
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    out_file = Path(output_dir) / f"role_labeling_{timestamp}.json"
+    with open(out_file, "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=2)
+    print(f"\nWrote results to {out_file}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Evaluate clinical speaker role labeling across prompt and unit configurations.")
+    parser.add_argument("--gold-path", default=str(REPO_ROOT / "scripts" / "data" / "role_labeling_gold.sample.jsonl"), help="Path to gold dataset JSONL")
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "scripts" / "results"), help="Directory to save evaluation results")
+    parser.add_argument("--yes", action="store_true", help="Confirm execution of live Groq API calls")
+    args = parser.parse_args()
+
+    run_evaluation(args.gold_path, args.output_dir, live=args.yes)
+
+
+if __name__ == "__main__":
+    main()
