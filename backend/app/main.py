@@ -39,6 +39,7 @@ def ensure_schema_migrations(target_engine=None):
             add_column_if_missing(conn, "consultations", "comparison_results", "TEXT")
             add_column_if_missing(conn, "consultations", "final_record", "TEXT")
             add_column_if_missing(conn, "consultations", "finalized_at", "TIMESTAMP")
+            add_column_if_missing(conn, "consultations", "transcript_segments", "TEXT")
     except Exception:
         logger.exception("Failed to run additive schema migrations")
 

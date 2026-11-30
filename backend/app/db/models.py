@@ -109,6 +109,7 @@ class Consultation(Base):
     session_id = Column(String(36), ForeignKey("intake_sessions.id"), nullable=True)
     status = Column(String(32), default="in-progress", nullable=False)  # in-progress, completed
     transcript = Column(Text, nullable=True, default="")
+    transcript_segments = Column(Text, nullable=True, default=None)  # JSON-serialized SpeakerSegment list
     extracted_clinical_data = Column(Text, nullable=True, default=None)  # JSON-serialized ClinicalExtraction
     soap_draft = Column(Text, nullable=True, default=None)  # JSON-serialized SoapDraft
     verification_results = Column(Text, nullable=True, default=None)  # JSON-serialized VerificationResults

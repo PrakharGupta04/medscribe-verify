@@ -133,6 +133,24 @@ class ConsultationCreateRequest(BaseModel):
     force_new: Optional[bool] = Field(False, description="If True, completes active visit and starts a new visit for this patient")
 
 
+class SpeakerSegment(BaseModel):
+    id: str = Field(..., description="Unique segment identifier, e.g. seg-1")
+    start: float = Field(..., description="Start timestamp in seconds")
+    end: float = Field(..., description="End timestamp in seconds")
+    speaker_label: Optional[str] = Field(None, description="Acoustic speaker label, e.g. SPEAKER_00")
+    role: str = Field("unknown", description="doctor, patient, or unknown")
+    text: str = Field(..., description="Transcribed text for this segment")
+    confidence: Optional[float] = Field(None, description="Confidence score between 0.0 and 1.0")
+
+
+class DiarizationProposal(BaseModel):
+    segments: List[SpeakerSegment] = Field(default_factory=list, description="Proposed list of speaker segments")
+    method: str = Field(..., description="Diarization method used: text_llm or pyannote")
+    warnings: List[str] = Field(default_factory=list, description="Warnings encountered during processing")
+    transcript: str = Field(..., description="Formatted transcript text with Doctor:/Patient:/Speaker: labels")
+    speakers_confirmed: bool = Field(False, description="Whether speaker assignments have been confirmed by a clinician")
+
+
 class ConsultationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -141,6 +159,7 @@ class ConsultationResponse(BaseModel):
     session_id: Optional[str] = None
     status: str = "in-progress"
     transcript: Optional[str] = ""
+    transcript_segments: Optional[List[SpeakerSegment]] = None
     extracted_clinical_data: Optional[ClinicalExtraction] = None
     soap_draft: Optional[SoapDraft] = None
     verification_results: Optional[VerificationResults] = None
@@ -150,6 +169,21 @@ class ConsultationResponse(BaseModel):
     chief_complaint: Optional[str] = None
     created_at: datetime
     updated_at: datetime
+
+    @field_validator("transcript_segments", mode="before")
+    @classmethod
+    def parse_transcript_segments(cls, v: Union[str, list, dict, None]):
+        if isinstance(v, str) and v.strip():
+            try:
+                parsed = json.loads(v)
+                if isinstance(parsed, dict) and "segments" in parsed:
+                    return parsed["segments"]
+                return parsed
+            except Exception:
+                return None
+        elif isinstance(v, dict) and "segments" in v:
+            return v["segments"]
+        return v
 
     @field_validator("extracted_clinical_data", mode="before")
     @classmethod
@@ -210,6 +244,9 @@ class ConsultationResponse(BaseModel):
 class ConsultationTranscriptUpdateRequest(BaseModel):
     transcript: str = Field(..., description="Consultation transcript text (raw or edited)")
     allow_clear: Optional[bool] = Field(False, description="Explicit flag allowing clearing of an existing transcript")
+    segments: Optional[List[SpeakerSegment]] = Field(None, description="Optional speaker segments")
+    diarization_method: Optional[str] = Field(None, description="Optional diarization method used")
+    speakers_confirmed: Optional[bool] = Field(None, description="Whether doctor confirmed speaker roles")
 
 
 class PipelineStageResult(BaseModel):
