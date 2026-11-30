@@ -14,7 +14,9 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import httpx
 
 from backend.app.core.config import settings
+from backend.app.schemas.consultation import SpeakerSegment, DiarizationProposal
 from backend.app.services.extraction_service import GROQ_CHAT_URL, EXTRACTION_MODEL
+from backend.app.services.speech_segments import transcribe_with_segments
 
 logger = logging.getLogger(__name__)
 
@@ -489,5 +491,99 @@ def diarize_pyannote(audio_bytes: bytes, filename: str) -> List[Dict[str, Any]]:
                 os.remove(temp_out_path)
             except Exception:
                 pass
+
+
+def propose_diarization(
+    audio_bytes: bytes,
+    filename: str = "audio.webm",
+    language: Optional[str] = None,
+    backend_preference: Optional[str] = None,
+) -> DiarizationProposal:
+    """
+    Transcribes and diarizes audio, returning a DiarizationProposal with candidate
+    speaker segments, proposed transcript text, method used, confidence score, and any warnings.
+    Does NOT modify the database or save any proposal automatically.
+    """
+    whisper_segments = transcribe_with_segments(audio_bytes, filename=filename, language=language)
+    backend = (backend_preference or settings.DIARIZATION_BACKEND or "text_llm").lower()
+
+    def _build_speaker_segments(raw_segments: List[dict]) -> List[SpeakerSegment]:
+        result = []
+        for idx, s in enumerate(raw_segments):
+            d = dict(s)
+            if "id" not in d or not d["id"]:
+                d["id"] = f"seg-{idx + 1}"
+            result.append(SpeakerSegment(**d))
+        return result
+
+    if not whisper_segments:
+        return DiarizationProposal(
+            segments=[],
+            transcript="",
+            method=backend,
+            confidence=0.0,
+            warnings=["No speech detected in audio recording."],
+            speakers_confirmed=False,
+        )
+
+    warnings: List[str] = []
+
+    if backend == "pyannote":
+        try:
+            turns = diarize_pyannote(audio_bytes, filename)
+            aligned = align_segments(whisper_segments, turns)
+            text_roles = assign_roles_text_llm(aligned)
+            for s, r in zip(aligned, text_roles):
+                s["role"] = r
+            unique_speakers = list(dict.fromkeys(
+                s.get("speaker_label", "unknown") for s in aligned if s.get("speaker_label") != "unknown"
+            ))
+            role_map, conf, vote_warnings = vote_roles(aligned, unique_speakers)
+            warnings.extend(vote_warnings)
+
+            final_segments = []
+            for s in aligned:
+                spk = s.get("speaker_label", "unknown")
+                if spk in role_map and role_map[spk] != "unknown":
+                    s["role"] = role_map[spk]
+                final_segments.append(s)
+
+            merged = merge_adjacent(final_segments)
+            transcript_text = segments_to_transcript(merged)
+            return DiarizationProposal(
+                segments=_build_speaker_segments(merged),
+                transcript=transcript_text,
+                method="pyannote",
+                confidence=conf,
+                warnings=warnings,
+                speakers_confirmed=False,
+            )
+        except DiarizationUnavailable as e:
+            logger.warning("Pyannote diarization unavailable: %s. Falling back to text_llm.", e)
+            backend = "text_llm"
+            warnings.append(f"Pyannote diarization unavailable ({e}); fell back to text-LLM speaker identification.")
+
+    # backend == "text_llm" (or fallback)
+    roles = assign_roles_text_llm(whisper_segments)
+    annotated = []
+    for s, r in zip(whisper_segments, roles):
+        seg_dict = dict(s)
+        seg_dict["role"] = r
+        annotated.append(seg_dict)
+
+    merged = merge_adjacent(annotated)
+    transcript_text = segments_to_transcript(merged)
+    has_roles = any(s.get("role") in {"doctor", "patient"} for s in merged)
+    confidence = 0.75 if has_roles else 0.40
+
+    return DiarizationProposal(
+        segments=_build_speaker_segments(merged),
+        transcript=transcript_text,
+        method="text_llm",
+        confidence=confidence,
+        warnings=warnings,
+        speakers_confirmed=False,
+    )
+
 
 

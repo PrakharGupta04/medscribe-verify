@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from typing import List, Optional
+import json
+from typing import Any, List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -179,12 +180,16 @@ def update_consultation_transcript(
     consultation_id: str,
     transcript: str,
     allow_clear: bool = False,
+    segments: Optional[List[Any]] = None,
+    diarization_method: Optional[str] = None,
+    speakers_confirmed: Optional[bool] = None,
 ) -> Consultation:
     """
     Updates and saves the consultation transcript text for an existing consultation record.
     Preserves the raw or edited transcript.
     Guards against accidental clearing: if an existing transcript is non-empty and the
     incoming transcript is blank/empty, it requires allow_clear=True to prevent accidental loss.
+    Persists transcript_segments when speaker segments are provided.
     """
     consultation = db.query(Consultation).filter(Consultation.id == consultation_id).first()
     if not consultation:
@@ -202,6 +207,12 @@ def update_consultation_transcript(
             )
 
     consultation.transcript = cleaned
+    if segments is not None:
+        seg_data = [
+            s.model_dump() if hasattr(s, "model_dump") else (s if isinstance(s, dict) else s.__dict__)
+            for s in segments
+        ]
+        consultation.transcript_segments = json.dumps(seg_data)
     consultation.updated_at = utc_now()
     db.commit()
     db.refresh(consultation)

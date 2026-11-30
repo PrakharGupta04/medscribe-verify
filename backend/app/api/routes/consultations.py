@@ -1,12 +1,15 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
+from backend.app.core.config import settings
+from backend.app.db.models import Consultation
 from backend.app.db.session import get_db
 from backend.app.schemas.consultation import (
     ConsultationCreateRequest,
     ConsultationResponse,
     ConsultationTranscriptUpdateRequest,
+    DiarizationProposal,
     SoapDraftUpdateRequest,
     FinalizeConsultationRequest,
     ResolveDiscrepancyRequest,
@@ -14,6 +17,7 @@ from backend.app.schemas.consultation import (
     RunPipelineRequest,
 )
 from backend.app.services import consultation_service
+from backend.app.services.diarization_service import propose_diarization
 
 router = APIRouter(prefix="/consultations", tags=["Consultations"])
 
@@ -86,7 +90,62 @@ def update_consultation_transcript(
         consultation_id=consultation_id,
         transcript=payload.transcript,
         allow_clear=payload.allow_clear or False,
+        segments=payload.segments,
+        diarization_method=payload.diarization_method,
+        speakers_confirmed=payload.speakers_confirmed,
     )
+
+
+@router.post("/{consultation_id}/diarize", response_model=DiarizationProposal)
+async def diarize_consultation_audio(
+    consultation_id: str,
+    audio: UploadFile = File(...),
+    language: Optional[str] = Form(None),
+    db: Session = Depends(get_db),
+):
+    """
+    Transcribes and diarizes consultation audio into speaker segments and role proposals.
+    Does NOT persist to the database automatically; requires doctor review and confirmation.
+    """
+    if settings.DIARIZATION_BACKEND == "off":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Speaker diarization is disabled on this server.",
+        )
+
+    consultation = db.query(Consultation).filter(Consultation.id == consultation_id).first()
+    if not consultation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Consultation with ID '{consultation_id}' not found.",
+        )
+
+    if consultation.final_record or consultation.finalized_at or consultation.status == "finalized":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot diarize audio for a finalized consultation.",
+        )
+
+    content = await audio.read()
+    if not content or len(content) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Empty audio file provided.",
+        )
+
+    max_bytes = settings.DIARIZATION_MAX_AUDIO_MB * 1024 * 1024
+    if len(content) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"Audio file exceeds maximum allowed size of {settings.DIARIZATION_MAX_AUDIO_MB} MB.",
+        )
+
+    proposal = propose_diarization(
+        audio_bytes=content,
+        filename=audio.filename or "audio.webm",
+        language=language,
+    )
+    return proposal
 
 
 @router.post("/{consultation_id}/extract", response_model=ConsultationResponse)

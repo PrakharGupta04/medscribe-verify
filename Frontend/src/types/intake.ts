@@ -275,6 +275,7 @@ export interface DiarizationProposal {
   method: string;
   warnings: string[];
   transcript: string;
+  confidence?: number | null;
   speakers_confirmed: boolean;
 }
 

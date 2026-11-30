@@ -148,6 +148,7 @@ class DiarizationProposal(BaseModel):
     method: str = Field(..., description="Diarization method used: text_llm or pyannote")
     warnings: List[str] = Field(default_factory=list, description="Warnings encountered during processing")
     transcript: str = Field(..., description="Formatted transcript text with Doctor:/Patient:/Speaker: labels")
+    confidence: Optional[float] = Field(None, description="Overall confidence score between 0.0 and 1.0")
     speakers_confirmed: bool = Field(False, description="Whether speaker assignments have been confirmed by a clinician")
 
 
