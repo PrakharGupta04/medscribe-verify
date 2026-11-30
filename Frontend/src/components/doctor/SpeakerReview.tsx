@@ -311,7 +311,7 @@ export function SpeakerReview({
 
               const isLowConfidence =
                 seg.role === 'unknown' ||
-                (seg.confidence !== undefined && seg.confidence !== null && seg.confidence < 0.7);
+                (seg.confidence !== undefined && seg.confidence !== null && seg.confidence <= 0.7);
 
               return (
                 <div

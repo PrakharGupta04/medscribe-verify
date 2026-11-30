@@ -1,19 +1,29 @@
 from pathlib import Path
 import pytest
-from backend.app.core.config import settings
+from backend.app.core.config import Settings
 
 
-def test_diarization_settings_defaults():
-    assert hasattr(settings, "DIARIZATION_BACKEND")
-    assert settings.DIARIZATION_BACKEND == "text_llm"
-    assert hasattr(settings, "HF_TOKEN")
-    assert settings.HF_TOKEN == ""
-    assert hasattr(settings, "DIARIZATION_MODEL")
-    assert settings.DIARIZATION_MODEL == "pyannote/speaker-diarization-community-1"
-    assert hasattr(settings, "DIARIZATION_MAX_AUDIO_MB")
-    assert settings.DIARIZATION_MAX_AUDIO_MB == 24
-    assert hasattr(settings, "DIARIZATION_NUM_SPEAKERS")
-    assert settings.DIARIZATION_NUM_SPEAKERS == 2
+def test_diarization_settings_defaults(monkeypatch):
+    for var in [
+        "DIARIZATION_BACKEND",
+        "HF_TOKEN",
+        "DIARIZATION_MODEL",
+        "DIARIZATION_MAX_AUDIO_MB",
+        "DIARIZATION_NUM_SPEAKERS",
+    ]:
+        monkeypatch.delenv(var, raising=False)
+
+    clean_settings = Settings(_env_file=None)
+    assert hasattr(clean_settings, "DIARIZATION_BACKEND")
+    assert clean_settings.DIARIZATION_BACKEND == "text_llm"
+    assert hasattr(clean_settings, "HF_TOKEN")
+    assert clean_settings.HF_TOKEN == ""
+    assert hasattr(clean_settings, "DIARIZATION_MODEL")
+    assert clean_settings.DIARIZATION_MODEL == "pyannote/speaker-diarization-community-1"
+    assert hasattr(clean_settings, "DIARIZATION_MAX_AUDIO_MB")
+    assert clean_settings.DIARIZATION_MAX_AUDIO_MB == 24
+    assert hasattr(clean_settings, "DIARIZATION_NUM_SPEAKERS")
+    assert clean_settings.DIARIZATION_NUM_SPEAKERS == 2
 
 
 def test_requirements_diarization_isolation():
