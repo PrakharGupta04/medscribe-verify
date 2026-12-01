@@ -1,247 +1,219 @@
-# Medscribe — Clinical Documentation & Ambient Scribe Verification System
+# Medscribe-Verify
 
-> **A clinically-grounded ambient documentation platform designed to reduce clinician administrative burden without compromising clinical safety, patient privacy, or physician oversight.**
+**Source-aware, conflict-aware clinical documentation and verification platform for outpatient consultations.**
 
----
-
-## 🩺 Overview
-
-Medscribe is an intelligent clinical documentation system built for outpatient and clinic environments. It bridges patient intake, consultation dialogue recording/transcription, AI-assisted SOAP drafting, real-time claim-level verification against primary transcript sources, and cross-visit longitudinal reconciliation.
-
-### Core Philosophy: Doctor Authority & Clinical Safety
-Unlike naive LLM scribing tools that silently invent or assume negative clinical findings, Medscribe adheres strictly to verified clinical invariants:
-1. **Conservative Sentinel Values**: If an item is unmentioned in the consultation, it is explicitly flagged with `"Not documented."` or `"Not explicitly documented."` rather than hallucinating normal findings.
-2. **Four-Tier Provenance Tracking**: Every data point carries explicit provenance:
-   `patient-reported` ➔ `ai-extracted` ➔ `ai-generated-draft-unverified` ➔ `doctor-approved-final`
-3. **Primary Source Claim Verification**: Every statement generated in the SOAP note is cross-referenced directly against the raw consultation transcript to identify supported vs. unsupported claims.
-4. **Physician Approval Gate**: AI outputs remain unverified drafts until explicitly reviewed, modified, and signed off by the attending physician. Finalized records are immutable.
-5. **Visit Isolation**: Patient encounter boundaries are strictly enforced to prevent cross-patient data leakage.
+Medscribe-Verify bridges multilingual patient intake (English, Hindi, Hinglish), optional speaker-diarized consultation transcription, structured clinical extraction, conservative SOAP drafting, deterministic claim-level transcript verification, cross-visit discrepancy comparison, and longitudinal patient records.
 
 ---
 
-## 🏗️ System Architecture
+## Core Clinical Invariants
 
-```
-                                  ┌────────────────────────┐
-                                  │ Multilingual Patient   │
-                                  │ Intake (EN / HI)       │
-                                  └───────────┬────────────┘
-                                              │
-                                              ▼
-┌────────────────────────┐       ┌────────────────────────┐
-│ Ambient Consultation   │       │ Module 1: Intake &     │
-│ Audio / Transcript     │       │ Symptom Normalization  │
-└───────────┬────────────┘       └───────────┬────────────┘
-            │                                 │
-            ▼                                 │
-┌────────────────────────┐                    │
-│ Module 2: Consultation │                    │
-│ Intelligence & SOAP    │                    │
-└───────────┬────────────┘                    │
-            │                                 │
-            ├───────────────┬─────────────────┘
-            ▼               ▼
-┌────────────────────────┐ ┌────────────────────────┐
-│ Verification Engine    │ │ Visit Comparison &     │
-│ (Source Grounding)     │ │ Reconciliation         │
-└───────────┬────────────┘ └───────────┬────────────┘
-            │                          │
-            └───────────────┬──────────┘
-                            ▼
-            ┌────────────────────────┐
-            │ Doctor Review &        │
-            │ Approval Gate          │
-            └───────────┬────────────┘
-                        │
-                        ▼
-            ┌────────────────────────┐
-            │ Module 3: Longitudinal │
-            │ Patient Record         │
-            └────────────────────────┘
-```
-
-### Modules
-- **Module 1: Multilingual Intake & Symptom Normalization**
-  - Self-service intake supporting English and Hindi (including colloquial Hinglish).
-  - Symptom extraction, urgency scoring, and medical normalization using Groq LLM API with fallback handling.
-- **Module 2: Consultation Intelligence, SOAP Generation & Claim Verification**
-  - Ingestion of raw doctor-patient encounter transcripts.
-  - Extraction of symptoms, medications, allergies, vitals, and diagnoses.
-  - Generation of structured SOAP notes adhering to strict sentinel guardrails.
-  - Independent verification step calculating evidence support and flagging unsupported claims.
-- **Module 3: Longitudinal Patient Record & Clinical Reconciliation**
-  - Cross-visit comparison detecting newly mentioned, ongoing, and unmentioned conditions.
-  - Longitudinal timeline tracking chronic conditions, allergies, and medication history across visits.
+- **Conservative Sentinel Values**: Unmentioned clinical sections are strictly preserved as `"Not documented."` (Objective, Plan) or `"Not explicitly documented."` (Assessment).
+- **Explicit Provenance Chain**: Records track `patient-reported`, `ai-extracted`, `ai-generated-draft-unverified`, `doctor-edited-draft`, `ai-verified`, and `doctor-approved-final-record`. AI outputs are never automatically labelled doctor-approved.
+- **No Auto-Resolution**: Longitudinal problems track `mentioned_in_latest_visit` vs. `not_mentioned_in_latest_visit` and never mark problems as `"resolved"`. Discrepancies are surfaced to the clinician rather than auto-resolved.
+- **Non-Overwritable Raw Transcripts**: `PUT /api/consultations/{consultation_id}/transcript` requires `allow_clear=true` before clearing an existing transcript.
+- **Explicit Non-Repeatable Finalization**: Finalizing a consultation locks it (`HTTP 400` on repeat attempts).
+- **Strict Patient Isolation**: Database queries filter explicitly by `patient_id` or `consultation_id`.
+- **Visible AI Failures**: Translation fallbacks and diarization warnings remain visible in UI responses.
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
-```
+```text
 Medscribe/
 ├── backend/
 │   ├── app/
-│   │   ├── api/routes/          # FastAPI REST endpoints (intake, consultations, queue, doctor, health)
-│   │   ├── core/                # App configuration, settings & environment variables
-│   │   ├── db/                  # SQLAlchemy base models, session management & SQLite persistence
-│   │   ├── schemas/             # Pydantic v2 validation models
-│   │   └── services/            # Core business logic:
-│   │       ├── intake_service.py         # Patient intake & symptom parsing
-│   │       ├── normalization_service.py  # LLM translation & normalization
-│   │       ├── consultation_service.py   # Consultation lifecycle management
-│   │       ├── extraction_service.py     # Clinical entity extraction
-│   │       ├── soap_service.py           # Guarded SOAP note generation
-│   │       ├── verification_service.py   # Transcript-grounded claim verifier
-│   │       ├── comparison_service.py     # Cross-visit diffing & reconciliation
-│   │       └── summary_service.py        # Patient clinical summary builder
-│   ├── requirements.txt         # Python dependencies
-│   └── tests/                   # Pytest suite (41+ tests across all modules)
+│   │   ├── api/routes/          # health, intake, queue, doctor, demo, consultations, patients
+│   │   ├── core/                # Pydantic Settings (LLM/Whisper, Groq URL, Diarization)
+│   │   ├── db/                  # SQLAlchemy models, session management, SQLite schema guards
+│   │   ├── schemas/             # Pydantic v2 request/response schemas
+│   │   └── services/            # llm_client, intake, normalization, extraction, soap,
+│   │                            # verification, comparison, consultation, diarization,
+│   │                            # speech_segments, queue, record_service, summary
+│   ├── requirements.txt         # Core Python dependencies
+│   └── tests/                   # Automated pytest suite (197 fast + 15 live_llm = 212 total)
 ├── Frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── doctor/          # Doctor dashboard, patient queue, consultation overview & verification UI
-│   │   │   ├── patient/         # Multilingual patient intake flow
-│   │   │   └── ui/              # Reusable UI component design system
-│   │   ├── services/api.ts      # Frontend API client
+│   │   ├── components/doctor/   # PatientQueue, PatientOverview, SpeakerReview, DoctorLogin
+│   │   ├── components/patient/  # Multilingual intake flow (EN / HI / Hinglish)
+│   │   ├── services/api.ts      # Typed REST client
 │   │   └── types/intake.ts      # TypeScript interfaces
-│   ├── package.json             # React dependencies
-│   └── vite.config.ts           # Vite bundler configuration
-├── medscribe_commercial_readiness_assessment.md # Comprehensive commercial readiness roadmap
-├── audit.md                     # Initial codebase audit report
-└── README.md                    # Project documentation
+│   ├── package.json
+│   └── vite.config.ts           # Vite dev server on port 8443
+├── evaluation/                  # Reproducible offline & live evaluation harness + frozen baselines
+├── scripts/                     # Utility and role-labeling evaluation scripts
+├── docs/archive/                # Historical audits and earlier roadmaps
+├── requirements-diarization.txt # Optional pyannote.audio + torch dependencies
+└── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
-- **Python 3.10+**
-- **Node.js 18+** & `npm`
-- **Groq API Key** (for clinical extraction, normalization, and verification)
 
----
+- Python 3.10+ (`.medscribe` virtual environment)
+- Node.js 18+ and `npm`
+- A Groq API key (`GROQ_API_KEY`) for LLM extraction, SOAP drafting, translation, and Whisper transcription
 
-### Backend Setup
+### Backend (Port `8000`)
 
-1. **Navigate to the backend directory and activate your virtual environment:**
-   ```bash
-   cd backend
-   # If using an existing venv:
-   # ..\.medscribe\Scripts\Activate.ps1
+1. Activate your virtual environment and install core dependencies:
+   ```powershell
+   .\.medscribe\Scripts\Activate.ps1
+   pip install -r backend\requirements.txt
    ```
-
-2. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Configure environment variables:**
-   Create a `.env` file in the project root (or inside `backend/`):
-   ```env
-   GROQ_API_KEY=your_groq_api_key_here
-   DATABASE_URL=sqlite:///./medscribe.db
-   ```
-
-4. **Run the backend server:**
-   ```bash
+2. Copy `.env.example` to `.env` in the repository root and set `GROQ_API_KEY`.
+3. Start FastAPI with Uvicorn:
+   ```powershell
    uvicorn backend.app.main:app --reload --port 8000
    ```
-   Interactive API documentation will be available at:
-   - Swagger UI: `http://localhost:8000/docs`
-   - ReDoc: `http://localhost:8000/redoc`
+   API docs: `http://localhost:8000/docs` and `http://localhost:8000/redoc`.
+
+### Frontend (Port `8443`)
+
+```powershell
+cd Frontend
+npm install
+npm run dev
+```
+Accessible at `http://localhost:8443`.
 
 ---
 
-### Frontend Setup
+## API Endpoints
 
-1. **Navigate to the Frontend directory:**
-   ```bash
-   cd Frontend
-   ```
+All endpoints are mounted under `/api` (except `/`):
 
-2. **Install packages:**
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-   The UI will be accessible at `http://localhost:8443`.
+| Group | Method & Path | Purpose |
+|---|---|---|
+| Health | `GET /` | API welcome and links |
+| Health | `GET /api/health` | Service and database health check |
+| Demo | `POST /api/demo/seed` | Seed synthetic demo patients and visits |
+| Intake | `POST /api/intake/sessions` | Create a new intake session |
+| Intake | `GET /api/intake/sessions/{session_token}` | Retrieve intake session & draft |
+| Intake | `PUT /api/intake/sessions/{session_token}` | Save intake draft |
+| Intake | `POST /api/intake/sessions/{session_token}/submit` | Submit intake & enqueue patient |
+| Intake | `POST /api/intake/transcribe` | Transcribe patient voice recording (Whisper) |
+| Queue | `GET /api/queue` | List waiting patient queue entries |
+| Queue | `DELETE /api/queue/{queue_entry_id}` | Remove entry from queue |
+| Queue | `POST /api/queue/{queue_entry_id}/remove` | Remove entry from queue (POST alias) |
+| Doctor | `GET /api/doctor/intake/{identifier}` | Pre-consultation summary by session/patient/MRN |
+| Consultations | `POST /api/consultations` | Start a new consultation |
+| Consultations | `GET /api/consultations/{consultation_id}` | Fetch consultation record |
+| Consultations | `GET /api/consultations/patient/{patient_id}` | List consultations for a patient |
+| Consultations | `PUT /api/consultations/{consultation_id}/transcript` | Save reviewed transcript & optional speaker segments |
+| Consultations | `POST /api/consultations/{consultation_id}/diarize` | Return non-mutating speaker diarization proposal |
+| Consultations | `POST /api/consultations/{consultation_id}/extract` | Extract structured clinical facts |
+| Consultations | `POST /api/consultations/{consultation_id}/soap-draft` | Generate guarded SOAP draft |
+| Consultations | `PUT /api/consultations/{consultation_id}/soap-draft` | Save clinician edits to SOAP draft |
+| Consultations | `POST /api/consultations/{consultation_id}/verify` | Verify SOAP claims against transcript |
+| Consultations | `POST /api/consultations/{consultation_id}/compare` | Compare intake vs. consultation facts |
+| Consultations | `PUT /api/consultations/{consultation_id}/discrepancies/{item_id}/resolve` | Record clinician resolution for a discrepancy |
+| Consultations | `POST /api/consultations/{consultation_id}/finalize` | Lock consultation & save final doctor-approved record |
+| Consultations | `POST /api/consultations/{consultation_id}/complete` | Mark consultation completed |
+| Consultations | `POST /api/consultations/{consultation_id}/run-pipeline` | Run extraction, SOAP, verify, and compare pipeline |
+| Patients | `GET /api/patients/{patient_id}/record` | Return longitudinal record JSON & computed `problem_list` |
+| Patients | `GET /api/patients/{patient_id}/record/pdf` | Export longitudinal patient record PDF |
 
 ---
 
-## 🎙️ Automatic Speaker Identification & Diarization
+## Optional Speaker Diarization Setup
 
-Medscribe includes automatic doctor/patient speaker identification and diarization for recorded consultation audio.
+`POST /api/consultations/{consultation_id}/diarize` returns a candidate `DiarizationProposal` (`doctor`, `patient`, or `unknown` turns) and never saves or overwrites the consultation transcript without clinician confirmation in the Speaker Review UI.
 
-### Supported Backends
-1. **`text_llm` (Default & Zero-Dependency Setup)**:
-   - Uses Groq Whisper timestamped verbose segments followed by Groq LLM clinical dialogue analysis.
-   - Identifies Doctor vs. Patient turns using conversational, syntactic, and medical context (questions, exam queries, prescription vs. symptom reporting).
-   - Works immediately with standard installation and existing `GROQ_API_KEY`.
-2. **`pyannote` (Optional Acoustic Diarization)**:
-   - Uses PyTorch, `ffmpeg`, and Hugging Face `pyannote/speaker-diarization-community-1` for acoustic turn clustering.
-   - Aligns Whisper speech segments to acoustic turn boundaries with duration-weighted voting.
-   - Falls back gracefully to `text_llm` if Pyannote dependencies or Hugging Face tokens are unavailable.
-   - Install dependencies via: `pip install -r requirements-diarization.txt`.
-3. **`off`**:
-   - Completely disables the diarization endpoint.
+- **`text_llm` (Default)**: Uses Groq Whisper segment transcription + two-pass Groq dialogue role assignment. Requires only `GROQ_API_KEY`.
+- **`pyannote` (Optional acoustic clustering)**: Runs CPU-only `pyannote/speaker-diarization-community-1` alongside Whisper alignment and role voting, falling back to `text_llm` if unavailable.
+  1. Install optional heavy dependencies (kept out of `requirements.txt`):
+     ```powershell
+     pip install -r requirements-diarization.txt
+     ```
+  2. Ensure `ffmpeg` is available on `PATH`.
+  3. Configure `.env`:
+     ```env
+     DIARIZATION_BACKEND=pyannote
+     HF_TOKEN=your_huggingface_token_here
+     DIARIZATION_MODEL=pyannote/speaker-diarization-community-1
+     DIARIZATION_MAX_AUDIO_MB=24
+     DIARIZATION_NUM_SPEAKERS=2
+     ```
+- **`off`**: Disables the diarization endpoint (`HTTP 400`).
 
-### Configuration
-Set in `.env`:
-```env
-DIARIZATION_BACKEND=text_llm            # Options: text_llm, pyannote, off
-HF_TOKEN=your_huggingface_token_here   # Required only if DIARIZATION_BACKEND=pyannote
-DIARIZATION_MODEL=pyannote/speaker-diarization-community-1
-DIARIZATION_MAX_AUDIO_MB=24
-DIARIZATION_NUM_SPEAKERS=2
+---
+
+## Testing
+
+All test commands run from the repository root using `.medscribe`:
+
+```powershell
+# Fast offline suite (excludes live Groq API calls): 197 passed (15 deselected)
+.\.medscribe\Scripts\python.exe -m pytest backend/tests -m "not live_llm" -q
+
+# Full suite including live Groq API tests: 212 passed
+.\.medscribe\Scripts\python.exe -m pytest backend/tests -q
 ```
 
-### Clinical Safety & Physician Review
-In accordance with Medscribe clinical safety invariants:
-- **No Automatic Approval**: Diarization proposals are NEVER saved or applied to the consultation automatically.
-- **Clinician Review UI**: Physicians review speaker turns, can edit transcript text or adjust roles, use a one-click "Swap Doctor & Patient" toggle, and must explicitly confirm before the diarized transcript is committed.
-
----
-
-## ⚠️ Known Limitations
-
-- **Simulated Doctor Sign-In**: Doctor authentication is simulated for demo purposes (no JWT, RBAC, audit logging, or encryption).
-- **Speaker Diarization Verification**: Automatic speaker identification (via Groq text-LLM or optional pyannote acoustic clustering) proposes doctor/patient labels, but strictly requires clinician review and confirmation before being applied to the clinical record. Acoustic pyannote mode requires optional dependencies and ffmpeg.
-- **SQLite Single-User Database**: Uses a local SQLite database suited for single-user prototyping and demonstration, not concurrent multi-tenant production.
-
----
-
-## 🧪 Testing & Validation
-
-The test suite validates clinical safety invariants, patient isolation, multilingual parsing, and end-to-end workflows:
-
-```bash
-# Run all backend tests
-pytest backend/tests -v
+Frontend checks:
+```powershell
+cd Frontend
+npx tsc --noEmit
+npm run build
 ```
 
-Key test suites:
-- `test_consultation.py` — Lifecycle of consultations, extraction, SOAP formatting, and finalization.
-- `test_patient_isolation.py` — Guarantees no cross-patient data exposure.
-- `test_provenance_review.py` — Validates the provenance chain and doctor-approval state machine.
-- `test_multilingual_voice.py` — Evaluates Hindi/English symptom extraction.
-- `test_agentic_workflow.py` — Tests end-to-end multi-step consultation intelligence.
+---
+
+## Evaluation Harness (`evaluation/`)
+
+The top-level `evaluation/` directory provides offline benchmarks, frozen baselines from tag `baseline-100-tests` (`evaluation/legacy/`), live Groq experiment scripts, and LaTeX table generation. See `evaluation/README.md` and `evaluation/schema.md` for dataset schemas.
+
+### Offline Scripts (No Network)
+
+```powershell
+# Compare baseline vs. current deterministic claim verifier on clean & perturbed SOAP notes
+.\.medscribe\Scripts\python.exe evaluation/run_verifier_eval.py --variant baseline
+.\.medscribe\Scripts\python.exe evaluation/run_verifier_eval.py --variant current
+
+# Compare frozen vs. current Hinglish detector on English and Hinglish sentence lists
+.\.medscribe\Scripts\python.exe evaluation/run_hinglish_detection_eval.py
+
+# Render LaTeX tables from evaluation/results/*.json into evaluation/results/tables/*.tex
+.\.medscribe\Scripts\python.exe evaluation/make_tables.py
+```
+
+### Diarization Evaluation
+
+```powershell
+# Evaluate DER (10ms frame-level, no collar) and role accuracy against matching .rttm files
+.\.medscribe\Scripts\python.exe evaluation/run_diarization_eval.py --audio-dir evaluation/data/audio --backend text_llm
+```
+
+### Live Groq Scripts (`--dry-run` / `--yes`, Resumable, Stop Cleanly on HTTP 429)
+
+Every live script prints the estimated Groq API call count and requires `--yes` to execute live calls (`--dry-run` prints only the estimate):
+
+```powershell
+# Extraction micro P/R/F1 across symptoms, medications, allergies, negative findings, diagnoses, plan
+.\.medscribe\Scripts\python.exe evaluation/run_extraction_eval.py --dry-run
+
+# Ablation: raw SOAP generation without Python sentinel enforcement vs. generate_soap_draft_groq
+.\.medscribe\Scripts\python.exe evaluation/run_ablation.py --dry-run
+
+# Resumable LLM-as-judge baseline over clean & perturbed SOAP claims
+.\.medscribe\Scripts\python.exe evaluation/run_llm_judge_eval.py --dry-run --max-claims 50
+
+# Role-labeling evaluation over legacy vs. unit-merged + two-pass prompts
+.\.medscribe\Scripts\python.exe scripts/eval_role_labeling.py
+```
 
 ---
 
-## 🗺️ Commercial Roadmap
+## Known Limitations
 
-For the complete technical debt analysis, compliance gaps, and phased development plan, see:
-👉 [medscribe_commercial_readiness_assessment.md](medscribe_commercial_readiness_assessment.md)
-
-- **Phase 0:** Foundation Stabilization (Git versioning, 429 retries, age calculation, clean API surface)
-- **Phase 1:** Security Foundation (JWT authentication, role-based access, audit logging, input sanitization)
-- **Phase 2:** Module 3 Backend (LongitudinalFact database model, cross-visit reconciliation API)
-- **Phase 3:** Reliability & Pipeline Orchestration (Single-click pipeline endpoint, circuit breaker)
-- **Phase 4:** Deployment Infrastructure (Docker, PostgreSQL migration, TLS, structured logging)
-- **Phase 5:** Clinical Validation (Gold-standard clinical transcripts corpus, accuracy measurement)
-- **Phase 6:** Interoperability (FHIR export, ICD-10 suggestions, EHR connectivity)
+- **No Authentication or Authorization**: Doctor sign-in is simulated for demo purposes; REST endpoints and PDF exports do not enforce JWT/session authentication or RBAC.
+- **No Audit Log or Encryption at Rest**: Patient records and sessions are stored without a clinical audit trail or field-level encryption.
+- **External Data Transmission to Groq**: Transcripts, audio recordings, and patient-reported text (for non-English normalization) are transmitted to the Groq Cloud API for inference.
+- **Keyword-Based Deterministic Verification**: `verification_service.py` checks claim grounding via sentence overlap, word boundaries, and negation cues rather than full medical NLI or ontology reasoning.
+- **SQLite Single-Writer Persistence**: Configured by default with local SQLite (`sqlite:///./medscribe.db`), suitable for single-user development and academic demonstration rather than concurrent production deployment.
+- **Two-Speaker Consultation Assumption**: Diarization defaults to two speakers (`DIARIZATION_NUM_SPEAKERS=2`: doctor and patient) and maps multi-party consultations onto `doctor`, `patient`, or `unknown` turns.
