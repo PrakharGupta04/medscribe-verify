@@ -1,0 +1,6 @@
+# Synthetic Hinglish test sentences for Hinglish detector evaluation (tests only)
+Mujhe do din se bahut bukhar hai aur sar dard bhi hai.
+Koi dawai nahi le raha hoon abhi tak.
+Gale mein dard aur khansi ho rahi hai.
+Subah se chakkar aa raha hai aur pet mein jalan hai.
+Pehle koi allergy nahi thi lekin ab sujan hai.

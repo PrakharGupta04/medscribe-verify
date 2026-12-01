@@ -1,0 +1,27 @@
+# Medscribe Evaluation Harness
+
+Offline and live evaluation scripts for measuring Medscribe's clinical extraction, SOAP sentinel enforcement, claim verification, Hinglish detection, and speaker diarization.
+
+## Directory Layout
+
+- `data/` — Evaluation datasets (user-supplied JSONL/TXT/audio files + 3 tiny synthetic smoke-test fixtures).
+- `legacy/` — Frozen verbatim baselines copied from git tag `baseline-100-tests` (do not edit; never imported by `backend/app`).
+- `results/` — Generated JSON metrics and LaTeX tables (`results/tables/*.tex`).
+- `loader.py` — Schema-validating JSONL loader.
+- `metrics.py` — Term normalization, micro P/R/F1, rates, RTTM parser, and pure-Python 10ms frame-level DER.
+- `inject_errors.py` — Deterministic seeded SOAP error injection across 6 perturbation classes.
+
+## Scripts
+
+### Offline (no network / no API calls)
+- `python evaluation/run_verifier_eval.py --variant baseline|current`
+- `python evaluation/run_hinglish_detection_eval.py`
+- `python evaluation/make_tables.py`
+
+### Live Groq API (require `--yes`, support `--dry-run`, stop cleanly on HTTP 429 and resume)
+- `python evaluation/run_extraction_eval.py [--dry-run] [--yes]`
+- `python evaluation/run_ablation.py [--dry-run] [--yes]`
+- `python evaluation/run_llm_judge_eval.py [--max-claims N] [--dry-run] [--yes]`
+
+### Diarization (local audio + RTTM folder)
+- `python evaluation/run_diarization_eval.py --audio-dir <dir> --backend text_llm|pyannote`
