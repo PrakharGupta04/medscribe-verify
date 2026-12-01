@@ -10,6 +10,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from backend.app.core.config import settings
 from backend.app.services.diarization_service import propose_diarization
 from evaluation.common import get_run_metadata
 from evaluation.metrics import compute_der, parse_rttm, role_accuracy
@@ -50,11 +51,29 @@ def main() -> int:
         default=None,
         help="Output JSON path (default: evaluation/results/diarization_<backend>.json).",
     )
+    parser.add_argument(
+        "--no-text-vote",
+        action="store_true",
+        help="For pyannote backend, skip the text_llm role vote (0 LLM calls).",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print audio file count and estimated Groq LLM calls without running inference.",
+    )
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="Required to confirm live evaluation runs.",
+    )
     args = parser.parse_args()
 
     audio_dir = Path(args.audio_dir)
     if not audio_dir.exists() or not audio_dir.is_dir():
         print(f"Audio directory does not exist: {audio_dir}. Supply audio + matching .rttm files first.")
+        if args.dry_run:
+            print("Audio files: 0")
+            print("Estimated Groq LLM API calls: 0")
         return 0
 
     pairs = []
@@ -66,61 +85,90 @@ def main() -> int:
 
     if not pairs:
         print(f"No matching audio + .rttm file pairs found in {audio_dir}. Nothing to evaluate.")
+        if args.dry_run:
+            print("Audio files: 0")
+            print("Estimated Groq LLM API calls: 0")
         return 0
+
+    estimated_calls = 0 if (args.backend == "pyannote" and args.no_text_vote) else len(pairs) * 2
+    print(f"Audio files: {len(pairs)}")
+    print(f"Estimated Groq LLM API calls: {estimated_calls}")
+
+    if args.dry_run:
+        print("Dry run complete (--dry-run). No live API calls were made.")
+        return 0
+
+    if not args.yes:
+        print("Refusing live diarization evaluation run without --yes.")
+        return 1
 
     per_file: List[Dict[str, Any]] = []
     all_gold_roles: List[str] = []
     all_pred_roles: List[str] = []
 
-    for audio_path, rttm_path in pairs:
-        ref_turns = parse_rttm(rttm_path)
-        roles_file = audio_path.with_suffix(".roles.json")
-        role_map: Dict[str, str] = {}
-        if roles_file.exists():
-            role_map = json.loads(roles_file.read_text(encoding="utf-8"))
+    orig_max_attempts = settings.LLM_MAX_ATTEMPTS
+    settings.LLM_MAX_ATTEMPTS = 1  # Single attempt; stop cleanly on HTTP 429
+    stopped_429 = False
+    try:
+        for audio_path, rttm_path in pairs:
+            ref_turns = parse_rttm(rttm_path)
+            roles_file = audio_path.with_suffix(".roles.json")
+            role_map: Dict[str, str] = {}
+            if roles_file.exists():
+                role_map = json.loads(roles_file.read_text(encoding="utf-8"))
 
-        proposal = propose_diarization(
-            audio_path.read_bytes(),
-            filename=audio_path.name,
-            backend_preference=args.backend,
-        )
-        hyp_turns = [
-            {
-                "start": s.start,
-                "end": s.end,
-                "speaker": s.speaker_label,
-                "role": s.role,
-            }
-            for s in proposal.segments
-        ]
-        der_res = compute_der(ref_turns, hyp_turns)
+            try:
+                proposal = propose_diarization(
+                    audio_path.read_bytes(),
+                    filename=audio_path.name,
+                    backend_preference=args.backend,
+                )
+            except Exception as exc:
+                if "429" in str(exc):
+                    print(f"[429] Rate limited on {audio_path.name}; stopping cleanly.")
+                    stopped_429 = True
+                    break
+                raise
 
-        file_gold_roles: List[str] = []
-        file_pred_roles: List[str] = []
-        for h in hyp_turns:
-            g_role = _max_overlap_role(h, ref_turns, role_map)
-            if g_role is not None:
-                file_gold_roles.append(g_role)
-                file_pred_roles.append(h["role"])
+            hyp_turns = [
+                {
+                    "start": s.start,
+                    "end": s.end,
+                    "speaker": s.speaker_label,
+                    "role": s.role,
+                }
+                for s in proposal.segments
+            ]
+            der_res = compute_der(ref_turns, hyp_turns)
 
-        r_acc = role_accuracy(file_gold_roles, file_pred_roles) if file_gold_roles else None
-        all_gold_roles.extend(file_gold_roles)
-        all_pred_roles.extend(file_pred_roles)
+            file_gold_roles: List[str] = []
+            file_pred_roles: List[str] = []
+            for h in hyp_turns:
+                g_role = _max_overlap_role(h, ref_turns, role_map)
+                if g_role is not None:
+                    file_gold_roles.append(g_role)
+                    file_pred_roles.append(h["role"])
 
-        per_file.append({
-            "file": audio_path.name,
-            "method_used": proposal.method,
-            "der": der_res,
-            "role_accuracy": r_acc,
-            "warnings": proposal.warnings,
-        })
+            r_acc = role_accuracy(file_gold_roles, file_pred_roles) if file_gold_roles else None
+            all_gold_roles.extend(file_gold_roles)
+            all_pred_roles.extend(file_pred_roles)
+
+            per_file.append({
+                "file": audio_path.name,
+                "method_used": proposal.method,
+                "der": der_res,
+                "role_accuracy": r_acc,
+                "warnings": proposal.warnings,
+            })
+    finally:
+        settings.LLM_MAX_ATTEMPTS = orig_max_attempts
 
     n = len(per_file)
     overall = {
-        "miss": round(sum(f["der"]["miss"] for f in per_file) / n, 6),
-        "false_alarm": round(sum(f["der"]["false_alarm"] for f in per_file) / n, 6),
-        "confusion": round(sum(f["der"]["confusion"] for f in per_file) / n, 6),
-        "der": round(sum(f["der"]["der"] for f in per_file) / n, 6),
+        "miss": round(sum(f["der"]["miss"] for f in per_file) / n, 6) if n else 0.0,
+        "false_alarm": round(sum(f["der"]["false_alarm"] for f in per_file) / n, 6) if n else 0.0,
+        "confusion": round(sum(f["der"]["confusion"] for f in per_file) / n, 6) if n else 0.0,
+        "der": round(sum(f["der"]["der"] for f in per_file) / n, 6) if n else 0.0,
         "role_accuracy": role_accuracy(all_gold_roles, all_pred_roles) if all_gold_roles else None,
     }
 
@@ -128,16 +176,17 @@ def main() -> int:
         "backend": args.backend,
         "audio_dir": str(audio_dir),
         "file_count": n,
+        "stopped_on_429": stopped_429,
         "per_file": per_file,
         "overall": overall,
-        "metadata": get_run_metadata(),
+        "metadata": get_run_metadata(model_id=settings.LLM_MODEL),
     }
 
     out = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"diarization_{args.backend}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Wrote diarization evaluation results to {out}")
-    return 0
+    return 1 if stopped_429 else 0
 
 
 if __name__ == "__main__":
