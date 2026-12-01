@@ -13,7 +13,7 @@ if str(REPO_ROOT) not in sys.path:
 from backend.app.core.config import settings
 from backend.app.services import llm_client
 from backend.app.services.verification_service import split_into_sentences
-from evaluation.common import confirm_live_run, get_run_metadata
+from evaluation.common import confirm_live_run, get_run_metadata, warn_if_test_split
 from evaluation.inject_errors import ERROR_TYPES, inject_error
 from evaluation.loader import load_transcripts
 from evaluation.metrics import detection_rate, false_positive_rate
@@ -100,19 +100,21 @@ def _parse_verdict(raw_text: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="LIVE: Evaluate LLM-as-judge per-claim verification.")
     parser.add_argument("--data", default=None, help="Path to transcripts JSONL.")
+    parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-claims", type=int, default=None, help="Maximum new claims to judge in this run.")
-    parser.add_argument("--cache", default=str(REPO_ROOT / "evaluation" / "results" / "llm_judge_cache.jsonl"))
-    parser.add_argument("--output", default=str(REPO_ROOT / "evaluation" / "results" / "llm_judge.json"))
+    parser.add_argument("--cache", default=None)
+    parser.add_argument("--output", default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--yes", action="store_true")
     args = parser.parse_args()
 
+    warn_if_test_split(args.split)
     data_path = _resolve_default_data(args.data)
-    records = load_transcripts(data_path)
+    records = load_transcripts(data_path, split=args.split)
     all_items = _build_claim_items(records, seed=args.seed)
 
-    cache_path = Path(args.cache)
+    cache_path = Path(args.cache) if args.cache else REPO_ROOT / "evaluation" / "results" / f"llm_judge_cache_{args.split}.jsonl"
     cache = _load_cache(cache_path)
     pending = [it for it in all_items if it["key"] not in cache]
     if args.max_claims is not None and args.max_claims >= 0:
@@ -196,6 +198,7 @@ def main() -> int:
     }
 
     summary = {
+        "split": args.split,
         "dataset": str(data_path),
         "completed_claims": len(cache),
         "total_claims": len(all_items),
@@ -209,7 +212,7 @@ def main() -> int:
         "metadata": get_run_metadata(model_id=model_id),
     }
 
-    out_path = Path(args.output)
+    out_path = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"llm_judge_{args.split}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Wrote LLM judge evaluation results to {out_path}")

@@ -18,6 +18,7 @@ from backend.app.services.diarization_service import (
     EXTRACTION_MODEL,
     GROQ_CHAT_URL,
 )
+from evaluation.common import filter_records_by_split, warn_if_test_split
 
 
 def compute_metrics(gold_labels: List[str], pred_roles: List[str]) -> Dict[str, Any]:
@@ -91,14 +92,14 @@ def compute_metrics(gold_labels: List[str], pred_roles: List[str]) -> Dict[str, 
     }
 
 
-def load_gold_dataset(filepath: str) -> List[Dict[str, Any]]:
+def load_gold_dataset(filepath: str, split: str = "dev") -> List[Dict[str, Any]]:
     records = []
     with open(filepath, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
                 records.append(json.loads(line))
-    return records
+    return filter_records_by_split(records, split=split)
 
 
 def format_markdown_table(results_by_config: Dict[str, Dict[str, Any]]) -> str:
@@ -120,8 +121,9 @@ def format_markdown_table(results_by_config: Dict[str, Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def run_evaluation(gold_path: str, output_dir: str, live: bool = False):
-    gold_records = load_gold_dataset(gold_path)
+def run_evaluation(gold_path: str, output_dir: str, live: bool = False, split: str = "dev"):
+    warn_if_test_split(split)
+    gold_records = load_gold_dataset(gold_path, split=split)
     total_samples = len(gold_records)
     total_segments = sum(len(r["segments"]) for r in gold_records)
 
@@ -196,16 +198,16 @@ def run_evaluation(gold_path: str, output_dir: str, live: bool = False):
             predictions[cfg]["overall"].extend(r_list)
             predictions[cfg]["by_lang"].setdefault(lang, []).extend(r_list)
 
-    results: Dict[str, Any] = {}
+    results: Dict[str, Any] = {"split": split}
     for cfg in ["(1) Legacy Prompt (No Units)", "(4) New Prompt + Units + Pass 2"]:
         results[cfg] = compute_metrics(golds["overall"], predictions[cfg]["overall"])
 
-    md_table = format_markdown_table(results)
+    md_table = format_markdown_table({k: v for k, v in results.items() if k != "split"})
     print("\n" + md_table)
 
     os.makedirs(output_dir, exist_ok=True)
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    out_file = Path(output_dir) / f"role_labeling_{timestamp}.json"
+    out_file = Path(output_dir) / f"role_labeling_{split}_{timestamp}.json"
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
     print(f"\nWrote results to {out_file}")
@@ -215,10 +217,11 @@ def main():
     parser = argparse.ArgumentParser(description="Evaluate clinical speaker role labeling across prompt and unit configurations.")
     parser.add_argument("--gold-path", default=str(REPO_ROOT / "scripts" / "data" / "role_labeling_gold.sample.jsonl"), help="Path to gold dataset JSONL")
     parser.add_argument("--output-dir", default=str(REPO_ROOT / "scripts" / "results"), help="Directory to save evaluation results")
+    parser.add_argument("--split", choices=["dev", "test", "all"], default="dev", help="Dataset split to evaluate (default: dev)")
     parser.add_argument("--yes", action="store_true", help="Confirm execution of live Groq API calls")
     args = parser.parse_args()
 
-    run_evaluation(args.gold_path, args.output_dir, live=args.yes)
+    run_evaluation(args.gold_path, args.output_dir, live=args.yes, split=args.split)
 
 
 if __name__ == "__main__":

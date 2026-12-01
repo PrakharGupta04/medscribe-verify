@@ -12,7 +12,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from backend.app.core.config import settings
 from backend.app.services.extraction_service import EXTRACTION_MODEL, extract_clinical_facts_groq
-from evaluation.common import confirm_live_run, get_run_metadata
+from evaluation.common import confirm_live_run, get_run_metadata, warn_if_test_split
 from evaluation.loader import load_transcripts
 from evaluation.metrics import micro_prf1
 
@@ -56,22 +56,29 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="LIVE: Evaluate clinical extraction P/R/F1.")
     parser.add_argument("--data", default=None, help="Path to transcripts JSONL.")
     parser.add_argument(
+        "--split",
+        choices=["dev", "test", "all"],
+        default="dev",
+        help="Dataset split to evaluate (default: dev).",
+    )
+    parser.add_argument(
         "--cache",
-        default=str(REPO_ROOT / "evaluation" / "results" / "extraction_cache.jsonl"),
-        help="Resumable JSONL cache path.",
+        default=None,
+        help="Resumable JSONL cache path (default: evaluation/results/extraction_cache_<split>.jsonl).",
     )
     parser.add_argument(
         "--output",
-        default=str(REPO_ROOT / "evaluation" / "results" / "extraction.json"),
-        help="Summary JSON output path.",
+        default=None,
+        help="Summary JSON output path (default: evaluation/results/extraction_<split>.json).",
     )
     parser.add_argument("--dry-run", action="store_true", help="Print call estimate and exit.")
     parser.add_argument("--yes", action="store_true", help="Confirm live Groq API execution.")
     args = parser.parse_args()
 
+    warn_if_test_split(args.split)
     data_path = _resolve_default_data(args.data)
-    records = load_transcripts(data_path)
-    cache_path = Path(args.cache)
+    records = load_transcripts(data_path, split=args.split)
+    cache_path = Path(args.cache) if args.cache else REPO_ROOT / "evaluation" / "results" / f"extraction_cache_{args.split}.jsonl"
     cache = _load_cache(cache_path)
 
     pending = [r for r in records if r["id"] not in cache]
@@ -127,6 +134,7 @@ def main() -> int:
     ])
 
     summary = {
+        "split": args.split,
         "dataset": str(data_path),
         "completed_samples": len(completed_records),
         "total_samples": len(records),
@@ -137,7 +145,7 @@ def main() -> int:
         "metadata": get_run_metadata(model_id=EXTRACTION_MODEL),
     }
 
-    out_path = Path(args.output)
+    out_path = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"extraction_{args.split}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Wrote extraction evaluation results to {out_path}")

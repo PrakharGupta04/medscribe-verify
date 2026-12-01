@@ -5,9 +5,31 @@ import platform
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+VALID_SPLITS = ("dev", "test", "all")
+
+
+def warn_if_test_split(split: str) -> None:
+    if split not in VALID_SPLITS:
+        raise ValueError(f"Invalid split '{split}'; expected one of {VALID_SPLITS}")
+    if split in {"test", "all"}:
+        print("Test split: do not tune prompts or code after seeing these results.")
+
+
+def filter_records_by_split(records: List[Dict[str, Any]], split: str = "dev") -> List[Dict[str, Any]]:
+    if split not in VALID_SPLITS:
+        raise ValueError(f"Invalid split '{split}'; expected one of {VALID_SPLITS}")
+    for rec in records:
+        rec_split = rec.get("split")
+        if rec_split is not None and rec_split not in {"dev", "test"}:
+            raise ValueError(
+                f"Invalid record split '{rec_split}' for id '{rec.get('id', '?')}'; expected 'dev' or 'test'"
+            )
+    if split == "all":
+        return list(records)
+    return [r for r in records if (r.get("split") or "dev") == split]
 
 
 def ensure_repo_on_path() -> Path:

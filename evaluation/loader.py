@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Union
 
+from evaluation.common import filter_records_by_split
+
 REQUIRED_TOP_KEYS = ("id", "language", "transcript", "gold", "gold_soap")
 VALID_LANGUAGES = {"en", "hi", "hinglish"}
 REQUIRED_GOLD_KEYS = (
@@ -17,10 +19,11 @@ REQUIRED_GOLD_KEYS = (
 REQUIRED_SOAP_KEYS = ("subjective", "objective", "assessment", "plan")
 
 
-def load_transcripts(path: Union[str, Path]) -> List[Dict[str, Any]]:
-    """Load and validate evaluation transcripts from a JSONL file.
+def load_transcripts(path: Union[str, Path], split: str = "dev") -> List[Dict[str, Any]]:
+    """Load and validate evaluation transcripts from a JSONL file, filtered by split.
 
-    Rejects duplicate IDs, invalid languages, or missing required fields with clear ValueErrors.
+    Records without a 'split' field default to 'dev'.
+    Rejects duplicate IDs, invalid languages/splits, or missing required fields with clear ValueErrors.
     """
     file_path = Path(path)
     if not file_path.exists():
@@ -83,4 +86,4 @@ def load_transcripts(path: Union[str, Path]) -> List[Dict[str, Any]]:
 
             records.append(rec)
 
-    return records
+    return filter_records_by_split(records, split=split)

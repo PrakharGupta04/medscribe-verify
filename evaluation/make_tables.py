@@ -21,6 +21,17 @@ def _fmt_pct(val: Optional[float]) -> str:
     return f"{val * 100:.1f}\\%"
 
 
+def _load_split_json_if_exists(results_dir: Path, stem: str, split: str) -> Optional[Dict[str, Any]]:
+    split_path = results_dir / f"{stem}_{split}.json"
+    if split_path.exists():
+        return json.loads(split_path.read_text(encoding="utf-8"))
+    legacy_path = results_dir / f"{stem}.json"
+    if legacy_path.exists():
+        return json.loads(legacy_path.read_text(encoding="utf-8"))
+    print(f"[make_tables] Missing input: {split_path} (skipping corresponding table)")
+    return None
+
+
 def _load_json_if_exists(path: Path) -> Optional[Dict[str, Any]]:
     if not path.exists():
         print(f"[make_tables] Missing input: {path} (skipping corresponding table)")
@@ -150,42 +161,46 @@ def _build_diarization_table(files_data: List[Dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def generate_tables(results_dir: Path, tables_dir: Path) -> List[Path]:
+def _with_split_header(tex: str, split: str) -> str:
+    return f"% Split: {split}\n" + tex
+
+
+def generate_tables(results_dir: Path, tables_dir: Path, split: str = "test") -> List[Path]:
     tables_dir.mkdir(parents=True, exist_ok=True)
     written: List[Path] = []
 
-    v_base = _load_json_if_exists(results_dir / "verifier_baseline.json")
-    v_curr = _load_json_if_exists(results_dir / "verifier_current.json")
-    v_judge = _load_json_if_exists(results_dir / "llm_judge.json")
+    v_base = _load_split_json_if_exists(results_dir, "verifier_baseline", split)
+    v_curr = _load_split_json_if_exists(results_dir, "verifier_current", split)
+    v_judge = _load_split_json_if_exists(results_dir, "llm_judge", split)
     verifier_tex = _build_verifier_table(v_base, v_curr, v_judge)
     if verifier_tex:
         p = tables_dir / "verifier.tex"
-        p.write_text(verifier_tex, encoding="utf-8")
+        p.write_text(_with_split_header(verifier_tex, split), encoding="utf-8")
         written.append(p)
 
-    ext = _load_json_if_exists(results_dir / "extraction.json")
+    ext = _load_split_json_if_exists(results_dir, "extraction", split)
     if ext:
         p = tables_dir / "extraction.tex"
-        p.write_text(_build_extraction_table(ext), encoding="utf-8")
+        p.write_text(_with_split_header(_build_extraction_table(ext), split), encoding="utf-8")
         written.append(p)
 
     hing = _load_json_if_exists(results_dir / "hinglish_detection.json")
     if hing:
         p = tables_dir / "hinglish.tex"
-        p.write_text(_build_hinglish_table(hing), encoding="utf-8")
+        p.write_text(_with_split_header(_build_hinglish_table(hing), split), encoding="utf-8")
         written.append(p)
 
-    ablation = _load_json_if_exists(results_dir / "ablation.json")
+    ablation = _load_split_json_if_exists(results_dir, "ablation", split)
     if ablation:
         p = tables_dir / "ablation.tex"
-        p.write_text(_build_ablation_table(ablation), encoding="utf-8")
+        p.write_text(_with_split_header(_build_ablation_table(ablation), split), encoding="utf-8")
         written.append(p)
 
     diar_files = sorted(results_dir.glob("diarization_*.json"))
     if diar_files:
         diar_data = [json.loads(df.read_text(encoding="utf-8")) for df in diar_files]
         p = tables_dir / "diarization.tex"
-        p.write_text(_build_diarization_table(diar_data), encoding="utf-8")
+        p.write_text(_with_split_header(_build_diarization_table(diar_data), split), encoding="utf-8")
         written.append(p)
     else:
         print(f"[make_tables] Missing input: {results_dir / 'diarization_*.json'} (skipping diarization table)")
@@ -197,11 +212,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate LaTeX tables from evaluation JSON results.")
     parser.add_argument("--results-dir", default=str(REPO_ROOT / "evaluation" / "results"))
     parser.add_argument("--tables-dir", default=None)
+    parser.add_argument(
+        "--split",
+        choices=["dev", "test", "all"],
+        default="test",
+        help="Split results to tabulate (default: test).",
+    )
     args = parser.parse_args()
 
     res_dir = Path(args.results_dir)
     tbl_dir = Path(args.tables_dir) if args.tables_dir else res_dir / "tables"
-    written = generate_tables(res_dir, tbl_dir)
+    written = generate_tables(res_dir, tbl_dir, split=args.split)
     print(f"Generated {len(written)} LaTeX table file(s) in {tbl_dir}")
     return 0
 

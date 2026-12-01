@@ -29,7 +29,7 @@ from backend.app.services.soap_service import (
     SOAP_SYSTEM_PROMPT,
     generate_soap_draft_groq,
 )
-from evaluation.common import confirm_live_run, get_run_metadata
+from evaluation.common import confirm_live_run, get_run_metadata, warn_if_test_split
 from evaluation.loader import load_transcripts
 
 SENTINELS = {
@@ -120,17 +120,19 @@ def _load_cache(cache_path: Path) -> Dict[str, Dict[str, Any]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="LIVE ablation: Variant A (no sentinel post-proc) vs Variant B (current).")
     parser.add_argument("--data", default=None, help="Path to transcripts JSONL.")
-    parser.add_argument("--cache", default=str(REPO_ROOT / "evaluation" / "results" / "ablation_cache.jsonl"))
-    parser.add_argument("--output", default=str(REPO_ROOT / "evaluation" / "results" / "ablation.json"))
+    parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    parser.add_argument("--cache", default=None)
+    parser.add_argument("--output", default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--yes", action="store_true")
     args = parser.parse_args()
 
+    warn_if_test_split(args.split)
     data_path = _resolve_default_data(args.data)
-    records = load_transcripts(data_path)
+    records = load_transcripts(data_path, split=args.split)
     eligible_recs = [r for r in records if _eligible_sections(r)]
 
-    cache_path = Path(args.cache)
+    cache_path = Path(args.cache) if args.cache else REPO_ROOT / "evaluation" / "results" / f"ablation_cache_{args.split}.jsonl"
     cache = _load_cache(cache_path)
     pending = [r for r in eligible_recs if r["id"] not in cache]
 
@@ -197,6 +199,7 @@ def main() -> int:
         }
 
     summary = {
+        "split": args.split,
         "dataset": str(data_path),
         "completed_samples": len(cache),
         "eligible_samples": len(eligible_recs),
@@ -206,7 +209,7 @@ def main() -> int:
         "metadata": get_run_metadata(model_id=SOAP_MODEL),
     }
 
-    out_path = Path(args.output)
+    out_path = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"ablation_{args.split}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Wrote ablation results to {out_path}")

@@ -19,7 +19,7 @@ from backend.app.schemas.consultation import (
     VerificationResults,
 )
 from backend.app.services.verification_service import verify_soap_claims as current_verify
-from evaluation.common import get_run_metadata
+from evaluation.common import get_run_metadata, warn_if_test_split
 from evaluation.inject_errors import ERROR_TYPES, inject_error
 from evaluation.legacy.baseline_verification import verify_soap_claims as baseline_verify
 from evaluation.loader import load_transcripts
@@ -66,8 +66,10 @@ def run_verifier_evaluation(
     variant: str,
     output_path: Path,
     seed: int = 42,
+    split: str = "dev",
 ) -> Dict[str, Any]:
-    records = load_transcripts(data_path)
+    warn_if_test_split(split)
+    records = load_transcripts(data_path, split=split)
     verify_fn = baseline_verify if variant == "baseline" else current_verify
 
     clean_claims_total = 0
@@ -112,6 +114,7 @@ def run_verifier_evaluation(
 
     payload = {
         "variant": variant,
+        "split": split,
         "dataset": str(data_path),
         "sample_count": len(records),
         "clean_claims_total": clean_claims_total,
@@ -142,13 +145,23 @@ def main() -> int:
     parser.add_argument(
         "--output",
         default=None,
-        help="Output JSON path (default: evaluation/results/verifier_<variant>.json).",
+        help="Output JSON path (default: evaluation/results/verifier_<variant>_<split>.json).",
     )
     parser.add_argument("--seed", type=int, default=42, help="Base random seed for error injection.")
+    parser.add_argument(
+        "--split",
+        choices=["dev", "test", "all"],
+        default="dev",
+        help="Dataset split to evaluate (default: dev).",
+    )
     args = parser.parse_args()
 
-    out = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"verifier_{args.variant}.json"
-    run_verifier_evaluation(Path(args.data), args.variant, out, seed=args.seed)
+    out = (
+        Path(args.output)
+        if args.output
+        else REPO_ROOT / "evaluation" / "results" / f"verifier_{args.variant}_{args.split}.json"
+    )
+    run_verifier_evaluation(Path(args.data), args.variant, out, seed=args.seed, split=args.split)
     print(f"Wrote verifier evaluation results to {out}")
     return 0
 
