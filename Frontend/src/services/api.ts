@@ -18,6 +18,61 @@ import type {
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
+export interface ProblemListItem {
+  category: 'allergy' | 'medication' | 'diagnosis' | 'condition' | string;
+  value: string;
+  first_visit_number: number;
+  last_mentioned_visit_number: number;
+  mention_count: number;
+  status: 'mentioned_in_latest_visit' | 'not_mentioned_in_latest_visit';
+  provenance: 'ai-extracted-unverified' | 'patient-reported' | string;
+}
+
+export interface LongitudinalVisitRecord {
+  visit_number: number;
+  consultation_id: string;
+  date: string;
+  status: string;
+  is_finalized: boolean;
+  finalized_at: string | null;
+  chief_complaint: string;
+  doctor_name: string;
+  soap: {
+    subjective: string;
+    objective: string;
+    assessment: string;
+    plan: string;
+    provenance: string;
+  } | null;
+  doctor_notes: string | null;
+  allergies: { substance: string; reaction: string; provenance: string }[];
+  medications: { name: string; dose?: string | null; frequency?: string | null; status: string }[];
+  diagnoses: string[];
+  symptoms: string[];
+}
+
+export interface PatientLongitudinalRecord {
+  generated_at: string;
+  patient: {
+    id: string;
+    mrn: string;
+    name: string;
+    dob: string;
+    phone: string;
+    gender: string;
+  };
+  intake_summary: {
+    chief_complaint: string;
+    medications: string;
+    allergies: string;
+    conditions: string[];
+    submitted_at: string;
+  };
+  total_visits: number;
+  visits: LongitudinalVisitRecord[];
+  problem_list: ProblemListItem[];
+}
+
 const PIPELINE_TIMEOUT_MS =
   Number(import.meta.env.VITE_PIPELINE_TIMEOUT_MS) || 180000;
 
@@ -291,6 +346,13 @@ export const api = {
     return request<ConsultationResponse>(`/consultations/${consultationId}/finalize`, {
       method: 'POST',
       body: JSON.stringify(data),
+    });
+  },
+
+  /** Get the structured longitudinal patient record and computed problem list */
+  getPatientRecord(patientId: string): Promise<PatientLongitudinalRecord> {
+    return request<PatientLongitudinalRecord>(`/patients/${patientId}/record`, {
+      method: 'GET',
     });
   },
 

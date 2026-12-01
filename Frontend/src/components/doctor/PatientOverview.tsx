@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Tabs, Card, SectionLabel, SourceBadge, VerifBadge, AINotice, Button, AllergyTag, Expandable, VoiceButton
 } from '../ui';
-import { api } from '../../services/api';
+import { api, type PatientLongitudinalRecord } from '../../services/api';
 import { SpeakerReview } from './SpeakerReview';
 import type {
   DoctorIntakeSummaryResponse,
@@ -2743,18 +2743,43 @@ function RecordTab({
 
   const isCurrentVisitFinalized = Boolean(approved || consultation?.final_record || consultation?.status === 'completed');
 
+  const [longitudinalRecord, setLongitudinalRecord] = useState<PatientLongitudinalRecord | null>(null);
+  const [longitudinalLoading, setLongitudinalLoading] = useState<boolean>(false);
+  const [longitudinalError, setLongitudinalError] = useState<string | null>(null);
+
+  const loadLongitudinalRecord = useCallback(async () => {
+    if (!patient.id) return;
+    setLongitudinalLoading(true);
+    setLongitudinalError(null);
+    try {
+      const data = await api.getPatientRecord(patient.id);
+      setLongitudinalRecord(data);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to load longitudinal patient record.';
+      setLongitudinalRecord(null);
+      setLongitudinalError(msg);
+    } finally {
+      setLongitudinalLoading(false);
+    }
+  }, [patient.id]);
+
+  useEffect(() => {
+    if (recordTab === 'longitudinal') {
+      loadLongitudinalRecord();
+    }
+  }, [recordTab, loadLongitudinalRecord, isCurrentVisitFinalized, visits.length]);
+
   const longitudinalData = useMemo(() => {
+    if (!longitudinalRecord) return [];
     const allergiesSet = new Set<string>();
     const diagnosesSet = new Set<string>();
     const symptomsSet = new Set<string>();
 
-    for (const v of visits) {
-      // Only include visits that are finalized/completed, or current visit if approved/finalized
-      const isFinal = (v.status === 'completed' || Boolean(v.final_record)) || (v.id === consultation?.id && isCurrentVisitFinalized);
-      if (isFinal && v.extracted_clinical_data) {
-        v.extracted_clinical_data.allergies?.forEach(a => allergiesSet.add(a.substance + (a.reaction ? ` (${a.reaction})` : '')));
-        v.extracted_clinical_data.diagnoses?.forEach(d => diagnosesSet.add(d));
-        v.extracted_clinical_data.symptoms?.forEach(s => symptomsSet.add(s.name));
+    for (const v of longitudinalRecord.visits) {
+      if (v.is_finalized) {
+        v.allergies?.forEach(a => allergiesSet.add(a.substance + (a.reaction && a.reaction !== 'Not documented' ? ` (${a.reaction})` : '')));
+        v.diagnoses?.forEach(d => diagnosesSet.add(d));
+        v.symptoms?.forEach(s => symptomsSet.add(s));
       }
     }
 
@@ -2778,7 +2803,7 @@ function RecordTab({
       });
     }
     return result;
-  }, [visits, consultation, isCurrentVisitFinalized]);
+  }, [longitudinalRecord]);
 
   const pendingCurrentVisitData = useMemo(() => {
     if (isCurrentVisitFinalized || !consultation?.extracted_clinical_data) return [];
@@ -3150,29 +3175,95 @@ function RecordTab({
               </div>
             )}
 
-            {longitudinalData.length === 0 ? (
-              <div className="bg-white border border-slate-100 rounded-xl p-8 text-center text-sm text-slate-500 italic shadow-xs">
-                No finalized longitudinal clinical history recorded yet across visits.
+            {longitudinalLoading ? (
+              <div className="bg-white border border-slate-100 rounded-xl p-8 text-center text-sm text-slate-500 shadow-xs flex items-center justify-center gap-2">
+                <svg className="animate-spin w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                <span>Loading longitudinal patient record…</span>
+              </div>
+            ) : longitudinalError ? (
+              <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-center justify-between gap-3">
+                <span>Failed to load longitudinal patient record: {longitudinalError}</span>
+                <button
+                  onClick={loadLongitudinalRecord}
+                  className="px-2.5 py-1 bg-white border border-red-300 rounded text-red-700 font-medium hover:bg-red-100"
+                >
+                  Retry
+                </button>
               </div>
             ) : (
-              longitudinalData.map(cat => (
-                <Card key={cat.category} className="overflow-hidden">
-                  <div className="px-4 py-3 bg-slate-50 border-b border-slate-100">
-                    <SectionLabel>{cat.category}</SectionLabel>
-                  </div>
-                  <div className="divide-y divide-slate-50">
-                    {cat.facts.map(f => (
-                      <div key={f.fact} className="p-4">
-                        <div className="text-sm font-medium text-slate-800 mb-1">{f.fact}</div>
-                        <div className="flex gap-1.5 flex-wrap mb-1">
-                          {f.sources.map(s => <SourceBadge key={s} type={s} />)}
+              <>
+                {longitudinalRecord && longitudinalRecord.problem_list.length > 0 && (
+                  <Card className="overflow-hidden">
+                    <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                      <SectionLabel>Longitudinal Problem List</SectionLabel>
+                      <span className="text-[11px] font-mono text-slate-500">
+                        {longitudinalRecord.problem_list.length} item{longitudinalRecord.problem_list.length === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                    <div className="divide-y divide-slate-50">
+                      {longitudinalRecord.problem_list.map(item => (
+                        <div key={`${item.category}-${item.value}`} className="p-4 flex items-start justify-between gap-4">
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-mono uppercase">
+                                {item.category}
+                              </span>
+                              <span className="text-sm font-medium text-slate-800">{item.value}</span>
+                            </div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <SourceBadge
+                                type={item.provenance === 'patient-reported' ? 'patient-reported' : 'needs-confirmation'}
+                              />
+                              <span className="text-xs text-slate-400 font-mono-label">
+                                Visits {item.first_visit_number}–{item.last_mentioned_visit_number} · {item.mention_count} mention{item.mention_count === 1 ? '' : 's'}
+                              </span>
+                            </div>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-medium border flex-shrink-0 ${
+                              item.status === 'mentioned_in_latest_visit'
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : 'bg-slate-50 text-slate-600 border-slate-200'
+                            }`}
+                          >
+                            {item.status === 'mentioned_in_latest_visit'
+                              ? 'Mentioned in latest visit'
+                              : 'Not mentioned in latest visit'}
+                          </span>
                         </div>
-                        <div className="text-xs text-slate-400 font-mono-label">{f.date}</div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  </Card>
+                )}
+
+                {longitudinalData.length === 0 ? (
+                  <div className="bg-white border border-slate-100 rounded-xl p-8 text-center text-sm text-slate-500 italic shadow-xs">
+                    No finalized longitudinal clinical history recorded yet across visits.
                   </div>
-                </Card>
-              ))
+                ) : (
+                  longitudinalData.map(cat => (
+                    <Card key={cat.category} className="overflow-hidden">
+                      <div className="px-4 py-3 bg-slate-50 border-b border-slate-100">
+                        <SectionLabel>{cat.category}</SectionLabel>
+                      </div>
+                      <div className="divide-y divide-slate-50">
+                        {cat.facts.map(f => (
+                          <div key={f.fact} className="p-4">
+                            <div className="text-sm font-medium text-slate-800 mb-1">{f.fact}</div>
+                            <div className="flex gap-1.5 flex-wrap mb-1">
+                              {f.sources.map(s => <SourceBadge key={s} type={s} />)}
+                            </div>
+                            <div className="text-xs text-slate-400 font-mono-label">{f.date}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+                  ))
+                )}
+              </>
             )}
 
             {!isCurrentVisitFinalized && pendingCurrentVisitData.length > 0 && (

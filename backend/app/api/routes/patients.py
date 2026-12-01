@@ -11,6 +11,21 @@ from backend.app.services import record_service
 router = APIRouter(prefix="/patients", tags=["Patients"])
 
 
+@router.get("/{patient_id}/record")
+def get_patient_record(
+    patient_id: str,
+    db: Session = Depends(get_db),
+):
+    """
+    Return the structured longitudinal patient medical record as JSON,
+    including the computed problem_list.
+
+    - Returns HTTP 404 if the patient_id does not match any patient.
+    - Returns HTTP 200 with an empty visits list if the patient has no visits.
+    """
+    return record_service.get_patient_longitudinal_record(db, patient_id)
+
+
 @router.get("/{patient_id}/record/pdf")
 def download_patient_record_pdf(
     patient_id: str,

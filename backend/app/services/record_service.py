@@ -106,6 +106,44 @@ def _is_clinical_allergy(substance: str) -> bool:
     return True
 
 
+_NON_CLINICAL_TERMS = {
+    "none",
+    "none of the above",
+    "none reported",
+    "none known",
+    "n/a",
+    "na",
+    "nil",
+    "not documented",
+    "not explicitly documented",
+    "not applicable",
+    "nkda",
+    "no known drug allergies",
+    "no known allergies",
+    "no allergies",
+    "no allergy",
+    "no known drug allergy",
+}
+
+
+def _is_clinical_problem_term(category: str, raw_value: str) -> bool:
+    """Return True if raw_value is a real clinical item for the given category."""
+    if not raw_value or not str(raw_value).strip():
+        return False
+    if category == "allergy":
+        return _is_clinical_allergy(str(raw_value))
+    lower = " ".join(str(raw_value).strip().lower().split())
+    if lower in _NON_CLINICAL_TERMS:
+        return False
+    if lower.startswith("no known ") or lower.startswith("nkda"):
+        return False
+    return True
+
+
+def _normalize_problem_key(value: str) -> str:
+    return " ".join(str(value).strip().lower().split())
+
+
 # ---------------------------------------------------------------------------
 # longitudinal record assembly
 # ---------------------------------------------------------------------------
@@ -140,6 +178,43 @@ def get_patient_longitudinal_record(db: Session, patient_id: str) -> Dict[str, A
     )
 
     visit_records = []
+    latest_extracted_visit_num: Optional[int] = None
+    problem_entries: Dict[tuple, Dict[str, Any]] = {}
+
+    def _record_problem(
+        category: str,
+        raw_val: Any,
+        visit_num: int,
+        provenance: str,
+        seen_in_visit: set,
+    ) -> None:
+        if not raw_val or not isinstance(raw_val, str):
+            return
+        if not _is_clinical_problem_term(category, raw_val):
+            return
+        clean_val = " ".join(raw_val.strip().split())
+        norm_val = _normalize_problem_key(clean_val)
+        key = (category, norm_val)
+        if key in seen_in_visit:
+            return
+        seen_in_visit.add(key)
+        if key not in problem_entries:
+            problem_entries[key] = {
+                "category": category,
+                "value": clean_val,
+                "first_visit_number": visit_num,
+                "last_mentioned_visit_number": visit_num,
+                "mention_count": 1,
+                "provenance": provenance,
+            }
+        else:
+            entry = problem_entries[key]
+            if visit_num < entry["first_visit_number"]:
+                entry["first_visit_number"] = visit_num
+            if visit_num > entry["last_mentioned_visit_number"]:
+                entry["last_mentioned_visit_number"] = visit_num
+            entry["mention_count"] += 1
+
     for idx, c in enumerate(consultations):
         visit_num = idx + 1
 
@@ -149,10 +224,32 @@ def get_patient_longitudinal_record(db: Session, patient_id: str) -> Dict[str, A
             chief_complaint = c.session.intake_data.chief_complaint or chief_complaint
 
         extracted = _load_json(c.extracted_clinical_data)
+        if isinstance(extracted, dict) and extracted:
+            latest_extracted_visit_num = visit_num
         soap_draft_data = _load_json(c.soap_draft)
         final = _load_json(c.final_record)
         verification = _load_json(c.verification_results)
         comparison = _load_json(c.comparison_results)
+
+        seen_in_visit: set = set()
+        if isinstance(extracted, dict):
+            for a in extracted.get("allergies", []):
+                if isinstance(a, dict):
+                    _record_problem("allergy", a.get("substance", ""), visit_num, "ai-extracted-unverified", seen_in_visit)
+                elif isinstance(a, str):
+                    _record_problem("allergy", a, visit_num, "ai-extracted-unverified", seen_in_visit)
+            for m in extracted.get("medications", []):
+                if isinstance(m, dict):
+                    _record_problem("medication", m.get("name", ""), visit_num, "ai-extracted-unverified", seen_in_visit)
+                elif isinstance(m, str):
+                    _record_problem("medication", m, visit_num, "ai-extracted-unverified", seen_in_visit)
+            for d in extracted.get("diagnoses", []):
+                _record_problem("diagnosis", d, visit_num, "ai-extracted-unverified", seen_in_visit)
+
+        if c.session and c.session.intake_data and c.session.intake_data.conditions:
+            visit_conds = _load_json_list(c.session.intake_data.conditions)
+            for cond in visit_conds:
+                _record_problem("condition", str(cond), visit_num, "patient-reported", seen_in_visit)
 
         # Determine what SOAP to surface and with what provenance label.
         # Rule: only use final_record.soap as doctor-approved; never silently
@@ -257,6 +354,35 @@ def get_patient_longitudinal_record(db: Session, patient_id: str) -> Dict[str, A
             intake_conditions = [str(c) for c in parsed]
         # Silently discard malformed JSON — do not crash.
 
+    # Include any patient-level intake conditions if not already recorded via session visits.
+    fallback_visit_num = 1 if consultations else 0
+    seen_fallback: set = set()
+    for cond in intake_conditions:
+        if _is_clinical_problem_term("condition", cond):
+            key = ("condition", _normalize_problem_key(cond))
+            if key not in problem_entries:
+                _record_problem("condition", cond, fallback_visit_num, "patient-reported", seen_fallback)
+
+    problem_list: List[Dict[str, Any]] = []
+    for entry in problem_entries.values():
+        in_latest = (
+            latest_extracted_visit_num is not None
+            and entry["last_mentioned_visit_number"] == latest_extracted_visit_num
+        )
+        problem_list.append({
+            "category": entry["category"],
+            "value": entry["value"],
+            "first_visit_number": entry["first_visit_number"],
+            "last_mentioned_visit_number": entry["last_mentioned_visit_number"],
+            "mention_count": entry["mention_count"],
+            "status": (
+                "mentioned_in_latest_visit"
+                if in_latest
+                else "not_mentioned_in_latest_visit"
+            ),
+            "provenance": entry["provenance"],
+        })
+
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%d %b %Y, %H:%M UTC"),
         "patient": {
@@ -276,6 +402,7 @@ def get_patient_longitudinal_record(db: Session, patient_id: str) -> Dict[str, A
         },
         "total_visits": len(consultations),
         "visits": visit_records,
+        "problem_list": problem_list,
     }
 
 
