@@ -81,10 +81,6 @@ SOAP_BOILERPLATE_WORDS = {
     "follow", "followup", "later", "earlier", "initially", "subsequently",
     "corrected", "clarified", "mild", "moderate", "severe", "high", "low",
     "also", "but", "yet", "only", "about", "approx", "approximately", "no",
-    "take", "apply", "drink", "needed", "suspects", "worries", "causing",
-    "visit", "late", "before", "after", "then", "along", "across", "both",
-    "medication", "medications", "medicine", "denying", "mentions", "stating",
-    "claiming", "other", "between", "into", "during", "upon",
 }
 
 NUMBER_EQUIV = {
