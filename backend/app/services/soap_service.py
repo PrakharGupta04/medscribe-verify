@@ -1,15 +1,14 @@
 import json
 import re
-import time
 from datetime import datetime, timezone
 from typing import List, Optional
-import httpx
 
 from backend.app.core.config import settings
 from backend.app.schemas.consultation import ClinicalExtraction, SoapDraft
+from backend.app.services import llm_client
 
-GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
-SOAP_MODEL = "qwen/qwen3.8-27b"
+GROQ_CHAT_URL = f"{settings.GROQ_BASE_URL.rstrip('/')}/chat/completions"
+SOAP_MODEL = settings.LLM_MODEL
 SOAP_MAX_TOKENS = 750
 
 SENTINEL_OBJECTIVE = "Not documented."
@@ -116,34 +115,11 @@ def generate_soap_draft_groq(
     }
 
     try:
-        resp = None
-        for attempt in range(4):
-            with httpx.Client(timeout=30.0) as client:
-                resp = client.post(
-                    GROQ_CHAT_URL,
-                    headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-                    json=payload,
-                )
-            if resp.status_code == 429 and attempt < 3:
-                wait_sec = 4.0 + (attempt * 2.0)
-                try:
-                    err_data = resp.json()
-                    err_msg = err_data.get("error", {}).get("message", "")
-                    match = re.search(r"try again in ([0-9.]+)s", err_msg)
-                    if match:
-                        wait_sec = float(match.group(1)) + 0.5
-                except Exception:
-                    pass
-                time.sleep(wait_sec)
-                continue
-            break
-
-        if resp is None or resp.status_code != 200:
-            status_code = resp.status_code if resp else "unknown"
-            text = resp.text if resp else "no response"
-            raise RuntimeError(
-                f"Groq SOAP generation request failed with status {status_code}: {text}"
-            )
+        resp = llm_client.chat_completion(
+            payload,
+            url=GROQ_CHAT_URL,
+            error_prefix="Groq SOAP generation request failed",
+        )
 
         data = resp.json()
         raw_content = data["choices"][0]["message"]["content"].strip()
@@ -222,7 +198,5 @@ def generate_soap_draft_groq(
 
     except json.JSONDecodeError as jde:
         raise ValueError(f"Failed to parse LLM SOAP response as valid JSON: {str(jde)}") from jde
-    except httpx.RequestError as re_err:
-        raise RuntimeError(f"Network error communicating with Groq API: {str(re_err)}") from re_err
     except Exception as exc:
         raise RuntimeError(f"SOAP draft generation failed: {str(exc)}") from exc
