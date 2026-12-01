@@ -1,9 +1,8 @@
 import re
-import time
 from typing import Any, Dict, List, Optional
-import httpx
 
 from backend.app.core.config import settings
+from backend.app.services import llm_client
 from backend.app.services.normalization_service import (
     GROQ_AUDIO_URL,
     WHISPER_MODEL,
@@ -75,38 +74,13 @@ def transcribe_with_segments(
         if prompt_param:
             data["prompt"] = prompt_param
 
-        resp = None
-        for attempt in range(4):
-            with httpx.Client(timeout=25.0) as client:
-                resp = client.post(
-                    GROQ_AUDIO_URL,
-                    headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-                    files=files,
-                    data=data,
-                )
-            if resp.status_code == 429 and attempt < 3:
-                wait_sec = 4.0 + (attempt * 2.0)
-                try:
-                    err_data = resp.json()
-                    err_msg = err_data.get("error", {}).get("message", "")
-                    match = re.search(r"try again in ([0-9.]+)s", err_msg)
-                    if match:
-                        wait_sec = float(match.group(1)) + 0.5
-                except Exception:
-                    pass
-                time.sleep(wait_sec)
-                continue
-            break
-
-        if resp is None:
-            return {}
-
-        if resp.status_code != 200:
-            if resp.status_code == 400 and "audio_too_short" in resp.text:
+        try:
+            resp = llm_client.audio_transcription(files=files, data=data, url=GROQ_AUDIO_URL)
+        except RuntimeError as exc:
+            err_str = str(exc)
+            if "400" in err_str and "audio_too_short" in err_str:
                 return {}
-            raise RuntimeError(
-                f"Groq Whisper transcription failed ({resp.status_code}): {resp.text}"
-            )
+            raise
 
         return resp.json()
 

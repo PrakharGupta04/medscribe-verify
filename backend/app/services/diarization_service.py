@@ -9,12 +9,11 @@ import os
 import re
 import subprocess
 import tempfile
-import time
 from typing import Any, Dict, List, Optional, Tuple, Union
-import httpx
 
 from backend.app.core.config import settings
 from backend.app.schemas.consultation import SpeakerSegment, DiarizationProposal
+from backend.app.services import llm_client
 from backend.app.services.extraction_service import GROQ_CHAT_URL, EXTRACTION_MODEL
 from backend.app.services.speech_segments import transcribe_with_segments
 
@@ -433,33 +432,12 @@ def assign_roles_text_llm(
     }
 
     def _call_groq(req_payload: dict) -> Optional[str]:
-        for attempt in range(4):
-            with httpx.Client(timeout=30.0) as client:
-                resp = client.post(
-                    GROQ_CHAT_URL,
-                    headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-                    json=req_payload,
-                )
-            if resp.status_code == 429 and attempt < 3:
-                wait_sec = 4.0 + (attempt * 2.0)
-                try:
-                    err_data = resp.json()
-                    err_msg = err_data.get("error", {}).get("message", "")
-                    match = re.search(r"try again in ([0-9.]+)s", err_msg)
-                    if match:
-                        wait_sec = float(match.group(1)) + 0.5
-                except Exception:
-                    pass
-                time.sleep(wait_sec)
-                continue
-            if resp.status_code == 200:
-                try:
-                    data = resp.json()
-                    return data["choices"][0]["message"]["content"].strip()
-                except Exception:
-                    return None
+        try:
+            resp = llm_client.chat_completion(req_payload, url=GROQ_CHAT_URL)
+            data = resp.json()
+            return data["choices"][0]["message"]["content"].strip()
+        except Exception:
             return None
-        return None
 
     def _parse_and_validate_pass1(raw_content: str) -> Optional[Tuple[List[str], List[float]]]:
         if not raw_content:
