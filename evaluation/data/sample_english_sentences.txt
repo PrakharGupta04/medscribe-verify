@@ -1,0 +1,6 @@
+# Synthetic English test sentences for Hinglish detector evaluation (tests only)
+The medication affects me when I take it before breakfast.
+I have a mild headache and sore throat since yesterday.
+My father takes daily insulin for diabetes control.
+She prefers warm water in the morning for cough relief.
+No fever or chills reported during the last week.

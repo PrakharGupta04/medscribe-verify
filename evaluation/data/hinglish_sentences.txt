@@ -1,6 +1,40 @@
-# Synthetic Hinglish test sentences for Hinglish detector evaluation (tests only)
-Mujhe do din se bahut bukhar hai aur sar dard bhi hai.
-Koi dawai nahi le raha hoon abhi tak.
-Gale mein dard aur khansi ho rahi hai.
-Subah se chakkar aa raha hai aur pet mein jalan hai.
-Pehle koi allergy nahi thi lekin ab sujan hai.
+Bukhar since yesterday evening.
+Dawai finished two days ago.
+Chakkar when standing up quickly.
+Ulti twice after breakfast today.
+Thoda better after taking rest.
+Gale sore since early morning.
+Dard in the lower back.
+Khansi nonstop during the night.
+Sujan around the left ankle.
+Jalan after eating spicy food.
+Takleef reduced with warm compress.
+Nahin, missed only yesterday's dose.
+Mujhe teen din se tez bukhar aur sar dard ho raha hai.
+Patient ko kal raat se pet me jalan aur khatti dakaar aa rahi hai.
+Aaj subah se gale me dard hai aur khansi bhi badh gayi hai.
+Kripya yeh dawai roz subah nashte ke baad paanch din tak lein.
+Raat ko sone se pehle garam paani se garare zaroor karna chahiye.
+Mera BP pichle hafte se thoda high aa raha hai ghar par.
+Doctor sahab mujhe chalte waqt saas phoolne ki takleef lagti hai.
+Pichle mahine se thakan bahut zyada ho rahi hai aur bhookh kam hai.
+Kya yeh antibiotic course poora karna zaroori hai ya band kar sakte hain?
+Aapka throat check kiya hai, abhi sirf halka sujan dikh raha hai.
+Namaste bhai, aaj traffic bahut zyada tha clinic aane ke raaste mein.
+Kal shaam ko hum sab family ke saath dinner karne bahar gaye the.
+Aaj mausam thoda thanda hai par dhoop acchi nikli hui hai.
+Mujhe subah jaldi uthne ki aadat nahi hai weekend par.
+Aap chai peena pasand karenge ya thoda thanda paani le aayein?
+Mera phone subah se silent pe tha isliye call miss ho gaya.
+Hum agle hafte gaon jaane ka plan bana rahe hain sab milkar.
+Bacche aaj school se jaldi wapas aa gaye kyunki baarish tez thi.
+Kya tumne kal ka match dekha tha, last over bahut interesting tha.
+Thoda time lagega par yeh kaam aaj shaam tak poora ho jayega.
+Mujhe naya laptop lena hai kyunki purana wala bahut slow chal raha hai.
+Ghar ke paas nayi sabzi mandi khuli hai jahan fresh saman milta hai.
+Aaj dopahar ko khana thoda late khaya kyunki meeting lambi chali.
+Parso doston ke saath cricket khelte waqt bahut maza aaya tha.
+Kripya darwaza band kar dijiye kyunki bahar se shor aa raha hai.
+Mere bhai ne naya scooter khareeda hai aur aaj pooja rakhi hai.
+Kal raat barish ki wajah se light do ghante tak band rahi thi.
+Subah walk pe jaane se din bhar fresh aur active lagta hai.

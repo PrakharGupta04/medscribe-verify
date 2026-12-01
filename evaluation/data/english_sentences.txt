@@ -1,6 +1,40 @@
-# Synthetic English test sentences for Hinglish detector evaluation (tests only)
-The medication affects me when I take it before breakfast.
-I have a mild headache and sore throat since yesterday.
-My father takes daily insulin for diabetes control.
-She prefers warm water in the morning for cough relief.
-No fever or chills reported during the last week.
+Please let me know if the rash spreads overnight.
+The nurse asked me to wait outside the consultation room.
+Good morning sir, please have a seat by the examination table.
+Thank you sir for bringing all your previous blood test reports.
+My pet cat scratched my forearm while we were playing yesterday.
+Walking my pet dog every evening keeps my blood pressure steady.
+Our clinic uses the Kam lab format for barcoding routine blood samples.
+The loud din from the hallway construction made it difficult to sleep.
+The immunology panel showed negative LE cells with normal complement counts.
+His recent trip to SE Asia ended without any lingering fever or chills.
+Pulmonary embolism, often abbreviated PE, was ruled out with a normal scan.
+Researchers studied the glucose pathway using a standard KO mouse model.
+The MRI technologist verified the safe SAR limit before starting the scan.
+The patient reports mild throbbing headache since early Tuesday morning.
+Blood pressure measured 122 over 78 mmHg while seated quietly.
+Heart rate is regular at 74 beats per minute without any murmurs.
+Breath sounds are clear bilaterally with no wheezes or crackles heard.
+No known drug allergies were reported during the intake interview.
+Continue taking Metformin 500mg once daily with your evening meal.
+Apply a thin layer of hydrocortisone cream twice daily for five days.
+Drink plenty of oral fluids and rest at home for the next two days.
+Schedule a follow-up appointment in two weeks to review fasting lipids.
+She denies any shortness of breath, chest tightness, or palpitations.
+He twisted his left ankle while stepping off a curb yesterday afternoon.
+Ice packs reduced the swelling around the joint within a few hours.
+Please avoid heavy lifting until your lower back stiffness improves.
+The throat culture came back negative for bacterial streptococcal infection.
+Warm salt water gargles can soothe a dry throat before bedtime.
+Her fasting blood glucose has remained well controlled on current therapy.
+A complete blood count and thyroid stimulating hormone test were ordered.
+Take Paracetamol 500mg only if the fever rises above 100 degrees.
+Vision and hearing remain intact with no complaints of double vision.
+The abdomen is soft and non-tender across all four quadrants today.
+Avoid driving right after taking sedating antihistamine tablets at night.
+Your immunization record shows a tetanus booster was given last spring.
+Check your blood pressure every morning for one week and write it down.
+Call the clinic immediately if you develop dizziness or severe pain.
+Gentle calf stretches before jogging may prevent recurrent muscle cramps.
+Store your rescue inhaler at room temperature away from direct sunlight.
+Everything on today's physical examination looks stable and reassuring.

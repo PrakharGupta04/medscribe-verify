@@ -189,8 +189,8 @@ def test_run_verifier_eval_both_variants_on_synthetic(tmp_path):
 def test_run_hinglish_detection_eval_on_synthetic(tmp_path):
     from evaluation.run_hinglish_detection_eval import run_hinglish_detection
 
-    en_path = REPO_ROOT / "evaluation" / "data" / "english_sentences.txt"
-    hi_path = REPO_ROOT / "evaluation" / "data" / "hinglish_sentences.txt"
+    en_path = REPO_ROOT / "evaluation" / "data" / "sample_english_sentences.txt"
+    hi_path = REPO_ROOT / "evaluation" / "data" / "sample_hinglish_sentences.txt"
     out_path = tmp_path / "hinglish_detection.json"
 
     res = run_hinglish_detection(en_path=en_path, hi_path=hi_path, output_path=out_path)
