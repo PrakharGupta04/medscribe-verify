@@ -67,6 +67,89 @@ def micro_prf1(pairs: Iterable[Tuple[Iterable[str], Iterable[str]]]) -> Dict[str
     return _prf_from_counts(total_tp, total_fp, total_fn)
 
 
+_LENIENT_STOPWORDS: Set[str] = {
+    "the", "and", "for", "with", "from", "that", "this", "are", "was", "were",
+    "has", "have", "had", "not", "any", "been", "they", "there", "their", "what",
+    "when", "about", "more", "some", "also", "patient", "reports", "report",
+    "denies", "stated", "states", "history", "noted",
+}
+
+
+def _content_tokens(norm_text: str) -> Set[str]:
+    return {
+        tok
+        for tok in re.findall(r"[a-z0-9]+", norm_text)
+        if len(tok) > 2 and tok not in _LENIENT_STOPWORDS
+    }
+
+
+def lenient_match(gold_term: str, pred_term: str) -> bool:
+    """Return True if normalized terms match by whole-word containment or Jaccard >= 0.6 on content tokens."""
+    g = normalize_term(gold_term)
+    p = normalize_term(pred_term)
+    if not g or not p:
+        return False
+    if g == p:
+        return True
+    if re.search(rf"\b{re.escape(g)}\b", p) or re.search(rf"\b{re.escape(p)}\b", g):
+        return True
+    g_tokens = _content_tokens(g)
+    p_tokens = _content_tokens(p)
+    if not g_tokens or not p_tokens:
+        return False
+    union = g_tokens | p_tokens
+    if not union:
+        return False
+    return (len(g_tokens & p_tokens) / len(union)) >= 0.6
+
+
+def prf1_lenient(gold_set: Iterable[str], pred_set: Iterable[str]) -> Dict[str, Any]:
+    """Compute P/R/F1 using greedy one-to-one matching with lenient_match."""
+    gold_list = sorted(_to_normalized_set(gold_set))
+    pred_list = sorted(_to_normalized_set(pred_set))
+
+    matched_golds: Set[int] = set()
+    matched_preds: Set[int] = set()
+
+    # Pass 1: exact normalized matches first to prevent suboptimal greedy steals
+    pred_by_text: Dict[str, int] = {p: idx for idx, p in enumerate(pred_list)}
+    for gi, g in enumerate(gold_list):
+        pi = pred_by_text.get(g)
+        if pi is not None and pi not in matched_preds:
+            matched_golds.add(gi)
+            matched_preds.add(pi)
+
+    # Pass 2: greedy one-to-one lenient matching for remaining items
+    for gi, g in enumerate(gold_list):
+        if gi in matched_golds:
+            continue
+        for pi, p in enumerate(pred_list):
+            if pi in matched_preds:
+                continue
+            if lenient_match(g, p):
+                matched_golds.add(gi)
+                matched_preds.add(pi)
+                break
+
+    tp = len(matched_golds)
+    fp = len(pred_list) - tp
+    fn = len(gold_list) - tp
+    return _prf_from_counts(tp, fp, fn)
+
+
+def micro_prf1_lenient(pairs: Iterable[Tuple[Iterable[str], Iterable[str]]]) -> Dict[str, Any]:
+    """Compute lenient micro-averaged precision, recall, and F1 across (gold, pred) pairs."""
+    total_tp = 0
+    total_fp = 0
+    total_fn = 0
+    for gold_items, pred_items in pairs:
+        res = prf1_lenient(gold_items, pred_items)
+        total_tp += res["tp"]
+        total_fp += res["fp"]
+        total_fn += res["fn"]
+    return _prf_from_counts(total_tp, total_fp, total_fn)
+
+
 def detection_rate(detected: int, total: int) -> float:
     """Fraction of injected errors detected."""
     if total <= 0:

@@ -237,3 +237,64 @@ def test_make_tables_reads_requested_split_and_adds_comment(tmp_path):
     assert tex.splitlines()[0].startswith("%") and "test" in tex.splitlines()[0].lower()
     assert "50.0\\%" in tex
 
+
+def test_lenient_match_cases():
+    from evaluation.metrics import lenient_match, prf1
+
+    # "pharyngitis" vs "acute pharyngitis": lenient true and strict false
+    assert lenient_match("pharyngitis", "acute pharyngitis") is True
+    strict_res = prf1({"pharyngitis"}, {"acute pharyngitis"})
+    assert strict_res["tp"] == 0 and strict_res["f1"] == 0.0
+
+    # "paracetamol" vs "paracetamol 500 mg twice daily": lenient true
+    assert lenient_match("paracetamol", "paracetamol 500 mg twice daily") is True
+
+    # "fever" vs "headache": false
+    assert lenient_match("fever", "headache") is False
+
+    # Jaccard >= 0.6 on content tokens > 2 chars without stopwords
+    assert lenient_match("high grade fever", "high grade feverish") is False  # 2/4 = 0.5 < 0.6
+    assert lenient_match("acute chest pain", "chest pain acute episode") is True  # 3/4 = 0.75 >= 0.6
+
+
+def test_prf1_lenient_one_to_one_greedy_matching():
+    from evaluation.metrics import prf1_lenient
+
+    # One prediction ("acute pharyngitis") cannot match two gold items ("pharyngitis", "acute")
+    res = prf1_lenient({"pharyngitis", "acute"}, {"acute pharyngitis"})
+    assert res["tp"] == 1
+    assert res["fp"] == 0
+    assert res["fn"] == 1
+    assert res["precision"] == pytest.approx(1.0)
+    assert res["recall"] == pytest.approx(0.5)
+
+
+def test_make_tables_extraction_prints_strict_and_lenient(tmp_path):
+    from evaluation.make_tables import generate_tables
+
+    res_dir = tmp_path / "results"
+    res_dir.mkdir()
+    (res_dir / "extraction_test.json").write_text(
+        json.dumps({
+            "split": "test",
+            "by_category": {
+                "symptoms": {"tp": 2, "fp": 1, "fn": 1, "precision": 0.6667, "recall": 0.6667, "f1": 0.6667},
+            },
+            "overall": {"tp": 2, "fp": 1, "fn": 1, "precision": 0.6667, "recall": 0.6667, "f1": 0.6667},
+            "lenient_by_category": {
+                "symptoms": {"tp": 3, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0},
+            },
+            "lenient_overall": {"tp": 3, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0},
+        }),
+        encoding="utf-8",
+    )
+
+    tbl_dir = res_dir / "tables"
+    generate_tables(results_dir=res_dir, tables_dir=tbl_dir, split="test")
+    ext_tex = (tbl_dir / "extraction.tex").read_text(encoding="utf-8")
+    assert "Strict" in ext_tex
+    assert "Lenient" in ext_tex
+    assert "66.7\\%" in ext_tex
+    assert "100.0\\%" in ext_tex
+
+

@@ -87,10 +87,41 @@ def _build_verifier_table(
 
 
 def _build_extraction_table(data: Dict[str, Any]) -> str:
+    lenient_cat = data.get("lenient_by_category")
+    lenient_ov = data.get("lenient_overall")
+    has_lenient = isinstance(lenient_cat, dict) and isinstance(lenient_ov, dict)
+
+    if has_lenient:
+        lines = [
+            "\\begin{tabular}{lrrrrrr}",
+            "\\hline",
+            "Category & Strict P & Strict R & Strict F1 & Lenient P & Lenient R & Lenient F1 \\\\",
+            "\\hline",
+        ]
+        for cat, stats in data.get("by_category", {}).items():
+            l_stats = lenient_cat.get(cat, {})
+            lines.append(
+                f"{_tex_escape(cat)} & {_fmt_pct(stats.get('precision'))} & "
+                f"{_fmt_pct(stats.get('recall'))} & {_fmt_pct(stats.get('f1'))} & "
+                f"{_fmt_pct(l_stats.get('precision'))} & {_fmt_pct(l_stats.get('recall'))} & "
+                f"{_fmt_pct(l_stats.get('f1'))} \\\\"
+            )
+        ov = data.get("overall", {})
+        lines.extend([
+            "\\hline",
+            f"Overall (Micro) & {_fmt_pct(ov.get('precision'))} & "
+            f"{_fmt_pct(ov.get('recall'))} & {_fmt_pct(ov.get('f1'))} & "
+            f"{_fmt_pct(lenient_ov.get('precision'))} & {_fmt_pct(lenient_ov.get('recall'))} & "
+            f"{_fmt_pct(lenient_ov.get('f1'))} \\\\",
+            "\\hline",
+            "\\end{tabular}",
+        ])
+        return "\n".join(lines) + "\n"
+
     lines = [
         "\\begin{tabular}{lrrr}",
         "\\hline",
-        "Category & Precision & Recall & F1 \\\\",
+        "Category & Strict Precision & Strict Recall & Strict F1 \\\\",
         "\\hline",
     ]
     for cat, stats in data.get("by_category", {}).items():

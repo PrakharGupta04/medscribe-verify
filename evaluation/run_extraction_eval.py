@@ -14,7 +14,7 @@ from backend.app.core.config import settings
 from backend.app.services.extraction_service import EXTRACTION_MODEL, extract_clinical_facts_groq
 from evaluation.common import confirm_live_run, get_run_metadata, warn_if_test_split
 from evaluation.loader import load_transcripts
-from evaluation.metrics import micro_prf1
+from evaluation.metrics import micro_prf1, micro_prf1_lenient
 
 CATEGORIES = ("symptoms", "medications", "allergies", "negative_findings", "diagnoses", "plan")
 
@@ -113,11 +113,14 @@ def main() -> int:
 
     completed_records = [r for r in records if r["id"] in cache]
     by_category: Dict[str, Any] = {}
+    lenient_by_category: Dict[str, Any] = {}
     for cat in CATEGORIES:
         pairs = [(r["gold"][cat], cache[r["id"]]["pred"][cat]) for r in completed_records]
         by_category[cat] = micro_prf1(pairs)
+        lenient_by_category[cat] = micro_prf1_lenient(pairs)
 
     by_language: Dict[str, Any] = {}
+    lenient_by_language: Dict[str, Any] = {}
     for lang in sorted({r["language"] for r in completed_records}):
         lang_recs = [r for r in completed_records if r["language"] == lang]
         pairs = [
@@ -126,12 +129,15 @@ def main() -> int:
             for cat in CATEGORIES
         ]
         by_language[lang] = micro_prf1(pairs)
+        lenient_by_language[lang] = micro_prf1_lenient(pairs)
 
-    overall = micro_prf1([
+    all_pairs = [
         (r["gold"][cat], cache[r["id"]]["pred"][cat])
         for r in completed_records
         for cat in CATEGORIES
-    ])
+    ]
+    overall = micro_prf1(all_pairs)
+    lenient_overall = micro_prf1_lenient(all_pairs)
 
     summary = {
         "split": args.split,
@@ -142,6 +148,9 @@ def main() -> int:
         "by_category": by_category,
         "by_language": by_language,
         "overall": overall,
+        "lenient_by_category": lenient_by_category,
+        "lenient_by_language": lenient_by_language,
+        "lenient_overall": lenient_overall,
         "metadata": get_run_metadata(model_id=EXTRACTION_MODEL),
     }
 
