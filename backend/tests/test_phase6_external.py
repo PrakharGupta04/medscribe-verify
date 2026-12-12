@@ -93,3 +93,49 @@ def test_aci_adapter_converts_tiny_fixture_and_maps_headings(tmp_path):
 
     rec2 = loaded[1]
     assert rec2["gold_soap"]["objective"] == "Not documented."
+
+
+def test_verifier_eval_sections_filter_and_empty_extraction_metadata(tmp_path):
+    from evaluation.run_verifier_eval import run_verifier_evaluation
+
+    p = tmp_path / "ext_sample.jsonl"
+    rec = {
+        "id": "aci-test-001",
+        "language": "en",
+        "split": "test",
+        "transcript": "Doctor: How are you?\nPatient: I have a mild fever today.\nDoctor: Lungs are clear.",
+        "gold": {
+            "symptoms": [],
+            "medications": [],
+            "allergies": [],
+            "negative_findings": [],
+            "diagnoses": [],
+            "plan": [],
+        },
+        "gold_soap": {
+            "subjective": "Patient reports mild fever today.",
+            "objective": "Lungs clear.",
+            "assessment": "Simulated unverified assessment claim.",
+            "plan": "Simulated unverified plan claim.",
+        },
+    }
+    p.write_text(json.dumps(rec) + "\n", encoding="utf-8")
+
+    out_path = tmp_path / "ext_res.json"
+    res = run_verifier_evaluation(
+        data_path=p,
+        variant="current",
+        output_path=out_path,
+        split="test",
+        sections=["subjective", "objective"],
+    )
+    assert res["metadata"].get("extraction") == "none (transcript matching tier only)"
+    assert set(res["by_error_type"].keys()) == {
+        "fabricated_vital",
+        "negation_flip",
+        "medication_swap",
+        "unrelated_sentence",
+    }
+    clean_sections = {it["section"] for it in res["items"] if it["error_type"] == "clean"}
+    assert clean_sections.issubset({"subjective", "objective"})
+
