@@ -25,3 +25,12 @@ Offline and live evaluation scripts for measuring Medscribe's clinical extractio
 
 ### Diarization (local audio + RTTM folder)
 - `python evaluation/run_diarization_eval.py --audio-dir <dir> --backend text_llm|pyannote`
+
+## Scoring conventions
+
+Diarization Error Rate (`evaluation/metrics.py::compute_der`) follows frame-level NIST-style scoring without forgiveness collars:
+- **Frame size & collar**: Discretizes timelines into `10 ms` (`0.01 s`) frames with **no collar** (`0.0 s`).
+- **Non-speech frames**: Silence frames (`0` reference speakers) contribute `0` to the denominator (`total_ref_seconds`), and any hypothesized speaker active on those frames counts toward `false_alarm`.
+- **Overlapping reference speech**: Each active speaker per frame counts separately toward reference speaker time (`nr = len(ref_frames[t])`). If `nr > nh`, `(nr - nh)` frames are counted as `miss` (so single-speaker diarization outputs incur miss error on overlap intervals); if `nh > nr`, `(nh - nr)` count as `false_alarm`.
+- **Speaker mapping**: Optimal one-to-one mapping from hypothesis speakers to reference speakers is found by brute-force permutation search over all injective mappings (for up to `3` speakers), maximizing matched speaker frames; remaining matched overlap `min(nr, nh) - matched` counts as `confusion`.
+

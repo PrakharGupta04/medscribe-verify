@@ -264,4 +264,26 @@ def test_primock_adapter_mixes_pcm16_wav_and_writes_rttm(tmp_path):
     assert turns[1]["speaker"] == "patient" and abs(turns[1]["start"] - 0.2) < 1e-3
 
 
+def test_der_with_doctor_patient_overlap_and_nonspeech():
+    from evaluation.metrics import compute_der
+
+    # Ref: doctor [0, 2) = 2.0s, patient [1, 2) = 1.0s (1.0s overlap), [2, 3) silence -> 3.0s total ref speech
+    ref = [
+        {"start": 0.0, "end": 2.0, "speaker": "doctor"},
+        {"start": 1.0, "end": 2.0, "speaker": "patient"},
+    ]
+    # Single-speaker hypothesis covering [0, 2) plus 0.3s false alarm during [2.0, 2.3) silence
+    hyp = [
+        {"start": 0.0, "end": 2.3, "speaker": "SPEAKER_00"},
+    ]
+    res = compute_der(ref, hyp)
+    # 1.0s overlap missed / 3.0s ref = 0.333333; 0.3s FA / 3.0s ref = 0.1; 0 confusion
+    assert res["total_ref_seconds"] == 3.0
+    assert abs(res["miss"] - round(1.0 / 3.0, 6)) < 1e-6
+    assert abs(res["false_alarm"] - 0.1) < 1e-6
+    assert res["confusion"] == 0.0
+    assert abs(res["der"] - round((1.0 + 0.3) / 3.0, 6)) < 1e-6
+
+
+
 
