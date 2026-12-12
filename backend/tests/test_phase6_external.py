@@ -1,0 +1,95 @@
+"""Tests for Phase 6A external data adapters using tiny hand-made fixtures."""
+
+import json
+from pathlib import Path
+import sys
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+def test_aci_adapter_converts_tiny_fixture_and_maps_headings(tmp_path):
+    from evaluation.external.aci_adapter import convert_aci_bench
+    from evaluation.loader import load_transcripts
+
+    aci_root = tmp_path / "aci-bench"
+    jdir = aci_root / "data" / "challenge_data_json"
+    jdir.mkdir(parents=True)
+
+    sample_note = (
+        "CHIEF COMPLAINT\n\n"
+        "Cough for 3 days.\n\n"
+        "HISTORY OF PRESENT ILLNESS\n\n"
+        "Patient reports dry cough since Tuesday.\n\n"
+        "PHYSICAL EXAM\n\n"
+        "Lungs clear bilaterally.\n\n"
+        "VITALS\n\n"
+        "BP 120/78.\n\n"
+        "RESULTS\n\n"
+        "Chest X-ray normal.\n\n"
+        "ASSESSMENT AND PLAN\n\n"
+        "Viral bronchitis. Rest and fluids.\n"
+    )
+    sample_src = (
+        "[doctor] hello , what brings you in ?\n"
+        "[patient] i have had a cough for 3 days .\n"
+        "still dry at night .\n"
+        "[patient_guest] yes it keeps her awake .\n"
+        "[doctor] let me listen to your lungs .\n"
+    )
+
+    (jdir / "train_full.json").write_text(
+        json.dumps({"data": [{"src": sample_src, "tgt": sample_note, "file": "D2N001"}]}),
+        encoding="utf-8",
+    )
+    # Minimal note with no objective section
+    (jdir / "valid_full.json").write_text(
+        json.dumps({
+            "data": [{
+                "src": "[doctor] how are you ?\n[patient] fever today .\n",
+                "tgt": "CHIEF COMPLAINT\n\nFever.\n\nASSESSMENT\n\nViral syndrome.\n",
+                "file": "D2N002",
+            }]
+        }),
+        encoding="utf-8",
+    )
+
+    out_jsonl = tmp_path / "out" / "aci_bench.jsonl"
+    stats = convert_aci_bench(aci_root, out_jsonl)
+
+    assert stats["encounters_written"] == 2
+    assert stats["no_subjective_count"] == 0
+    assert stats["no_objective_count"] == 1
+
+    loaded = load_transcripts(out_jsonl, split="test")
+    assert len(loaded) == 2
+
+    rec1 = loaded[0]
+    assert rec1["id"].startswith("aci-")
+    assert rec1["language"] == "en"
+    assert rec1["split"] == "test"
+    # Every turn preserved; [patient_guest] mapped to Patient: and untagged line kept
+    tr_lines = rec1["transcript"].splitlines()
+    assert len(tr_lines) == 5
+    assert tr_lines[0].startswith("Doctor:")
+    assert tr_lines[1].startswith("Patient:")
+    assert tr_lines[2].startswith("Patient:")
+    assert tr_lines[3].startswith("Patient:")
+    assert tr_lines[4].startswith("Doctor:")
+
+    for k in ("symptoms", "medications", "allergies", "negative_findings", "diagnoses", "plan"):
+        assert rec1["gold"][k] == []
+
+    assert "Cough for 3 days." in rec1["gold_soap"]["subjective"]
+    assert "Patient reports dry cough since Tuesday." in rec1["gold_soap"]["subjective"]
+    assert "Lungs clear bilaterally." in rec1["gold_soap"]["objective"]
+    assert "BP 120/78." in rec1["gold_soap"]["objective"]
+    assert "Chest X-ray normal." in rec1["gold_soap"]["objective"]
+    assert "Viral bronchitis" not in rec1["gold_soap"]["subjective"]
+    assert "Viral bronchitis" not in rec1["gold_soap"]["objective"]
+    assert rec1["gold_soap"]["assessment"] == "Not explicitly documented."
+    assert rec1["gold_soap"]["plan"] == "Not documented."
+
+    rec2 = loaded[1]
+    assert rec2["gold_soap"]["objective"] == "Not documented."
