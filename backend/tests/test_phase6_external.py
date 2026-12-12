@@ -139,3 +139,56 @@ def test_verifier_eval_sections_filter_and_empty_extraction_metadata(tmp_path):
     clean_sections = {it["section"] for it in res["items"] if it["error_type"] == "clean"}
     assert clean_sections.issubset({"subjective", "objective"})
 
+
+def test_summary_includes_external_aci_bench_section(tmp_path):
+    from evaluation.summary import generate_summary
+
+    res_dir = tmp_path / "results"
+    res_dir.mkdir()
+
+    # When external ACI files are absent, section still renders with "not run yet"
+    text_missing = generate_summary(split="dev", results_dir=res_dir, role_results_dir=tmp_path / "no_role")
+    assert "External ACI-Bench" in text_missing
+    assert "External ACI-Bench Baseline: not run yet" in text_missing or "not run yet" in text_missing.split("External ACI-Bench")[1]
+
+    # With hand-made external_aci_baseline.json & external_aci_current.json
+    (res_dir / "external_aci_baseline.json").write_text(
+        json.dumps({
+            "variant": "baseline",
+            "split": "test",
+            "sample_count": 2,
+            "clean_claims_total": 10,
+            "clean_claims_flagged": 2,
+            "overall_false_positive_rate": 0.2,
+            "overall_false_positive_ci": [0.06, 0.51],
+            "by_error_type": {
+                "fabricated_vital": {"total": 2, "detected": 2, "detection_rate": 1.0, "detection_ci": [0.34, 1.0]}
+            },
+            "metadata": {"date": "2026-12-12T00:00:00Z", "extraction": "none (transcript matching tier only)"},
+        }),
+        encoding="utf-8",
+    )
+    (res_dir / "external_aci_current.json").write_text(
+        json.dumps({
+            "variant": "current",
+            "split": "test",
+            "sample_count": 2,
+            "clean_claims_total": 10,
+            "clean_claims_flagged": 3,
+            "overall_false_positive_rate": 0.3,
+            "overall_false_positive_ci": [0.11, 0.60],
+            "by_error_type": {
+                "fabricated_vital": {"total": 2, "detected": 2, "detection_rate": 1.0, "detection_ci": [0.34, 1.0]}
+            },
+            "metadata": {"date": "2026-12-12T00:01:00Z", "extraction": "none (transcript matching tier only)"},
+        }),
+        encoding="utf-8",
+    )
+
+    text_present = generate_summary(split="dev", results_dir=res_dir, role_results_dir=tmp_path / "no_role")
+    ext_part = text_present.split("External ACI-Bench:", 1)[1]
+    assert "2/10" in ext_part
+    assert "3/10" in ext_part
+    assert "2/2" in ext_part
+
+

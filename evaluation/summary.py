@@ -202,6 +202,35 @@ def generate_summary(
                 f"tokens={_fmt_tokens(d)} | {_fmt_meta(d)}"
             )
 
+    # 7. External ACI-Bench (human notes verifier eval, offline transcript tier only)
+    lines.append("- External ACI-Bench:")
+    for label, fname in (
+        ("Baseline", "external_aci_baseline.json"),
+        ("Current", "external_aci_current.json"),
+    ):
+        ext_aci = _load_json(res_dir / fname)
+        if not ext_aci:
+            lines.append(f"  - External ACI-Bench {label}: not run yet")
+            continue
+        fpr = _fmt_rate_ci(
+            ext_aci.get("clean_claims_flagged"),
+            ext_aci.get("clean_claims_total"),
+            ext_aci.get("overall_false_positive_rate"),
+            ext_aci.get("overall_false_positive_ci"),
+        )
+        lines.append(
+            f"  - External ACI-Bench {label} (n={ext_aci.get('sample_count', 0)}): "
+            f"clean_FPR={fpr} | tokens={_fmt_tokens(ext_aci)} | {_fmt_meta(ext_aci)}"
+        )
+        for et, stats in ext_aci.get("by_error_type", {}).items():
+            det_str = _fmt_rate_ci(
+                stats.get("detected"),
+                stats.get("total"),
+                stats.get("detection_rate"),
+                stats.get("detection_ci"),
+            )
+            lines.append(f"    - {et}: {det_str}")
+
     text = "\n".join(lines) + "\n"
     out = output_path or (res_dir / f"summary_{split}.md")
     out.parent.mkdir(parents=True, exist_ok=True)
