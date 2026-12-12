@@ -28,7 +28,7 @@ from evaluation.common import (
     warn_if_test_split,
 )
 from evaluation.loader import load_transcripts
-from evaluation.metrics import micro_prf1, micro_prf1_lenient
+from evaluation.metrics import micro_prf1, micro_prf1_lenient, prf1
 
 CATEGORIES = ("symptoms", "medications", "allergies", "negative_findings", "diagnoses", "plan")
 
@@ -168,6 +168,22 @@ def main() -> int:
     overall = micro_prf1(all_pairs)
     lenient_overall = micro_prf1_lenient(all_pairs)
 
+    items: List[Dict[str, Any]] = []
+    for r in completed_records:
+        pred_map = cache[r["id"]]["pred"]
+        for cat in CATEGORIES:
+            m = prf1(r["gold"][cat], pred_map[cat])
+            items.append({
+                "id": r["id"],
+                "language": r["language"],
+                "category": cat,
+                "gold": list(r["gold"][cat]),
+                "predicted": list(pred_map[cat]),
+                "strict_tp": m["tp"],
+                "strict_fp": m["fp"],
+                "strict_fn": m["fn"],
+            })
+
     token_usage = llm_client.snapshot()
     summary = {
         "split": args.split,
@@ -183,6 +199,7 @@ def main() -> int:
         "lenient_by_category": lenient_by_category,
         "lenient_by_language": lenient_by_language,
         "lenient_overall": lenient_overall,
+        "items": items,
         "token_usage": token_usage,
         "metadata": get_run_metadata(model_id=EXTRACTION_MODEL),
     }

@@ -186,6 +186,7 @@ def run_evaluation(
     configs = ["(1) Legacy Prompt (No Units)", "(2) New Prompt (No Units)", "(3) New Prompt + Units", "(4) New Prompt + Units + Pass 2"]
     predictions: Dict[str, Dict[str, List[str]]] = {c: {"overall": [], "by_lang": {}} for c in configs}
     golds: Dict[str, List[str]] = {"overall": [], "by_lang": {}}
+    items_out: List[Dict[str, Any]] = []
 
     for sample in gold_records:
         lang = sample.get("language", "en")
@@ -229,18 +230,29 @@ def run_evaluation(
             predictions[cfg]["overall"].extend(r_list)
             predictions[cfg]["by_lang"].setdefault(lang, []).extend(r_list)
 
+        for seg, p_old, p_new in zip(sample_segments, leg_roles, full_roles):
+            items_out.append({
+                "dialogue_id": sample.get("id", ""),
+                "i": seg["i"],
+                "text": seg["text"],
+                "gold_role": seg["gold_role"],
+                "pred_old": p_old,
+                "pred_new": p_new,
+            })
+
     token_usage = llm_client.snapshot()
     results: Dict[str, Any] = {
         "split": split,
         "languages": active_languages,
         "limit": limit,
+        "items": items_out,
         "token_usage": token_usage,
     }
     for cfg in ["(1) Legacy Prompt (No Units)", "(4) New Prompt + Units + Pass 2"]:
         results[cfg] = compute_metrics(golds["overall"], predictions[cfg]["overall"])
 
     md_table = format_markdown_table(
-        {k: v for k, v in results.items() if k not in {"split", "languages", "limit", "token_usage"}}
+        {k: v for k, v in results.items() if k not in {"split", "languages", "limit", "items", "token_usage"}}
     )
     print("\n" + md_table)
     print(f"\nToken usage: {token_usage}")

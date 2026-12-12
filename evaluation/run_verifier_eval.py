@@ -74,6 +74,7 @@ def run_verifier_evaluation(
 
     clean_claims_total = 0
     clean_claims_flagged = 0
+    items: List[Dict[str, Any]] = []
     by_error_type: Dict[str, Dict[str, Any]] = {
         et: {"total": 0, "detected": 0, "detection_rate": 0.0} for et in ERROR_TYPES
     }
@@ -89,11 +90,20 @@ def run_verifier_evaluation(
             clean_claims_total += 1
             if c.status in {"unsupported", "conflicting"}:
                 clean_claims_flagged += 1
+            items.append({
+                "id": rec["id"],
+                "section": c.section,
+                "claim": c.claim,
+                "error_type": "clean",
+                "expected_flag": False,
+                "status": c.status,
+                "evidence": c.evidence,
+            })
 
         # 2. Seeded perturbation detection per error type
         for et_idx, etype in enumerate(ERROR_TYPES):
             case_seed = seed + (rec_idx * 100) + et_idx
-            perturbed_dict, injected_claim, _ = inject_error(
+            perturbed_dict, injected_claim, target_section = inject_error(
                 rec["gold_soap"],
                 etype,
                 seed=case_seed,
@@ -104,6 +114,31 @@ def run_verifier_evaluation(
             res: VerificationResults = verify_fn(transcript, clinical_data, perturbed_soap)
             flagged = [c for c in res.claims if c.status in {"unsupported", "conflicting"}]
             is_detected = any(_claim_matches_injected(c.claim, injected_claim) for c in flagged)
+
+            matched_any = False
+            for c in res.claims:
+                is_target = _claim_matches_injected(c.claim, injected_claim)
+                if is_target:
+                    matched_any = True
+                    items.append({
+                        "id": rec["id"],
+                        "section": c.section,
+                        "claim": c.claim,
+                        "error_type": etype,
+                        "expected_flag": True,
+                        "status": c.status,
+                        "evidence": c.evidence,
+                    })
+            if not matched_any:
+                items.append({
+                    "id": rec["id"],
+                    "section": target_section,
+                    "claim": injected_claim,
+                    "error_type": etype,
+                    "expected_flag": True,
+                    "status": "not_split",
+                    "evidence": None,
+                })
 
             by_error_type[etype]["total"] += 1
             if is_detected:
@@ -123,6 +158,7 @@ def run_verifier_evaluation(
         "overall_false_positive_rate": false_positive_rate(clean_claims_flagged, clean_claims_total),
         "overall_false_positive_ci": list(wilson_interval(clean_claims_flagged, clean_claims_total)),
         "by_error_type": by_error_type,
+        "items": items,
         "metadata": get_run_metadata(),
     }
 

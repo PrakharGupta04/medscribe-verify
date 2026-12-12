@@ -225,6 +225,16 @@ def main() -> int:
         "total_tokens": sum(v.get("usage", {}).get("total_tokens", 0) for v in scoped_done),
     }
 
+    items = [
+        {
+            "id": v["sample_id"],
+            "claim": v["claim"],
+            "error_type": v["error_type"] or "clean",
+            "answer": v["verdict"],
+        }
+        for v in scoped_done
+    ]
+
     token_usage = llm_client.snapshot()
     summary = {
         "split": args.split,
@@ -239,6 +249,7 @@ def main() -> int:
         "overall_false_positive_rate": false_positive_rate(clean_fp, len(clean_done)),
         "overall_false_positive_ci": list(wilson_interval(clean_fp, len(clean_done))),
         "by_error_type": by_error_type,
+        "items": items,
         "token_usage": token_usage,
         "run_token_usage": run_tokens,
         "cumulative_token_usage": total_usage,

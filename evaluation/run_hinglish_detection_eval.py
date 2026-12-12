@@ -60,11 +60,30 @@ def run_hinglish_detection(
     en_sentences = _load_sentences(en_path)
     hi_sentences = _load_sentences(hi_path)
 
+    items = [
+        {
+            "sentence": s,
+            "label": "english",
+            "frozen_pred": bool(frozen_detect(s)),
+            "current_pred": bool(current_detect(s)),
+        }
+        for s in en_sentences
+    ] + [
+        {
+            "sentence": s,
+            "label": "hinglish",
+            "frozen_pred": bool(frozen_detect(s)),
+            "current_pred": bool(current_detect(s)),
+        }
+        for s in hi_sentences
+    ]
+
     payload = {
         "english_file": str(en_path),
         "hinglish_file": str(hi_path),
         "frozen": _score_detector(frozen_detect, en_sentences, hi_sentences),
         "current": _score_detector(current_detect, en_sentences, hi_sentences),
+        "items": items,
         "metadata": get_run_metadata(),
     }
 

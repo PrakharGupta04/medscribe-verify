@@ -186,6 +186,7 @@ def main() -> int:
         "file_count": n,
         "stopped_on_429": stopped_429,
         "per_file": per_file,
+        "items": per_file,
         "overall": overall,
         "token_usage": token_usage,
         "metadata": get_run_metadata(model_id=settings.LLM_MODEL),

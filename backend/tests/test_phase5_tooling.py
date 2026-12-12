@@ -1,5 +1,6 @@
 """Unit tests for Phase 5 experiment tooling (T0-T8)."""
 
+import json
 from pathlib import Path
 import sys
 
@@ -230,6 +231,154 @@ def test_wilson_interval_and_ci_in_results_and_tables(tmp_path):
     h_tex = (tables_dir / "hinglish.tex").read_text(encoding="utf-8")
     assert "/" in v_tex and "[" in v_tex and "]" in v_tex
     assert "5/5 (" in h_tex
+
+
+def test_t4_items_recorded_in_offline_and_mocked_scripts(tmp_path):
+    from unittest.mock import MagicMock, patch
+    from backend.app.core.config import settings
+    from evaluation.run_verifier_eval import run_verifier_evaluation
+    from evaluation.run_hinglish_detection_eval import run_hinglish_detection
+    import evaluation.run_extraction_eval as rex
+    import evaluation.run_ablation as rab
+    import evaluation.run_llm_judge_eval as rlj
+
+    sample_data = REPO_ROOT / "evaluation" / "data" / "sample_transcripts.jsonl"
+
+    # 1. Verifier items
+    v_res = run_verifier_evaluation(
+        data_path=sample_data,
+        variant="current",
+        output_path=tmp_path / "v.json",
+        split="dev",
+    )
+    assert isinstance(v_res.get("items"), list) and len(v_res["items"]) > 0
+    for key in ("id", "section", "claim", "error_type", "expected_flag", "status", "evidence"):
+        assert key in v_res["items"][0]
+
+    # 2. Hinglish items
+    h_res = run_hinglish_detection(
+        en_path=REPO_ROOT / "evaluation" / "data" / "sample_english_sentences.txt",
+        hi_path=REPO_ROOT / "evaluation" / "data" / "sample_hinglish_sentences.txt",
+        output_path=tmp_path / "h.json",
+    )
+    assert isinstance(h_res.get("items"), list) and len(h_res["items"]) == 10
+    assert {"sentence", "label", "frozen_pred", "current_pred"}.issubset(h_res["items"][0].keys())
+
+    # 3. Extraction items (mocked)
+    ext_out = tmp_path / "ext.json"
+    fake_ext_resp = MagicMock()
+    fake_ext_resp.status_code = 200
+    fake_ext_resp.json.return_value = {
+        "choices": [{
+            "message": {
+                "content": json.dumps({
+                    "symptoms": [{"name": "Fever"}],
+                    "medications": [],
+                    "allergies": [],
+                    "negative_findings": [],
+                    "diagnoses": [],
+                    "plan": [],
+                })
+            }
+        }]
+    }
+    with patch.object(settings, "GROQ_API_KEY", "test-key"), patch("httpx.Client.post", return_value=fake_ext_resp):
+        with patch.object(sys, "argv", ["run_extraction_eval.py", "--data", str(sample_data), "--limit", "1", "--cache", str(tmp_path / "ec.jsonl"), "--output", str(ext_out), "--yes"]):
+            assert rex.main() == 0
+    ext_saved = json.loads(ext_out.read_text(encoding="utf-8"))
+    assert isinstance(ext_saved.get("items"), list) and len(ext_saved["items"]) == 6
+    assert {"id", "language", "category", "gold", "predicted", "strict_tp", "strict_fp", "strict_fn"}.issubset(ext_saved["items"][0].keys())
+
+    # 4. Ablation items (mocked)
+    abl_out = tmp_path / "abl.json"
+    fake_abl_resp = MagicMock()
+    fake_abl_resp.status_code = 200
+    fake_abl_resp.json.return_value = {
+        "choices": [{
+            "message": {
+                "content": json.dumps({
+                    "subjective": "Fever.",
+                    "objective": "Not documented.",
+                    "assessment": "Not explicitly documented.",
+                    "plan": "Not documented.",
+                })
+            }
+        }]
+    }
+    with patch.object(settings, "GROQ_API_KEY", "test-key"), patch("httpx.Client.post", return_value=fake_abl_resp):
+        with patch.object(sys, "argv", ["run_ablation.py", "--data", str(sample_data), "--limit", "1", "--cache", str(tmp_path / "ac.jsonl"), "--output", str(abl_out), "--yes"]):
+            assert rab.main() == 0
+    abl_saved = json.loads(abl_out.read_text(encoding="utf-8"))
+    assert isinstance(abl_saved.get("items"), list) and len(abl_saved["items"]) > 0
+    assert {"id", "section", "output", "is_sentinel", "variant"}.issubset(abl_saved["items"][0].keys())
+
+    # 5. Judge items (mocked)
+    j_out = tmp_path / "judge.json"
+    fake_j_resp = MagicMock()
+    fake_j_resp.status_code = 200
+    fake_j_resp.json.return_value = {"choices": [{"message": {"content": "SUPPORTED"}}]}
+    with patch.object(settings, "GROQ_API_KEY", "test-key"), patch("httpx.Client.post", return_value=fake_j_resp):
+        with patch.object(sys, "argv", ["run_llm_judge_eval.py", "--data", str(sample_data), "--limit", "1", "--max-claims", "2", "--cache", str(tmp_path / "jc.jsonl"), "--output", str(j_out), "--yes"]):
+            assert rlj.main() == 0
+    j_saved = json.loads(j_out.read_text(encoding="utf-8"))
+    assert isinstance(j_saved.get("items"), list) and len(j_saved["items"]) == 2
+    assert {"id", "claim", "error_type", "answer"}.issubset(j_saved["items"][0].keys())
+
+    # 6. Role labeling items (mocked)
+    import scripts.eval_role_labeling as erl
+
+    role_out_dir = tmp_path / "role_out"
+    fake_role_resp = MagicMock()
+    fake_role_resp.status_code = 200
+    fake_role_resp.json.return_value = {
+        "choices": [{
+            "message": {
+                "content": json.dumps([
+                    {"i": 0, "role": "doctor", "confidence": 0.9},
+                    {"i": 1, "role": "patient", "confidence": 0.9},
+                    {"i": 2, "role": "patient", "confidence": 0.9},
+                    {"i": 3, "role": "doctor", "confidence": 0.9},
+                    {"i": 4, "role": "patient", "confidence": 0.9},
+                    {"i": 5, "role": "doctor", "confidence": 0.9},
+                ])
+            }
+        }]
+    }
+    with patch.object(settings, "GROQ_API_KEY", "test-key"), patch("httpx.Client.post", return_value=fake_role_resp):
+        erl.run_evaluation(
+            gold_path=str(REPO_ROOT / "scripts" / "data" / "role_labeling_gold.sample.jsonl"),
+            output_dir=str(role_out_dir),
+            live=True,
+            split="dev",
+            limit=1,
+        )
+    role_files = list(role_out_dir.glob("role_labeling_*.json"))
+    assert len(role_files) == 1
+    role_saved = json.loads(role_files[0].read_text(encoding="utf-8"))
+    assert isinstance(role_saved.get("items"), list) and len(role_saved["items"]) > 0
+    assert {"dialogue_id", "i", "text", "gold_role", "pred_old", "pred_new"}.issubset(role_saved["items"][0].keys())
+
+    # 7. Diarization items (mocked propose_diarization)
+    from types import SimpleNamespace
+    import evaluation.run_diarization_eval as rde
+
+    audio_dir = tmp_path / "aud"
+    audio_dir.mkdir()
+    (audio_dir / "s1.wav").write_bytes(b"RIFF" + b"\x00" * 40)
+    (audio_dir / "s1.rttm").write_text("SPEAKER s1 1 0.00 1.50 <NA> <NA> doctor <NA> <NA>\n", encoding="utf-8")
+    diar_out = tmp_path / "diar.json"
+    fake_prop = SimpleNamespace(
+        method="text_llm",
+        segments=[SimpleNamespace(id="seg1", start=0.0, end=1.5, text="Hello", speaker_label="SPEAKER_00", role="doctor", confidence=0.9)],
+        warnings=[],
+    )
+    with patch.object(rde, "propose_diarization", return_value=fake_prop):
+        with patch.object(sys, "argv", ["run_diarization_eval.py", "--audio-dir", str(audio_dir), "--backend", "text_llm", "--output", str(diar_out), "--yes"]):
+            assert rde.main() == 0
+    diar_saved = json.loads(diar_out.read_text(encoding="utf-8"))
+    assert isinstance(diar_saved.get("items"), list) and len(diar_saved["items"]) == 1
+
+
 
 
 

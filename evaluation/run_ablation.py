@@ -226,6 +226,20 @@ def main() -> int:
             "overall_non_sentinel_rate": round(total_viol / total_elig, 6) if total_elig > 0 else 0.0,
         }
 
+    scoped_cache = [c for c in cache.values() if c["id"] in eligible_ids]
+    items: List[Dict[str, Any]] = []
+    for c in scoped_cache:
+        for variant_key in ("variant_a", "variant_b"):
+            for sec in c["eligible"]:
+                out_text = (c[variant_key].get(sec) or "").strip()
+                items.append({
+                    "id": c["id"],
+                    "variant": variant_key,
+                    "section": sec,
+                    "output": out_text,
+                    "is_sentinel": out_text == SENTINELS[sec],
+                })
+
     token_usage = llm_client.snapshot()
     summary = {
         "split": args.split,
@@ -237,6 +251,7 @@ def main() -> int:
         "stopped_on_429": stopped_429,
         "variant_a_no_sentinel": _summarize("variant_a"),
         "variant_b_current": _summarize("variant_b"),
+        "items": items,
         "token_usage": token_usage,
         "metadata": get_run_metadata(model_id=SOAP_MODEL),
     }
