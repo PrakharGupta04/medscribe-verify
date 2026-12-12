@@ -543,6 +543,27 @@ def test_t7_labels_to_rttm_normal_and_error_cases(tmp_path):
         convert_labels_to_rttm(bad_time, "v", tmp_path / "y.rttm")
 
 
+def test_t8_offline_experiments_ps1_structure():
+    ps1_path = REPO_ROOT / "scripts" / "run_offline_experiments.ps1"
+    assert ps1_path.exists(), f"Missing {ps1_path}"
+    content = ps1_path.read_text(encoding="utf-8")
+    assert "param(" in content
+    assert "$Split" in content
+    for required in (
+        "evaluation/run_verifier_eval.py",
+        '"--variant", "baseline"',
+        '"--variant", "current"',
+        "evaluation/run_hinglish_detection_eval.py",
+        "evaluation/summary.py",
+        "evaluation/error_analysis.py",
+        "LASTEXITCODE",
+    ):
+        assert required in content
+    for forbidden in ("run_extraction_eval.py", "run_ablation.py", "run_llm_judge_eval.py", "eval_role_labeling.py", "--yes"):
+        assert forbidden not in content
+
+
+
 
 
 
