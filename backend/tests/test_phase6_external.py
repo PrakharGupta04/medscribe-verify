@@ -192,3 +192,76 @@ def test_summary_includes_external_aci_bench_section(tmp_path):
     assert "2/2" in ext_part
 
 
+def test_primock_adapter_mixes_pcm16_wav_and_writes_rttm(tmp_path):
+    import array
+    import wave
+    from evaluation.external.primock_adapter import convert_primock57
+    from evaluation.metrics import parse_rttm
+
+    pm_root = tmp_path / "primock57"
+    aud_dir = pm_root / "audio"
+    tr_dir = pm_root / "transcripts"
+    aud_dir.mkdir(parents=True)
+    tr_dir.mkdir(parents=True)
+
+    def _write_pcm16(path: Path, samples: list[int], sr: int = 16000):
+        with wave.open(str(path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            wf.writeframes(array.array("h", samples).tobytes())
+
+    # Real consultation 01: slight length diff (0.5s doc, 0.4s pat)
+    _write_pcm16(aud_dir / "day1_consultation01_doctor.wav", [1000] * 8000)
+    _write_pcm16(aud_dir / "day1_consultation01_patient.wav", [500] * 6400)
+
+    # LFS pointer consultation 06: should be skipped cleanly
+    lfs_body = "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 1000\n"
+    (aud_dir / "day1_consultation06_doctor.wav").write_text(lfs_body, encoding="utf-8")
+    (aud_dir / "day1_consultation06_patient.wav").write_text(lfs_body, encoding="utf-8")
+
+    doc_tg = (
+        'File type = "ooTextFile"\nObject class = "TextGrid"\n\n'
+        "xmin = 0 \nxmax = 0.5 \ntiers? <exists> \nsize = 1 \nitem []: \n"
+        '    item [1]:\n        class = "IntervalTier" \n        name = "Doctor" \n'
+        "        xmin = 0 \n        xmax = 0.5 \n        intervals: size = 3 \n"
+        '        intervals [1]:\n            xmin = 0.0 \n            xmax = 0.1 \n            text = "" \n'
+        '        intervals [2]:\n            xmin = 0.1 \n            xmax = 0.35 \n            text = "Hello there" \n'
+        '        intervals [3]:\n            xmin = 0.35 \n            xmax = 0.5 \n            text = "<UNIN/>" \n'
+    )
+    pat_tg = (
+        'File type = "ooTextFile"\nObject class = "TextGrid"\n\n'
+        "xmin = 0 \nxmax = 0.4 \ntiers? <exists> \nsize = 1 \nitem []: \n"
+        '    item [1]:\n        class = "IntervalTier" \n        name = "Patient" \n'
+        "        xmin = 0 \n        xmax = 0.4 \n        intervals: size = 2 \n"
+        '        intervals [1]:\n            xmin = 0.2 \n            xmax = 0.4 \n            text = "Hi doctor" \n'
+        '        intervals [2]:\n            xmin = 0.4 \n            xmax = 0.45 \n            text = "<INAUDIBLE_SPEECH/>" \n'
+    )
+    (tr_dir / "day1_consultation01_doctor.TextGrid").write_text(doc_tg, encoding="utf-8")
+    (tr_dir / "day1_consultation01_patient.TextGrid").write_text(pat_tg, encoding="utf-8")
+
+    out_dir = tmp_path / "audio_out"
+    res = convert_primock57(pm_root, out_dir, min_real_bytes=100)
+
+    assert len(res["converted"]) == 1
+    assert "day1_consultation06" in res["skipped_lfs"]
+    item = res["converted"][0]
+    assert item["id"] == "primock-day1-c01"
+    assert (out_dir / "primock-day1-c01.wav").exists()
+    assert (out_dir / "primock-day1-c01.rttm").exists()
+
+    # Check mono 16kHz PCM16 length == max(8000, 6400) = 8000 frames (0.5s)
+    with wave.open(str(out_dir / "primock-day1-c01.wav"), "rb") as wf:
+        assert wf.getnchannels() == 1
+        assert wf.getsampwidth() == 2
+        assert wf.getframerate() == 16000
+        assert wf.getnframes() == 8000
+
+    # RTTM skips empty / <UNIN/> / <INAUDIBLE_SPEECH/> and keeps overlap [0.1..0.35] & [0.2..0.4]
+    turns = parse_rttm(out_dir / "primock-day1-c01.rttm")
+    assert len(turns) == 2
+    assert turns[0]["speaker"] == "doctor" and abs(turns[0]["start"] - 0.1) < 1e-3
+    assert turns[1]["speaker"] == "patient" and abs(turns[1]["start"] - 0.2) < 1e-3
+
+
+
