@@ -512,6 +512,38 @@ def test_t6_error_analysis_sections_counts_and_15_item_cap(tmp_path):
     assert "Role Labeling Errors" in md and "Kya takleef hai?" in md and "Haan." in md
 
 
+def test_t7_labels_to_rttm_normal_and_error_cases(tmp_path):
+    import pytest
+    from scripts.labels_to_rttm import convert_labels_to_rttm
+
+    labels_file = tmp_path / "visit1.txt"
+    labels_file.write_text(
+        "0.500\t2.750\tDoctor\n3.000\t6.1256\tPATIENT\n",
+        encoding="utf-8",
+    )
+    out_rttm = tmp_path / "visit1.rttm"
+    convert_labels_to_rttm(labels_file, "visit1", out_rttm)
+
+    lines = out_rttm.read_text(encoding="utf-8").splitlines()
+    assert lines == [
+        "SPEAKER visit1 1 0.500 2.250 <NA> <NA> doctor <NA> <NA>",
+        "SPEAKER visit1 1 3.000 3.126 <NA> <NA> patient <NA> <NA>",
+    ]
+
+    # Invalid role label rejected
+    bad_role = tmp_path / "bad_role.txt"
+    bad_role.write_text("0.0\t1.0\tnurse\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="doctor|patient"):
+        convert_labels_to_rttm(bad_role, "v", tmp_path / "x.rttm")
+
+    # End before start rejected
+    bad_time = tmp_path / "bad_time.txt"
+    bad_time.write_text("4.0\t2.0\tdoctor\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="end|start|duration"):
+        convert_labels_to_rttm(bad_time, "v", tmp_path / "y.rttm")
+
+
+
 
 
 
