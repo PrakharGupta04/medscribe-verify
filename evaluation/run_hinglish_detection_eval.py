@@ -13,7 +13,7 @@ if str(REPO_ROOT) not in sys.path:
 from backend.app.services.normalization_service import is_hindi_or_hinglish as current_detect
 from evaluation.common import get_run_metadata
 from evaluation.legacy.baseline_normalization_detect import is_hindi_or_hinglish as frozen_detect
-from evaluation.metrics import false_positive_rate
+from evaluation.metrics import false_positive_rate, wilson_interval
 
 
 def _load_sentences(path: Path) -> List[str]:
@@ -37,9 +37,11 @@ def _score_detector(
         "english_count": len(english_sentences),
         "english_false_positives": en_fp,
         "english_false_positive_rate": false_positive_rate(en_fp, len(english_sentences)),
+        "english_false_positive_ci": list(wilson_interval(en_fp, len(english_sentences))),
         "hinglish_count": len(hinglish_sentences),
         "hinglish_true_positives": hi_tp,
         "hinglish_recall": round(hi_tp / len(hinglish_sentences), 6) if hinglish_sentences else 0.0,
+        "hinglish_recall_ci": list(wilson_interval(hi_tp, len(hinglish_sentences))),
     }
 
 

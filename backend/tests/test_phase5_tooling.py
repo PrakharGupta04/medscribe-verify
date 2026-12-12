@@ -180,3 +180,56 @@ def test_t2_dry_run_prints_token_estimate_and_mocked_live_writes_token_usage(tmp
     assert saved["token_usage"] == {"prompt_tokens": 80, "completion_tokens": 20, "total_tokens": 100}
 
 
+def test_wilson_interval_and_ci_in_results_and_tables(tmp_path):
+    from evaluation.metrics import wilson_interval
+    from evaluation.run_verifier_eval import run_verifier_evaluation
+    from evaluation.run_hinglish_detection_eval import run_hinglish_detection
+    from evaluation.make_tables import generate_tables
+    from scripts.eval_role_labeling import compute_metrics
+
+    lo, hi = wilson_interval(8, 10)
+    assert abs(lo - 0.49) <= 0.01
+    assert abs(hi - 0.94) <= 0.01
+
+    lo0, hi0 = wilson_interval(0, 10)
+    assert lo0 == 0.0 and 0.0 < hi0 < 0.4
+
+    lo1, hi1 = wilson_interval(10, 10)
+    assert 0.6 < lo1 < 1.0 and hi1 == 1.0
+
+    assert wilson_interval(0, 0) == (0.0, 0.0)
+
+    # Role labeling compute_metrics includes accuracy_ci
+    rm = compute_metrics(["doctor", "patient", "doctor"], ["doctor", "doctor", "doctor"])
+    assert rm["accuracy"] == 0.6667
+    assert "accuracy_ci" in rm and len(rm["accuracy_ci"]) == 2
+
+    # Verifier & Hinglish offline runs populate CIs and make_tables renders k/n (xx.x%, [lo, hi])
+    res_dir = tmp_path / "results"
+    tables_dir = res_dir / "tables"
+    v_res = run_verifier_evaluation(
+        data_path=REPO_ROOT / "evaluation" / "data" / "sample_transcripts.jsonl",
+        variant="current",
+        output_path=res_dir / "verifier_current_dev.json",
+        split="dev",
+    )
+    assert "overall_false_positive_ci" in v_res
+    first_et = next(iter(v_res["by_error_type"].values()))
+    assert "detection_ci" in first_et
+
+    h_res = run_hinglish_detection(
+        en_path=REPO_ROOT / "evaluation" / "data" / "sample_english_sentences.txt",
+        hi_path=REPO_ROOT / "evaluation" / "data" / "sample_hinglish_sentences.txt",
+        output_path=res_dir / "hinglish_detection.json",
+    )
+    assert "english_false_positive_ci" in h_res["current"]
+    assert "hinglish_recall_ci" in h_res["current"]
+
+    generate_tables(results_dir=res_dir, tables_dir=tables_dir, split="dev")
+    v_tex = (tables_dir / "verifier.tex").read_text(encoding="utf-8")
+    h_tex = (tables_dir / "hinglish.tex").read_text(encoding="utf-8")
+    assert "/" in v_tex and "[" in v_tex and "]" in v_tex
+    assert "5/5 (" in h_tex
+
+
+

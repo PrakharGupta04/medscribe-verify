@@ -11,6 +11,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 
+from evaluation.metrics import wilson_interval
+
+
 def _tex_escape(s: str) -> str:
     return str(s).replace("_", "\\_").replace("%", "\\%").replace("&", "\\&")
 
@@ -19,6 +22,20 @@ def _fmt_pct(val: Optional[float]) -> str:
     if val is None:
         return "--"
     return f"{val * 100:.1f}\\%"
+
+
+def _fmt_count_rate_ci(
+    k: Optional[int],
+    n: Optional[int],
+    rate: Optional[float],
+    ci: Optional[List[float]] = None,
+) -> str:
+    if rate is None:
+        return "--"
+    if k is None or n is None:
+        return _fmt_pct(rate)
+    lo, hi = (ci[0], ci[1]) if (isinstance(ci, (list, tuple)) and len(ci) == 2) else wilson_interval(int(k), int(n))
+    return f"{int(k)}/{int(n)} ({_fmt_pct(rate)}, [{lo:.2f}, {hi:.2f}])"
 
 
 def _load_split_json_if_exists(results_dir: Path, stem: str, split: str) -> Optional[Dict[str, Any]]:
@@ -69,14 +86,28 @@ def _build_verifier_table(
         row = [_tex_escape(et)]
         for src in (baseline, current, llm_judge):
             if src is not None:
-                rate = src.get("by_error_type", {}).get(et, {}).get("detection_rate")
-                row.append(_fmt_pct(rate))
+                entry = src.get("by_error_type", {}).get(et, {})
+                row.append(
+                    _fmt_count_rate_ci(
+                        entry.get("detected"),
+                        entry.get("total"),
+                        entry.get("detection_rate"),
+                        entry.get("detection_ci"),
+                    )
+                )
         lines.append(" & ".join(row) + " \\\\")
 
     fpr_row = ["Clean False-Positive Rate"]
     for src in (baseline, current, llm_judge):
         if src is not None:
-            fpr_row.append(_fmt_pct(src.get("overall_false_positive_rate")))
+            fpr_row.append(
+                _fmt_count_rate_ci(
+                    src.get("clean_claims_flagged"),
+                    src.get("clean_claims_total"),
+                    src.get("overall_false_positive_rate"),
+                    src.get("overall_false_positive_ci"),
+                )
+            )
     lines.extend([
         "\\hline",
         " & ".join(fpr_row) + " \\\\",
@@ -148,8 +179,16 @@ def _build_hinglish_table(data: Dict[str, Any]) -> str:
         "\\hline",
         "Detector & English FPR & Hinglish Recall \\\\",
         "\\hline",
-        f"Frozen Baseline & {_fmt_pct(fr.get('english_false_positive_rate'))} & {_fmt_pct(fr.get('hinglish_recall'))} \\\\",
-        f"Current & {_fmt_pct(cur.get('english_false_positive_rate'))} & {_fmt_pct(cur.get('hinglish_recall'))} \\\\",
+        (
+            f"Frozen Baseline & "
+            f"{_fmt_count_rate_ci(fr.get('english_false_positives'), fr.get('english_count'), fr.get('english_false_positive_rate'), fr.get('english_false_positive_ci'))} & "
+            f"{_fmt_count_rate_ci(fr.get('hinglish_true_positives'), fr.get('hinglish_count'), fr.get('hinglish_recall'), fr.get('hinglish_recall_ci'))} \\\\"
+        ),
+        (
+            f"Current & "
+            f"{_fmt_count_rate_ci(cur.get('english_false_positives'), cur.get('english_count'), cur.get('english_false_positive_rate'), cur.get('english_false_positive_ci'))} & "
+            f"{_fmt_count_rate_ci(cur.get('hinglish_true_positives'), cur.get('hinglish_count'), cur.get('hinglish_recall'), cur.get('hinglish_recall_ci'))} \\\\"
+        ),
         "\\hline",
         "\\end{tabular}",
     ]
@@ -166,9 +205,13 @@ def _build_ablation_table(data: Dict[str, Any]) -> str:
         "\\hline",
     ]
     for sec in ("objective", "assessment", "plan"):
-        a_rate = va.get("by_section", {}).get(sec, {}).get("non_sentinel_rate")
-        b_rate = vb.get("by_section", {}).get(sec, {}).get("non_sentinel_rate")
-        lines.append(f"{_tex_escape(sec.title())} & {_fmt_pct(a_rate)} & {_fmt_pct(b_rate)} \\\\")
+        a_sec = va.get("by_section", {}).get(sec, {})
+        b_sec = vb.get("by_section", {}).get(sec, {})
+        lines.append(
+            f"{_tex_escape(sec.title())} & "
+            f"{_fmt_count_rate_ci(a_sec.get('non_sentinel'), a_sec.get('total'), a_sec.get('non_sentinel_rate'))} & "
+            f"{_fmt_count_rate_ci(b_sec.get('non_sentinel'), b_sec.get('total'), b_sec.get('non_sentinel_rate'))} \\\\"
+        )
     lines.extend(["\\hline", "\\end{tabular}"])
     return "\n".join(lines) + "\n"
 

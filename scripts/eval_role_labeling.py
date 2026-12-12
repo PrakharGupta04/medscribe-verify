@@ -28,6 +28,7 @@ from evaluation.common import (
     subset_suffix,
     warn_if_test_split,
 )
+from evaluation.metrics import wilson_interval
 
 
 def compute_metrics(gold_labels: List[str], pred_roles: List[str]) -> Dict[str, Any]:
@@ -40,6 +41,7 @@ def compute_metrics(gold_labels: List[str], pred_roles: List[str]) -> Dict[str, 
             "total": 0,
             "correct": 0,
             "accuracy": 0.0,
+            "accuracy_ci": [0.0, 0.0],
             "unknown_count": 0,
             "unknown_rate": 0.0,
             "confusion_matrix": {
@@ -95,6 +97,7 @@ def compute_metrics(gold_labels: List[str], pred_roles: List[str]) -> Dict[str, 
         "total": total,
         "correct": correct,
         "accuracy": accuracy,
+        "accuracy_ci": list(wilson_interval(correct, total)),
         "unknown_count": unknown_count,
         "unknown_rate": unknown_rate,
         "confusion_matrix": cm,

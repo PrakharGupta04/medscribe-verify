@@ -23,7 +23,7 @@ from evaluation.common import get_run_metadata, warn_if_test_split
 from evaluation.inject_errors import ERROR_TYPES, inject_error
 from evaluation.legacy.baseline_verification import verify_soap_claims as baseline_verify
 from evaluation.loader import load_transcripts
-from evaluation.metrics import detection_rate, false_positive_rate, normalize_term
+from evaluation.metrics import detection_rate, false_positive_rate, normalize_term, wilson_interval
 
 
 def build_clinical_extraction(gold: Dict[str, Any]) -> ClinicalExtraction:
@@ -111,6 +111,7 @@ def run_verifier_evaluation(
 
     for etype, stats in by_error_type.items():
         stats["detection_rate"] = detection_rate(stats["detected"], stats["total"])
+        stats["detection_ci"] = list(wilson_interval(stats["detected"], stats["total"]))
 
     payload = {
         "variant": variant,
@@ -120,6 +121,7 @@ def run_verifier_evaluation(
         "clean_claims_total": clean_claims_total,
         "clean_claims_flagged": clean_claims_flagged,
         "overall_false_positive_rate": false_positive_rate(clean_claims_flagged, clean_claims_total),
+        "overall_false_positive_ci": list(wilson_interval(clean_claims_flagged, clean_claims_total)),
         "by_error_type": by_error_type,
         "metadata": get_run_metadata(),
     }

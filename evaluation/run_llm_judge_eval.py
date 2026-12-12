@@ -25,7 +25,7 @@ from evaluation.common import (
 )
 from evaluation.inject_errors import ERROR_TYPES, inject_error
 from evaluation.loader import load_transcripts
-from evaluation.metrics import detection_rate, false_positive_rate
+from evaluation.metrics import detection_rate, false_positive_rate, wilson_interval
 
 JUDGE_SYSTEM_PROMPT = (
     "Is this claim supported by the transcript? "
@@ -216,6 +216,7 @@ def main() -> int:
             "total": len(et_items),
             "detected": det,
             "detection_rate": detection_rate(det, len(et_items)),
+            "detection_ci": list(wilson_interval(det, len(et_items))),
         }
 
     total_usage = {
@@ -236,6 +237,7 @@ def main() -> int:
         "clean_claims_total": len(clean_done),
         "clean_claims_flagged": clean_fp,
         "overall_false_positive_rate": false_positive_rate(clean_fp, len(clean_done)),
+        "overall_false_positive_ci": list(wilson_interval(clean_fp, len(clean_done))),
         "by_error_type": by_error_type,
         "token_usage": token_usage,
         "run_token_usage": run_tokens,

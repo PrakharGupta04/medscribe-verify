@@ -1,6 +1,7 @@
 """Pure-Python evaluation metrics: extraction P/R/F1, rates, RTTM parser, DER, and role accuracy."""
 
 import itertools
+import math
 import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple, Union
@@ -179,6 +180,21 @@ def false_positive_rate(false_positives: int, total_clean: int) -> float:
     if total_clean <= 0:
         return 0.0
     return round(false_positives / total_clean, 6)
+
+
+def wilson_interval(k: int, n: int, z: float = 1.96) -> Tuple[float, float]:
+    """Return Wilson score confidence interval (low, high) for k successes out of n."""
+    if n <= 0:
+        return (0.0, 0.0)
+    k_clamped = max(0, min(int(k), int(n)))
+    p = k_clamped / n
+    z2 = z * z
+    denom = 1.0 + z2 / n
+    center = p + z2 / (2.0 * n)
+    margin = z * math.sqrt((p * (1.0 - p) + z2 / (4.0 * n)) / n)
+    low = max(0.0, (center - margin) / denom)
+    high = min(1.0, (center + margin) / denom)
+    return (round(low, 6), round(high, 6))
 
 
 def role_accuracy(gold_roles: List[str], pred_roles: List[str]) -> float:
