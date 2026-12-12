@@ -83,15 +83,32 @@ def _content_tokens(norm_text: str) -> Set[str]:
     }
 
 
+QUALIFIERS: Set[str] = {
+    # Anatomical sites
+    "chest", "abdominal", "stomach", "back", "throat", "ear", "eye",
+    "head", "joint", "knee", "leg", "arm", "skin",
+    # Severity qualifiers ("acute" and "chronic" intentionally excluded)
+    "severe", "mild", "moderate", "high", "low",
+}
+
+
+def _containment_without_qualifiers(shorter: str, longer: str) -> bool:
+    if not re.search(rf"\b{re.escape(shorter)}\b", longer):
+        return False
+    remainder = re.sub(rf"\b{re.escape(shorter)}\b", " ", longer, count=1)
+    extra_words = set(re.findall(r"[a-z0-9]+", remainder))
+    return not bool(extra_words & QUALIFIERS)
+
+
 def lenient_match(gold_term: str, pred_term: str) -> bool:
-    """Return True if normalized terms match by whole-word containment or Jaccard >= 0.6 on content tokens."""
+    """Return True if normalized terms match by qualifier-safe containment or Jaccard >= 0.6 on content tokens."""
     g = normalize_term(gold_term)
     p = normalize_term(pred_term)
     if not g or not p:
         return False
     if g == p:
         return True
-    if re.search(rf"\b{re.escape(g)}\b", p) or re.search(rf"\b{re.escape(p)}\b", g):
+    if _containment_without_qualifiers(g, p) or _containment_without_qualifiers(p, g):
         return True
     g_tokens = _content_tokens(g)
     p_tokens = _content_tokens(p)
