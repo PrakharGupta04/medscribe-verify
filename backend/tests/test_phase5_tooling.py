@@ -423,6 +423,96 @@ def test_t5_summary_on_handmade_results_and_missing_files(tmp_path):
     assert "1/10" in text and "4/4" in text
 
 
+def test_t6_error_analysis_sections_counts_and_15_item_cap(tmp_path):
+    from evaluation.error_analysis import generate_error_analysis
+
+    res_dir = tmp_path / "results"
+    res_dir.mkdir()
+    role_dir = tmp_path / "role_results"
+    role_dir.mkdir()
+
+    # Create > 15 verifier misses to verify 15-item cap + omitted count + full text (no string truncation)
+    long_claim = "Patient reports a very detailed synthetic missed claim without truncation check endingXYZ."
+    v_items = [
+        {
+            "id": f"s-{i:02d}",
+            "section": "objective",
+            "claim": f"{i}: {long_claim}",
+            "error_type": "fabricated_vital",
+            "expected_flag": True,
+            "status": "supported",
+            "evidence": None,
+        }
+        for i in range(18)
+    ] + [
+        {
+            "id": "s-clean",
+            "section": "subjective",
+            "claim": "Clean false positive claim.",
+            "error_type": "clean",
+            "expected_flag": False,
+            "status": "unsupported",
+            "evidence": None,
+        }
+    ]
+    (res_dir / "verifier_current_dev.json").write_text(json.dumps({"variant": "current", "split": "dev", "items": v_items}), encoding="utf-8")
+
+    (res_dir / "hinglish_detection.json").write_text(
+        json.dumps({
+            "items": [
+                {"sentence": "Please let me know.", "label": "english", "frozen_pred": True, "current_pred": False},
+                {"sentence": "Bukhar since yesterday.", "label": "hinglish", "frozen_pred": True, "current_pred": False},
+            ]
+        }),
+        encoding="utf-8",
+    )
+
+    (res_dir / "extraction_dev.json").write_text(
+        json.dumps({
+            "split": "dev",
+            "items": [
+                {
+                    "id": "en-01",
+                    "language": "en",
+                    "category": "symptoms",
+                    "gold": ["Fever", "Cough"],
+                    "predicted": ["Fever", "Headache"],
+                    "strict_tp": 1,
+                    "strict_fp": 1,
+                    "strict_fn": 1,
+                }
+            ],
+        }),
+        encoding="utf-8",
+    )
+
+    (role_dir / "role_labeling_dev_20261212_000000.json").write_text(
+        json.dumps({
+            "split": "dev",
+            "items": [
+                {"dialogue_id": "d1", "i": 0, "text": "Kya takleef hai?", "gold_role": "doctor", "pred_old": "patient", "pred_new": "doctor"},
+                {"dialogue_id": "d1", "i": 1, "text": "Haan.", "gold_role": "patient", "pred_old": "patient", "pred_new": "unknown"},
+            ],
+        }),
+        encoding="utf-8",
+    )
+
+    md = generate_error_analysis(split="dev", results_dir=res_dir, role_results_dir=role_dir)
+    out_md = res_dir / "errors_dev.md"
+    assert out_md.exists()
+    assert out_md.read_text(encoding="utf-8") == md
+
+    # Section headings, counts, full claim text preserved, and 15-cap with 3 omitted
+    assert "Verifier Misses" in md and "18" in md
+    assert "3 omitted" in md or "3 more omitted" in md
+    assert long_claim in md
+    assert "Verifier False Positives" in md and "Clean false positive claim." in md
+    assert "Hinglish Detector Errors" in md and "Please let me know." in md and "Bukhar since yesterday." in md
+    assert "Extraction Errors" in md and "Cough" in md and "Headache" in md
+    assert "Role Labeling Errors" in md and "Kya takleef hai?" in md and "Haan." in md
+
+
+
 
 
 
