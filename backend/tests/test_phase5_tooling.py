@@ -87,3 +87,96 @@ def test_t1_scripts_dry_run_accept_limit_and_languages():
         assert proc.returncode == 0, f"{cmd_args} failed: {proc.stderr}\n{proc.stdout}"
         assert expected_snippet in proc.stdout, f"Missing {expected_snippet!r} in:\n{proc.stdout}"
 
+
+def test_llm_client_token_usage_accumulator_with_and_without_usage():
+    from unittest.mock import MagicMock, patch
+    from backend.app.core.config import settings
+    from backend.app.services import llm_client
+
+    llm_client.reset()
+    assert llm_client.snapshot() == {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+
+    resp_with_usage = MagicMock()
+    resp_with_usage.status_code = 200
+    resp_with_usage.json.return_value = {
+        "choices": [{"message": {"content": "ok"}}],
+        "usage": {"prompt_tokens": 120, "completion_tokens": 30, "total_tokens": 150},
+    }
+
+    resp_without_usage = MagicMock()
+    resp_without_usage.status_code = 200
+    resp_without_usage.json.return_value = {
+        "choices": [{"message": {"content": "ok"}}],
+    }
+
+    with patch.object(settings, "GROQ_API_KEY", "test-key"):
+        with patch("httpx.Client.post", side_effect=[resp_with_usage, resp_with_usage, resp_without_usage]):
+            llm_client.chat_completion({"messages": []})
+            llm_client.chat_completion({"messages": []})
+            llm_client.chat_completion({"messages": []})
+
+    assert llm_client.snapshot() == {"prompt_tokens": 240, "completion_tokens": 60, "total_tokens": 300}
+    llm_client.reset()
+    assert llm_client.snapshot() == {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+
+
+def test_t2_dry_run_prints_token_estimate_and_mocked_live_writes_token_usage(tmp_path):
+    import json
+    import subprocess
+    from unittest.mock import MagicMock, patch
+    from backend.app.core.config import settings
+    import evaluation.run_extraction_eval as rex
+
+    # Dry-run token estimate check
+    proc = subprocess.run(
+        [sys.executable, "evaluation/run_extraction_eval.py", "--split", "dev", "--limit", "2", "--dry-run"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "Estimated tokens" in proc.stdout
+
+    # Mocked live run writes token_usage into output JSON
+    out_json = tmp_path / "ext_out.json"
+    cache_jsonl = tmp_path / "ext_cache.jsonl"
+    sample_data = REPO_ROOT / "evaluation" / "data" / "sample_transcripts.jsonl"
+
+    fake_resp = MagicMock()
+    fake_resp.status_code = 200
+    fake_resp.json.return_value = {
+        "choices": [{
+            "message": {
+                "content": json.dumps({
+                    "symptoms": [],
+                    "medications": [],
+                    "allergies": [],
+                    "negative_findings": [],
+                    "diagnoses": [],
+                    "plan": [],
+                })
+            }
+        }],
+        "usage": {"prompt_tokens": 80, "completion_tokens": 20, "total_tokens": 100},
+    }
+
+    argv = [
+        "run_extraction_eval.py",
+        "--data", str(sample_data),
+        "--split", "dev",
+        "--limit", "1",
+        "--cache", str(cache_jsonl),
+        "--output", str(out_json),
+        "--yes",
+    ]
+    with patch.object(settings, "GROQ_API_KEY", "test-key"):
+        with patch("httpx.Client.post", return_value=fake_resp):
+            with patch.object(sys, "argv", argv):
+                rc = rex.main()
+
+    assert rc == 0
+    saved = json.loads(out_json.read_text(encoding="utf-8"))
+    assert saved["token_usage"] == {"prompt_tokens": 80, "completion_tokens": 20, "total_tokens": 100}
+
+

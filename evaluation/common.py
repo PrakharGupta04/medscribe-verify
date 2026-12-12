@@ -135,14 +135,31 @@ def get_run_metadata(model_id: Optional[str] = None) -> Dict[str, Any]:
     return meta
 
 
+def estimate_tokens(prompts: List[str], num_calls: int) -> Dict[str, int]:
+    """Rough dry-run token estimate: sum(prompt chars)/4 + 500 output tokens per call."""
+    prompt_tokens = sum(len(p) for p in prompts) // 4
+    completion_tokens = max(0, int(num_calls)) * 500
+    return {
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": prompt_tokens + completion_tokens,
+    }
+
+
 def confirm_live_run(
     estimated_calls: int,
     *,
     yes: bool = False,
     dry_run: bool = False,
+    estimated_tokens: Optional[Dict[str, int]] = None,
 ) -> bool:
     """Enforce Amendment A4: print estimated LLM calls, handle --dry-run, require --yes or interactive confirmation."""
     print(f"Estimated Groq LLM API calls: {estimated_calls}")
+    if estimated_tokens is not None:
+        print(
+            f"Estimated tokens: ~{estimated_tokens['total_tokens']} "
+            f"(prompt~{estimated_tokens['prompt_tokens']}, completion~{estimated_tokens['completion_tokens']})"
+        )
     if dry_run:
         print("Dry run complete (--dry-run). No live API calls were made.")
         return False

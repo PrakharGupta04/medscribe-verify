@@ -11,9 +11,15 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from backend.app.core.config import settings
-from backend.app.services.extraction_service import EXTRACTION_MODEL, extract_clinical_facts_groq
+from backend.app.services import llm_client
+from backend.app.services.extraction_service import (
+    EXTRACTION_MODEL,
+    EXTRACTION_SYSTEM_PROMPT,
+    extract_clinical_facts_groq,
+)
 from evaluation.common import (
     confirm_live_run,
+    estimate_tokens,
     filter_and_limit_records,
     get_run_metadata,
     parse_languages_arg,
@@ -98,9 +104,14 @@ def main() -> int:
     cache_path = Path(args.cache) if args.cache else REPO_ROOT / "evaluation" / "results" / f"extraction_cache_{suffix}.jsonl"
     cache = _load_cache(cache_path)
 
+    llm_client.reset()
     print_subset_info(args.split, active_languages, args.limit, len(records))
     pending = [r for r in records if r["id"] not in cache]
-    if not confirm_live_run(len(pending), yes=args.yes, dry_run=args.dry_run):
+    est_tokens = estimate_tokens(
+        [EXTRACTION_SYSTEM_PROMPT + r["transcript"] for r in pending],
+        len(pending),
+    )
+    if not confirm_live_run(len(pending), yes=args.yes, dry_run=args.dry_run, estimated_tokens=est_tokens):
         return 0
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -157,6 +168,7 @@ def main() -> int:
     overall = micro_prf1(all_pairs)
     lenient_overall = micro_prf1_lenient(all_pairs)
 
+    token_usage = llm_client.snapshot()
     summary = {
         "split": args.split,
         "languages": active_languages,
@@ -171,12 +183,14 @@ def main() -> int:
         "lenient_by_category": lenient_by_category,
         "lenient_by_language": lenient_by_language,
         "lenient_overall": lenient_overall,
+        "token_usage": token_usage,
         "metadata": get_run_metadata(model_id=EXTRACTION_MODEL),
     }
 
     out_path = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"extraction_{args.split}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"Token usage: {token_usage}")
     print(f"Wrote extraction evaluation results to {out_path}")
     return 1 if stopped_429 else 0
 

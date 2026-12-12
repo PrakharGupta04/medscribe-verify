@@ -1,11 +1,52 @@
 """Shared HTTP client for Groq chat completion and audio transcription requests."""
 
 import re
+import threading
 import time
 from typing import Any, Dict, Optional
 import httpx
 
 from backend.app.core.config import settings
+
+_USAGE_LOCK = threading.Lock()
+_USAGE_ACCUMULATOR: Dict[str, int] = {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+}
+
+
+def reset() -> None:
+    """Reset the module-level token usage accumulator."""
+    with _USAGE_LOCK:
+        _USAGE_ACCUMULATOR["prompt_tokens"] = 0
+        _USAGE_ACCUMULATOR["completion_tokens"] = 0
+        _USAGE_ACCUMULATOR["total_tokens"] = 0
+
+
+def snapshot() -> Dict[str, int]:
+    """Return a copy of cumulative token usage recorded since last reset()."""
+    with _USAGE_LOCK:
+        return dict(_USAGE_ACCUMULATOR)
+
+
+def _record_usage(resp: Any) -> None:
+    try:
+        body = resp.json()
+        if not isinstance(body, dict):
+            return
+        usage = body.get("usage")
+        if not isinstance(usage, dict):
+            return
+        prompt = int(usage.get("prompt_tokens") or 0)
+        completion = int(usage.get("completion_tokens") or 0)
+        total = int(usage.get("total_tokens") if usage.get("total_tokens") is not None else (prompt + completion))
+        with _USAGE_LOCK:
+            _USAGE_ACCUMULATOR["prompt_tokens"] += prompt
+            _USAGE_ACCUMULATOR["completion_tokens"] += completion
+            _USAGE_ACCUMULATOR["total_tokens"] += total
+    except Exception:
+        return
 
 
 def _compute_429_wait(resp: Any, attempt: int) -> float:
@@ -70,13 +111,15 @@ def chat_completion(
 ) -> Any:
     """Send a chat completion request to Groq with 429 retry and error handling."""
     target_url = url or f"{settings.GROQ_BASE_URL.rstrip('/')}/chat/completions"
-    return _post_with_retry(
+    resp = _post_with_retry(
         target_url,
         timeout=timeout,
         max_attempts=max_attempts,
         error_prefix=error_prefix,
         json=payload,
     )
+    _record_usage(resp)
+    return resp
 
 
 def audio_transcription(

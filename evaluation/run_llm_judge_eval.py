@@ -15,6 +15,7 @@ from backend.app.services import llm_client
 from backend.app.services.verification_service import split_into_sentences
 from evaluation.common import (
     confirm_live_run,
+    estimate_tokens,
     filter_and_limit_records,
     get_run_metadata,
     parse_languages_arg,
@@ -137,8 +138,14 @@ def main() -> int:
     if args.max_claims is not None and args.max_claims >= 0:
         pending = pending[:args.max_claims]
 
+    llm_client.reset()
     print_subset_info(args.split, active_languages, args.limit, len(records))
-    if not confirm_live_run(len(pending), yes=args.yes, dry_run=args.dry_run):
+    judge_prompts = [
+        f"{JUDGE_SYSTEM_PROMPT}\nTranscript:\n{it['transcript']}\nClaim:\n{it['claim']}"
+        for it in pending
+    ]
+    est_tokens = estimate_tokens(judge_prompts, len(pending))
+    if not confirm_live_run(len(pending), yes=args.yes, dry_run=args.dry_run, estimated_tokens=est_tokens):
         return 0
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -217,6 +224,7 @@ def main() -> int:
         "total_tokens": sum(v.get("usage", {}).get("total_tokens", 0) for v in scoped_done),
     }
 
+    token_usage = llm_client.snapshot()
     summary = {
         "split": args.split,
         "languages": active_languages,
@@ -229,6 +237,7 @@ def main() -> int:
         "clean_claims_flagged": clean_fp,
         "overall_false_positive_rate": false_positive_rate(clean_fp, len(clean_done)),
         "by_error_type": by_error_type,
+        "token_usage": token_usage,
         "run_token_usage": run_tokens,
         "cumulative_token_usage": total_usage,
         "metadata": get_run_metadata(model_id=model_id),
@@ -237,6 +246,7 @@ def main() -> int:
     out_path = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"llm_judge_{args.split}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"Token usage: {token_usage}")
     print(f"Wrote LLM judge evaluation results to {out_path}")
     return 1 if stopped_429 else 0
 

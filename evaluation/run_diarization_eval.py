@@ -11,8 +11,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from backend.app.core.config import settings
+from backend.app.services import llm_client
 from backend.app.services.diarization_service import propose_diarization
-from evaluation.common import get_run_metadata
+from evaluation.common import estimate_tokens, get_run_metadata
 from evaluation.metrics import compute_der, parse_rttm, role_accuracy
 
 AUDIO_EXTS = (".wav", ".webm", ".mp3", ".m4a", ".ogg")
@@ -90,9 +91,15 @@ def main() -> int:
             print("Estimated Groq LLM API calls: 0")
         return 0
 
+    llm_client.reset()
     estimated_calls = 0 if (args.backend == "pyannote" and args.no_text_vote) else len(pairs) * 2
+    est_tokens = estimate_tokens(["x" * 2000 for _ in range(estimated_calls)], estimated_calls)
     print(f"Audio files: {len(pairs)}")
     print(f"Estimated Groq LLM API calls: {estimated_calls}")
+    print(
+        f"Estimated tokens: ~{est_tokens['total_tokens']} "
+        f"(prompt~{est_tokens['prompt_tokens']}, completion~{est_tokens['completion_tokens']})"
+    )
 
     if args.dry_run:
         print("Dry run complete (--dry-run). No live API calls were made.")
@@ -172,6 +179,7 @@ def main() -> int:
         "role_accuracy": role_accuracy(all_gold_roles, all_pred_roles) if all_gold_roles else None,
     }
 
+    token_usage = llm_client.snapshot()
     payload = {
         "backend": args.backend,
         "audio_dir": str(audio_dir),
@@ -179,12 +187,14 @@ def main() -> int:
         "stopped_on_429": stopped_429,
         "per_file": per_file,
         "overall": overall,
+        "token_usage": token_usage,
         "metadata": get_run_metadata(model_id=settings.LLM_MODEL),
     }
 
     out = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"diarization_{args.backend}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(f"Token usage: {token_usage}")
     print(f"Wrote diarization evaluation results to {out}")
     return 1 if stopped_429 else 0
 

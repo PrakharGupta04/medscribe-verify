@@ -31,6 +31,7 @@ from backend.app.services.soap_service import (
 )
 from evaluation.common import (
     confirm_live_run,
+    estimate_tokens,
     filter_and_limit_records,
     get_run_metadata,
     parse_languages_arg,
@@ -154,9 +155,16 @@ def main() -> int:
     cache = _load_cache(cache_path)
     pending = [r for r in eligible_recs if r["id"] not in cache]
 
+    llm_client.reset()
     print_subset_info(args.split, active_languages, args.limit, len(records))
+    ablation_prompts = [
+        SOAP_SYSTEM_PROMPT + r["transcript"] + json.dumps(r["gold"])
+        for r in pending
+        for _ in range(2)
+    ]
+    est_tokens = estimate_tokens(ablation_prompts, len(pending) * 2)
     # 2 LLM calls per sample (Variant A + Variant B)
-    if not confirm_live_run(len(pending) * 2, yes=args.yes, dry_run=args.dry_run):
+    if not confirm_live_run(len(pending) * 2, yes=args.yes, dry_run=args.dry_run, estimated_tokens=est_tokens):
         return 0
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -218,6 +226,7 @@ def main() -> int:
             "overall_non_sentinel_rate": round(total_viol / total_elig, 6) if total_elig > 0 else 0.0,
         }
 
+    token_usage = llm_client.snapshot()
     summary = {
         "split": args.split,
         "languages": active_languages,
@@ -228,12 +237,14 @@ def main() -> int:
         "stopped_on_429": stopped_429,
         "variant_a_no_sentinel": _summarize("variant_a"),
         "variant_b_current": _summarize("variant_b"),
+        "token_usage": token_usage,
         "metadata": get_run_metadata(model_id=SOAP_MODEL),
     }
 
     out_path = Path(args.output) if args.output else REPO_ROOT / "evaluation" / "results" / f"ablation_{args.split}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"Token usage: {token_usage}")
     print(f"Wrote ablation results to {out_path}")
     return 1 if stopped_429 else 0
 

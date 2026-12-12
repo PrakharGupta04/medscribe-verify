@@ -12,6 +12,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from backend.app.core.config import settings
+from backend.app.services import llm_client
 from backend.app.services.diarization_service import (
     build_label_units,
     assign_roles_text_llm,
@@ -19,6 +20,7 @@ from backend.app.services.diarization_service import (
     GROQ_CHAT_URL,
 )
 from evaluation.common import (
+    estimate_tokens,
     filter_and_limit_records,
     filter_records_by_split,
     parse_languages_arg,
@@ -151,21 +153,31 @@ def run_evaluation(
     # Estimated calls per sample: 1 (legacy) + 1 (new no units) + 1 (new units) + up to 2 (new units 2nd pass) = 4 to 5 calls per sample
     estimated_calls = total_samples * 5
 
+    llm_client.reset()
+    legacy_prompt_path = REPO_ROOT / "scripts" / "legacy_role_prompt.txt"
+    legacy_prompt = legacy_prompt_path.read_text(encoding="utf-8").strip() if legacy_prompt_path.exists() else ""
+    sample_prompts = [
+        legacy_prompt + " " + " ".join(str(s.get("text", "")) for s in r.get("segments", []))
+        for r in gold_records
+        for _ in range(5)
+    ]
+    est_tokens = estimate_tokens(sample_prompts, estimated_calls)
+
     print_subset_info(split, active_languages, limit, total_samples)
     print(f"Loaded {total_samples} dialogue samples ({total_segments} total speech segments).")
     print(f"Configurations to test: 4")
     print(f"Estimated Groq LLM API calls: ~{estimated_calls} calls.")
+    print(
+        f"Estimated tokens: ~{est_tokens['total_tokens']} "
+        f"(prompt~{est_tokens['prompt_tokens']}, completion~{est_tokens['completion_tokens']})"
+    )
 
     if not live:
         print("\n[SAFETY NOTICE] Live LLM calls are disabled by default.")
         print("To execute live evaluation against Groq LLM, re-run with '--yes'.")
         return
 
-    import httpx
-
-    legacy_prompt_path = REPO_ROOT / "scripts" / "legacy_role_prompt.txt"
-    with open(legacy_prompt_path, "r", encoding="utf-8") as f:
-        legacy_prompt = f.read().strip()
+    legacy_prompt = legacy_prompt_path.read_text(encoding="utf-8").strip()
 
     # Runners for each configuration
     configs = ["(1) Legacy Prompt (No Units)", "(2) New Prompt (No Units)", "(3) New Prompt + Units", "(4) New Prompt + Units + Pass 2"]
@@ -182,10 +194,8 @@ def run_evaluation(
 
         # 1. Legacy prompt (no units)
         items_raw = [{"i": s["i"], "text": s["text"]} for s in sample_segments]
-        resp_leg = httpx.post(
-            GROQ_CHAT_URL,
-            headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-            json={
+        resp_leg = llm_client.chat_completion(
+            {
                 "model": EXTRACTION_MODEL,
                 "temperature": 0.0,
                 "messages": [
@@ -193,7 +203,8 @@ def run_evaluation(
                     {"role": "user", "content": f"Assign clinical roles to these transcript segments:\n\n{json.dumps(items_raw, ensure_ascii=False)}\n\nJSON Output:"},
                 ],
             },
-            timeout=30.0,
+            max_attempts=1,
+            url=GROQ_CHAT_URL,
         )
         try:
             parsed_leg = json.loads(resp_leg.json()["choices"][0]["message"]["content"].strip())
@@ -215,16 +226,21 @@ def run_evaluation(
             predictions[cfg]["overall"].extend(r_list)
             predictions[cfg]["by_lang"].setdefault(lang, []).extend(r_list)
 
+    token_usage = llm_client.snapshot()
     results: Dict[str, Any] = {
         "split": split,
         "languages": active_languages,
         "limit": limit,
+        "token_usage": token_usage,
     }
     for cfg in ["(1) Legacy Prompt (No Units)", "(4) New Prompt + Units + Pass 2"]:
         results[cfg] = compute_metrics(golds["overall"], predictions[cfg]["overall"])
 
-    md_table = format_markdown_table({k: v for k, v in results.items() if k not in {"split", "languages", "limit"}})
+    md_table = format_markdown_table(
+        {k: v for k, v in results.items() if k not in {"split", "languages", "limit", "token_usage"}}
+    )
     print("\n" + md_table)
+    print(f"\nToken usage: {token_usage}")
 
     os.makedirs(output_dir, exist_ok=True)
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
