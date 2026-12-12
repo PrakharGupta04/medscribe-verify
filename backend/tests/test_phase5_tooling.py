@@ -379,6 +379,51 @@ def test_t4_items_recorded_in_offline_and_mocked_scripts(tmp_path):
     assert isinstance(diar_saved.get("items"), list) and len(diar_saved["items"]) == 1
 
 
+def test_t5_summary_on_handmade_results_and_missing_files(tmp_path):
+    from evaluation.summary import generate_summary
+
+    res_dir = tmp_path / "results"
+    res_dir.mkdir()
+    (res_dir / "verifier_current_dev.json").write_text(
+        json.dumps({
+            "variant": "current",
+            "split": "dev",
+            "sample_count": 4,
+            "clean_claims_total": 10,
+            "clean_claims_flagged": 1,
+            "overall_false_positive_rate": 0.1,
+            "overall_false_positive_ci": [0.02, 0.40],
+            "by_error_type": {
+                "fabricated_vital": {"total": 4, "detected": 4, "detection_rate": 1.0, "detection_ci": [0.51, 1.0]}
+            },
+            "metadata": {"date": "2026-12-12T00:00:00Z"},
+        }),
+        encoding="utf-8",
+    )
+    (res_dir / "extraction_dev.json").write_text(
+        json.dumps({
+            "split": "dev",
+            "completed_samples": 4,
+            "overall": {"tp": 8, "fp": 2, "fn": 2, "precision": 0.8, "recall": 0.8, "f1": 0.8},
+            "lenient_overall": {"tp": 9, "fp": 1, "fn": 1, "precision": 0.9, "recall": 0.9, "f1": 0.9},
+            "token_usage": {"prompt_tokens": 500, "completion_tokens": 100, "total_tokens": 600},
+            "metadata": {"model_id": "qwen/qwen3.8-27b", "date": "2026-12-12T01:00:00Z"},
+        }),
+        encoding="utf-8",
+    )
+
+    text = generate_summary(split="dev", results_dir=res_dir, role_results_dir=tmp_path / "no_role")
+    out_md = res_dir / "summary_dev.md"
+    assert out_md.exists()
+    assert out_md.read_text(encoding="utf-8") == text
+    assert "not run yet" in text
+    assert "qwen/qwen3.8-27b" in text
+    assert "2026-12-12T01:00:00Z" in text
+    assert "600" in text
+    assert "1/10" in text and "4/4" in text
+
+
+
 
 
 
