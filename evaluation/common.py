@@ -32,6 +32,80 @@ def filter_records_by_split(records: List[Dict[str, Any]], split: str = "dev") -
     return [r for r in records if (r.get("split") or "dev") == split]
 
 
+def parse_languages_arg(languages_arg: Optional[str]) -> Optional[List[str]]:
+    if not languages_arg:
+        return None
+    seen: List[str] = []
+    for raw in str(languages_arg).split(","):
+        item = raw.strip()
+        if item and item not in seen:
+            seen.append(item)
+    return seen or None
+
+
+def filter_and_limit_records(
+    records: List[Dict[str, Any]],
+    *,
+    languages: Optional[List[str]] = None,
+    limit: Optional[int] = None,
+) -> List[Dict[str, Any]]:
+    """Filter by language, sort each language bucket by id, and pick round-robin up to limit."""
+    if limit is not None and limit < 0:
+        raise ValueError(f"limit must be >= 0, got {limit}")
+
+    allowed = set(languages) if languages else None
+    buckets: Dict[str, List[Dict[str, Any]]] = {}
+    for rec in records:
+        lang = str(rec.get("language") or "unknown")
+        if allowed is not None and lang not in allowed:
+            continue
+        buckets.setdefault(lang, []).append(rec)
+
+    ordered_langs = sorted(buckets.keys())
+    for lang in ordered_langs:
+        buckets[lang].sort(key=lambda r: str(r.get("id", "")))
+
+    selected: List[Dict[str, Any]] = []
+    idx = 0
+    while True:
+        added = False
+        for lang in ordered_langs:
+            bucket = buckets[lang]
+            if idx < len(bucket):
+                selected.append(bucket[idx])
+                added = True
+                if limit is not None and len(selected) >= limit:
+                    return selected
+        if not added:
+            break
+        idx += 1
+    return selected[:limit] if limit is not None else selected
+
+
+def subset_suffix(
+    split: str,
+    languages: Optional[List[str]] = None,
+    limit: Optional[int] = None,
+) -> str:
+    parts = [split]
+    if languages:
+        parts.append("-".join(sorted(set(languages))))
+    if limit is not None:
+        parts.append(f"limit{limit}")
+    return "_".join(parts)
+
+
+def print_subset_info(
+    split: str,
+    languages: Optional[List[str]],
+    limit: Optional[int],
+    sample_count: int,
+) -> None:
+    lang_str = ",".join(languages) if languages else "all"
+    limit_str = str(limit) if limit is not None else "none"
+    print(f"Subset: split={split}, languages={lang_str}, limit={limit_str}, samples={sample_count}")
+
+
 def ensure_repo_on_path() -> Path:
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))

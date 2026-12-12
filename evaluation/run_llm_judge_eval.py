@@ -13,7 +13,15 @@ if str(REPO_ROOT) not in sys.path:
 from backend.app.core.config import settings
 from backend.app.services import llm_client
 from backend.app.services.verification_service import split_into_sentences
-from evaluation.common import confirm_live_run, get_run_metadata, warn_if_test_split
+from evaluation.common import (
+    confirm_live_run,
+    filter_and_limit_records,
+    get_run_metadata,
+    parse_languages_arg,
+    print_subset_info,
+    subset_suffix,
+    warn_if_test_split,
+)
 from evaluation.inject_errors import ERROR_TYPES, inject_error
 from evaluation.loader import load_transcripts
 from evaluation.metrics import detection_rate, false_positive_rate
@@ -101,6 +109,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="LIVE: Evaluate LLM-as-judge per-claim verification.")
     parser.add_argument("--data", default=None, help="Path to transcripts JSONL.")
     parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    parser.add_argument("--languages", default=None, help="Comma-separated languages to include (e.g. en,hi,hinglish).")
+    parser.add_argument("--limit", type=int, default=None, help="Max transcript records (round-robin balanced across languages).")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-claims", type=int, default=None, help="Maximum new claims to judge in this run.")
     parser.add_argument("--cache", default=None)
@@ -111,15 +121,23 @@ def main() -> int:
 
     warn_if_test_split(args.split)
     data_path = _resolve_default_data(args.data)
-    records = load_transcripts(data_path, split=args.split)
+    languages = parse_languages_arg(args.languages)
+    records = filter_and_limit_records(
+        load_transcripts(data_path, split=args.split),
+        languages=languages,
+        limit=args.limit,
+    )
+    active_languages = languages or sorted({str(r.get("language")) for r in records if r.get("language")})
     all_items = _build_claim_items(records, seed=args.seed)
 
-    cache_path = Path(args.cache) if args.cache else REPO_ROOT / "evaluation" / "results" / f"llm_judge_cache_{args.split}.jsonl"
+    suffix = subset_suffix(args.split, languages, args.limit)
+    cache_path = Path(args.cache) if args.cache else REPO_ROOT / "evaluation" / "results" / f"llm_judge_cache_{suffix}.jsonl"
     cache = _load_cache(cache_path)
     pending = [it for it in all_items if it["key"] not in cache]
     if args.max_claims is not None and args.max_claims >= 0:
         pending = pending[:args.max_claims]
 
+    print_subset_info(args.split, active_languages, args.limit, len(records))
     if not confirm_live_run(len(pending), yes=args.yes, dry_run=args.dry_run):
         return 0
 
@@ -178,12 +196,14 @@ def main() -> int:
             cf.write(json.dumps(record_out, ensure_ascii=False) + "\n")
             cf.flush()
 
-    clean_done = [v for v in cache.values() if v["kind"] == "clean"]
+    selected_keys = {it["key"] for it in all_items}
+    scoped_done = [v for k, v in cache.items() if k in selected_keys]
+    clean_done = [v for v in scoped_done if v["kind"] == "clean"]
     clean_fp = sum(1 for v in clean_done if v["verdict"] != "SUPPORTED")
 
     by_error_type: Dict[str, Dict[str, Any]] = {}
     for et in ERROR_TYPES:
-        et_items = [v for v in cache.values() if v["kind"] == "perturbed" and v["error_type"] == et]
+        et_items = [v for v in scoped_done if v["kind"] == "perturbed" and v["error_type"] == et]
         det = sum(1 for v in et_items if v["verdict"] != "SUPPORTED")
         by_error_type[et] = {
             "total": len(et_items),
@@ -192,15 +212,17 @@ def main() -> int:
         }
 
     total_usage = {
-        "prompt_tokens": sum(v.get("usage", {}).get("prompt_tokens", 0) for v in cache.values()),
-        "completion_tokens": sum(v.get("usage", {}).get("completion_tokens", 0) for v in cache.values()),
-        "total_tokens": sum(v.get("usage", {}).get("total_tokens", 0) for v in cache.values()),
+        "prompt_tokens": sum(v.get("usage", {}).get("prompt_tokens", 0) for v in scoped_done),
+        "completion_tokens": sum(v.get("usage", {}).get("completion_tokens", 0) for v in scoped_done),
+        "total_tokens": sum(v.get("usage", {}).get("total_tokens", 0) for v in scoped_done),
     }
 
     summary = {
         "split": args.split,
+        "languages": active_languages,
+        "limit": args.limit,
         "dataset": str(data_path),
-        "completed_claims": len(cache),
+        "completed_claims": len(scoped_done),
         "total_claims": len(all_items),
         "stopped_on_429": stopped_429,
         "clean_claims_total": len(clean_done),

@@ -12,7 +12,15 @@ if str(REPO_ROOT) not in sys.path:
 
 from backend.app.core.config import settings
 from backend.app.services.extraction_service import EXTRACTION_MODEL, extract_clinical_facts_groq
-from evaluation.common import confirm_live_run, get_run_metadata, warn_if_test_split
+from evaluation.common import (
+    confirm_live_run,
+    filter_and_limit_records,
+    get_run_metadata,
+    parse_languages_arg,
+    print_subset_info,
+    subset_suffix,
+    warn_if_test_split,
+)
 from evaluation.loader import load_transcripts
 from evaluation.metrics import micro_prf1, micro_prf1_lenient
 
@@ -61,10 +69,12 @@ def main() -> int:
         default="dev",
         help="Dataset split to evaluate (default: dev).",
     )
+    parser.add_argument("--languages", default=None, help="Comma-separated languages to include (e.g. en,hi,hinglish).")
+    parser.add_argument("--limit", type=int, default=None, help="Max records (round-robin balanced across languages).")
     parser.add_argument(
         "--cache",
         default=None,
-        help="Resumable JSONL cache path (default: evaluation/results/extraction_cache_<split>.jsonl).",
+        help="Resumable JSONL cache path (default: evaluation/results/extraction_cache_<subset>.jsonl).",
     )
     parser.add_argument(
         "--output",
@@ -77,10 +87,18 @@ def main() -> int:
 
     warn_if_test_split(args.split)
     data_path = _resolve_default_data(args.data)
-    records = load_transcripts(data_path, split=args.split)
-    cache_path = Path(args.cache) if args.cache else REPO_ROOT / "evaluation" / "results" / f"extraction_cache_{args.split}.jsonl"
+    languages = parse_languages_arg(args.languages)
+    records = filter_and_limit_records(
+        load_transcripts(data_path, split=args.split),
+        languages=languages,
+        limit=args.limit,
+    )
+    active_languages = languages or sorted({str(r.get("language")) for r in records if r.get("language")})
+    suffix = subset_suffix(args.split, languages, args.limit)
+    cache_path = Path(args.cache) if args.cache else REPO_ROOT / "evaluation" / "results" / f"extraction_cache_{suffix}.jsonl"
     cache = _load_cache(cache_path)
 
+    print_subset_info(args.split, active_languages, args.limit, len(records))
     pending = [r for r in records if r["id"] not in cache]
     if not confirm_live_run(len(pending), yes=args.yes, dry_run=args.dry_run):
         return 0
@@ -141,6 +159,8 @@ def main() -> int:
 
     summary = {
         "split": args.split,
+        "languages": active_languages,
+        "limit": args.limit,
         "dataset": str(data_path),
         "completed_samples": len(completed_records),
         "total_samples": len(records),

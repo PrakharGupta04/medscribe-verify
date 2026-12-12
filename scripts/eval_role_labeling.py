@@ -18,7 +18,14 @@ from backend.app.services.diarization_service import (
     EXTRACTION_MODEL,
     GROQ_CHAT_URL,
 )
-from evaluation.common import filter_records_by_split, warn_if_test_split
+from evaluation.common import (
+    filter_and_limit_records,
+    filter_records_by_split,
+    parse_languages_arg,
+    print_subset_info,
+    subset_suffix,
+    warn_if_test_split,
+)
 
 
 def compute_metrics(gold_labels: List[str], pred_roles: List[str]) -> Dict[str, Any]:
@@ -121,9 +128,18 @@ def format_markdown_table(results_by_config: Dict[str, Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def run_evaluation(gold_path: str, output_dir: str, live: bool = False, split: str = "dev"):
+def run_evaluation(
+    gold_path: str,
+    output_dir: str,
+    live: bool = False,
+    split: str = "dev",
+    languages: Optional[List[str]] = None,
+    limit: Optional[int] = None,
+):
     warn_if_test_split(split)
-    gold_records = load_gold_dataset(gold_path, split=split)
+    raw_records = load_gold_dataset(gold_path, split=split)
+    gold_records = filter_and_limit_records(raw_records, languages=languages, limit=limit)
+    active_languages = languages or sorted({str(r.get("language")) for r in gold_records if r.get("language")})
     total_samples = len(gold_records)
     total_segments = sum(len(r["segments"]) for r in gold_records)
 
@@ -135,6 +151,7 @@ def run_evaluation(gold_path: str, output_dir: str, live: bool = False, split: s
     # Estimated calls per sample: 1 (legacy) + 1 (new no units) + 1 (new units) + up to 2 (new units 2nd pass) = 4 to 5 calls per sample
     estimated_calls = total_samples * 5
 
+    print_subset_info(split, active_languages, limit, total_samples)
     print(f"Loaded {total_samples} dialogue samples ({total_segments} total speech segments).")
     print(f"Configurations to test: 4")
     print(f"Estimated Groq LLM API calls: ~{estimated_calls} calls.")
@@ -198,16 +215,21 @@ def run_evaluation(gold_path: str, output_dir: str, live: bool = False, split: s
             predictions[cfg]["overall"].extend(r_list)
             predictions[cfg]["by_lang"].setdefault(lang, []).extend(r_list)
 
-    results: Dict[str, Any] = {"split": split}
+    results: Dict[str, Any] = {
+        "split": split,
+        "languages": active_languages,
+        "limit": limit,
+    }
     for cfg in ["(1) Legacy Prompt (No Units)", "(4) New Prompt + Units + Pass 2"]:
         results[cfg] = compute_metrics(golds["overall"], predictions[cfg]["overall"])
 
-    md_table = format_markdown_table({k: v for k, v in results.items() if k != "split"})
+    md_table = format_markdown_table({k: v for k, v in results.items() if k not in {"split", "languages", "limit"}})
     print("\n" + md_table)
 
     os.makedirs(output_dir, exist_ok=True)
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    out_file = Path(output_dir) / f"role_labeling_{split}_{timestamp}.json"
+    suffix = subset_suffix(split, languages, limit)
+    out_file = Path(output_dir) / f"role_labeling_{suffix}_{timestamp}.json"
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
     print(f"\nWrote results to {out_file}")
@@ -218,10 +240,21 @@ def main():
     parser.add_argument("--gold-path", default=str(REPO_ROOT / "scripts" / "data" / "role_labeling_gold.sample.jsonl"), help="Path to gold dataset JSONL")
     parser.add_argument("--output-dir", default=str(REPO_ROOT / "scripts" / "results"), help="Directory to save evaluation results")
     parser.add_argument("--split", choices=["dev", "test", "all"], default="dev", help="Dataset split to evaluate (default: dev)")
+    parser.add_argument("--languages", default=None, help="Comma-separated languages to include (e.g. hi,hi-Latn).")
+    parser.add_argument("--limit", type=int, default=None, help="Max dialogues (round-robin balanced across languages).")
+    parser.add_argument("--dry-run", action="store_true", help="Print call estimate and exit.")
     parser.add_argument("--yes", action="store_true", help="Confirm execution of live Groq API calls")
     args = parser.parse_args()
 
-    run_evaluation(args.gold_path, args.output_dir, live=args.yes, split=args.split)
+    langs = parse_languages_arg(args.languages)
+    run_evaluation(
+        args.gold_path,
+        args.output_dir,
+        live=(args.yes and not args.dry_run),
+        split=args.split,
+        languages=langs,
+        limit=args.limit,
+    )
 
 
 if __name__ == "__main__":
