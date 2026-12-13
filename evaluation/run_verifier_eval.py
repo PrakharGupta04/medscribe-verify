@@ -104,6 +104,8 @@ def run_verifier_evaluation(
 
     clean_claims_total = 0
     clean_claims_flagged = 0
+    fp_lang_counts: Dict[str, List[int]] = {}
+    fp_sec_counts: Dict[str, List[int]] = {}
     items: List[Dict[str, Any]] = []
     by_error_type: Dict[str, Dict[str, Any]] = {
         et: {"total": 0, "detected": 0, "detection_rate": 0.0} for et in active_error_types
@@ -111,23 +113,36 @@ def run_verifier_evaluation(
 
     for rec_idx, rec in enumerate(records):
         transcript = rec["transcript"]
+        lang = str(rec.get("language") or "unknown")
         clinical_data = build_clinical_extraction(rec["gold"])
 
         # 1. Clean note false-positive check
         clean_soap = build_soap_draft(rec["gold_soap"])
         clean_res: VerificationResults = verify_fn(transcript, clinical_data, clean_soap)
         for c in clean_res.claims:
-            if c.section.lower() not in active_sections:
+            sec = c.section.lower()
+            if sec not in active_sections:
                 continue
             clean_claims_total += 1
-            if c.status in {"unsupported", "conflicting"}:
+            is_fp = c.status in {"unsupported", "conflicting"}
+            if is_fp:
                 clean_claims_flagged += 1
+            lang_pair = fp_lang_counts.setdefault(lang, [0, 0])
+            lang_pair[1] += 1
+            if is_fp:
+                lang_pair[0] += 1
+            sec_pair = fp_sec_counts.setdefault(sec, [0, 0])
+            sec_pair[1] += 1
+            if is_fp:
+                sec_pair[0] += 1
             items.append({
                 "id": rec["id"],
+                "language": lang,
                 "section": c.section,
                 "claim": c.claim,
                 "error_type": "clean",
                 "expected_flag": False,
+                "injected": False,
                 "status": c.status,
                 "evidence": c.evidence,
             })
@@ -144,34 +159,44 @@ def run_verifier_evaluation(
             )
             perturbed_soap = build_soap_draft(perturbed_dict)
             res: VerificationResults = verify_fn(transcript, clinical_data, perturbed_soap)
-            flagged = [c for c in res.claims if c.status in {"unsupported", "conflicting"}]
-            is_detected = any(_claim_matches_injected(c.claim, injected_claim) for c in flagged)
 
+            pert_items: List[Dict[str, Any]] = []
             matched_any = False
             for c in res.claims:
                 is_target = _claim_matches_injected(c.claim, injected_claim)
                 if is_target:
                     matched_any = True
-                    items.append({
-                        "id": rec["id"],
-                        "section": c.section,
-                        "claim": c.claim,
-                        "error_type": etype,
-                        "expected_flag": True,
-                        "status": c.status,
-                        "evidence": c.evidence,
-                    })
-            if not matched_any:
-                items.append({
+                it = {
                     "id": rec["id"],
+                    "language": lang,
+                    "section": c.section,
+                    "claim": c.claim,
+                    "error_type": etype,
+                    "expected_flag": bool(is_target),
+                    "injected": bool(is_target),
+                    "status": c.status,
+                    "evidence": c.evidence,
+                }
+                pert_items.append(it)
+            if not matched_any:
+                pert_items.append({
+                    "id": rec["id"],
+                    "language": lang,
                     "section": target_section,
                     "claim": injected_claim,
                     "error_type": etype,
                     "expected_flag": True,
+                    "injected": True,
                     "status": "not_split",
                     "evidence": None,
                 })
+            items.extend(pert_items)
 
+            # Detection computed strictly from injected claims
+            is_detected = any(
+                it["injected"] and it["status"] in {"unsupported", "conflicting"}
+                for it in pert_items
+            )
             by_error_type[etype]["total"] += 1
             if is_detected:
                 by_error_type[etype]["detected"] += 1
@@ -179,6 +204,25 @@ def run_verifier_evaluation(
     for etype, stats in by_error_type.items():
         stats["detection_rate"] = detection_rate(stats["detected"], stats["total"])
         stats["detection_ci"] = list(wilson_interval(stats["detected"], stats["total"]))
+
+    fp_by_language = {
+        lang: {
+            "k": pair[0],
+            "n": pair[1],
+            "rate": false_positive_rate(pair[0], pair[1]),
+            "ci": list(wilson_interval(pair[0], pair[1])),
+        }
+        for lang, pair in sorted(fp_lang_counts.items())
+    }
+    fp_by_section = {
+        sec: {
+            "k": pair[0],
+            "n": pair[1],
+            "rate": false_positive_rate(pair[0], pair[1]),
+            "ci": list(wilson_interval(pair[0], pair[1])),
+        }
+        for sec, pair in sorted(fp_sec_counts.items())
+    }
 
     meta = get_run_metadata()
     gold_keys = ("symptoms", "medications", "allergies", "negative_findings", "diagnoses", "plan")
@@ -196,6 +240,8 @@ def run_verifier_evaluation(
         "clean_claims_flagged": clean_claims_flagged,
         "overall_false_positive_rate": false_positive_rate(clean_claims_flagged, clean_claims_total),
         "overall_false_positive_ci": list(wilson_interval(clean_claims_flagged, clean_claims_total)),
+        "fp_by_language": fp_by_language,
+        "fp_by_section": fp_by_section,
         "by_error_type": by_error_type,
         "items": items,
         "metadata": meta,

@@ -79,15 +79,23 @@ def generate_error_analysis(
         lines.append("")
     else:
         misses_by_type: Dict[str, List[str]] = defaultdict(list)
-        total_misses = 0
+        grouped_injected: Dict[tuple, List[Dict[str, Any]]] = defaultdict(list)
         for item in v_data["items"]:
-            if item.get("error_type") != "clean" and item.get("expected_flag") is True:
-                if item.get("status") not in {"unsupported", "conflicting"}:
-                    total_misses += 1
-                    etype = str(item.get("error_type"))
-                    misses_by_type[etype].append(
-                        f"- [{item.get('id')}] ({item.get('section')}, status={item.get('status')}): {item.get('claim')}"
-                    )
+            if item.get("error_type") == "clean":
+                continue
+            is_inj = item["injected"] if "injected" in item else bool(item.get("expected_flag"))
+            if is_inj:
+                grouped_injected[(item.get("id"), str(item.get("error_type")))].append(item)
+
+        total_misses = 0
+        for (_rid, etype), grp in grouped_injected.items():
+            if any(it.get("status") in {"unsupported", "conflicting"} for it in grp):
+                continue
+            rep = grp[0]
+            total_misses += 1
+            misses_by_type[etype].append(
+                f"- [{rep.get('id')}] ({rep.get('section')}, status={rep.get('status')}): {rep.get('claim')}"
+            )
         lines.append(f"Total misses ({v_label}): {total_misses}")
         for etype in sorted(misses_by_type.keys()):
             group = misses_by_type[etype]
