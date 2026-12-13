@@ -96,3 +96,66 @@ def test_v2_error_analysis_only_counts_injected_misses_matching_summary(tmp_path
     assert "Patient denies cough." in err_md
     assert "1/2 (50.0%" in sum_md
 
+
+def test_v3_injection_validity_digits_number_words_drugs_and_skipped_invalid(tmp_path):
+    from evaluation.inject_errors import _FABRICATED_VITALS, _MEDICATION_SWAPS, inject_error
+    from evaluation.run_verifier_eval import run_verifier_evaluation
+
+    base_soap = {
+        "subjective": "Patient takes Paracetamol daily.",
+        "objective": "Not documented.",
+        "assessment": "Not explicitly documented.",
+        "plan": "Not documented.",
+    }
+
+    # 1. Vital digit & number-word conflict: exclude 172/104/118/89 (via "eighty nine") and 103.8
+    tr_vital_partial = "Doctor: SpO2 was eighty nine percent yesterday and temp 103.8."
+    _, claim_v, label_v = inject_error(base_soap, "fabricated_vital", seed=42, transcript=tr_vital_partial, gold={})
+    assert label_v == "fabricated_vital"
+    assert "86/54" in claim_v  # Only remaining valid vital candidate
+
+    # Same seed deterministic
+    _, claim_v2, _ = inject_error(base_soap, "fabricated_vital", seed=42, transcript=tr_vital_partial, gold={})
+    assert claim_v == claim_v2
+
+    # 2. All vital candidates present -> skipped_invalid
+    tr_all_vitals = "BP 172/104, temp 103.8, BP 86/54."
+    _, claim_skip_v, label_skip_v = inject_error(base_soap, "fabricated_vital", seed=42, transcript=tr_all_vitals, gold={})
+    assert label_skip_v == "skipped_invalid" and claim_skip_v == ""
+
+    # 3. Medication swap skips drug mentioned in transcript
+    tr_all_meds = (
+        "Patient takes Ibuprofen, Azithromycin, Ciprofloxacin, Amoxicillin, Warfarin, and Metformin."
+    )
+    _, claim_skip_m, label_skip_m = inject_error(
+        base_soap, "medication_swap", seed=42, transcript=tr_all_meds, gold={"medications": ["Paracetamol"]}
+    )
+    assert label_skip_m == "skipped_invalid" and claim_skip_m == ""
+
+    # 4. Partial med collision picks a drug NOT in transcript
+    tr_some_meds = "Patient had allergy to Ibuprofen and took Azithromycin and Amoxicillin and Warfarin."
+    _, claim_ok_m, label_ok_m = inject_error(
+        base_soap, "medication_swap", seed=42, transcript=tr_some_meds, gold={"medications": ["Paracetamol"]}
+    )
+    assert label_ok_m == "medication_swap"
+    assert "ciprofloxacin" in claim_ok_m.lower() or "metformin" in claim_ok_m.lower()
+
+    # 5. run_verifier_eval counts skipped_invalid cleanly
+    p = tmp_path / "skip_test.jsonl"
+    p.write_text(
+        json.dumps({
+            "id": "skip-01",
+            "language": "en",
+            "split": "dev",
+            "transcript": f"Doctor: Hello. {tr_all_vitals} {tr_all_meds}",
+            "gold": {"symptoms": [], "medications": ["Paracetamol"], "allergies": [], "negative_findings": [], "diagnoses": [], "plan": []},
+            "gold_soap": base_soap,
+        }) + "\n",
+        encoding="utf-8",
+    )
+    res = run_verifier_evaluation(p, variant="current", output_path=tmp_path / "out.json", split="dev")
+    assert res["skipped_invalid"] == 2
+    assert res["by_error_type"]["fabricated_vital"]["total"] == 0
+    assert res["by_error_type"]["medication_swap"]["total"] == 0
+
+

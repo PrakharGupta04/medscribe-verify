@@ -104,6 +104,7 @@ def run_verifier_evaluation(
 
     clean_claims_total = 0
     clean_claims_flagged = 0
+    skipped_invalid = 0
     fp_lang_counts: Dict[str, List[int]] = {}
     fp_sec_counts: Dict[str, List[int]] = {}
     items: List[Dict[str, Any]] = []
@@ -157,6 +158,9 @@ def run_verifier_evaluation(
                 transcript=transcript,
                 gold=rec["gold"],
             )
+            if target_section == "skipped_invalid" or not injected_claim:
+                skipped_invalid += 1
+                continue
             perturbed_soap = build_soap_draft(perturbed_dict)
             res: VerificationResults = verify_fn(transcript, clinical_data, perturbed_soap)
 
@@ -236,6 +240,7 @@ def run_verifier_evaluation(
         "split": split,
         "dataset": str(data_path),
         "sample_count": len(records),
+        "skipped_invalid": skipped_invalid,
         "clean_claims_total": clean_claims_total,
         "clean_claims_flagged": clean_claims_flagged,
         "overall_false_positive_rate": false_positive_rate(clean_claims_flagged, clean_claims_total),
