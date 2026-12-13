@@ -87,7 +87,7 @@ def _generate_variant_a_raw(transcript: str, clinical_data: ClinicalExtraction) 
             {"role": "user", "content": user_prompt},
         ],
     }
-    resp = llm_client.chat_completion(payload, max_attempts=1, url=GROQ_CHAT_URL)
+    resp = llm_client.chat_completion(payload, url=GROQ_CHAT_URL)
     raw = resp.json()["choices"][0]["message"]["content"].strip()
     if raw.startswith("```"):
         raw = re.sub(r"^```(?:json)?\s*", "", raw)
@@ -136,6 +136,7 @@ def main() -> int:
     parser.add_argument("--output", default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--yes", action="store_true")
+    parser.add_argument("--patient", action="store_true", help="Retry 429 rate limits up to 8 attempts with backoff.")
     args = parser.parse_args()
 
     warn_if_test_split(args.split)
@@ -169,7 +170,7 @@ def main() -> int:
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     orig_max_attempts = settings.LLM_MAX_ATTEMPTS
-    settings.LLM_MAX_ATTEMPTS = 1
+    settings.LLM_MAX_ATTEMPTS = 8 if args.patient else 1
     stopped_429 = False
     try:
         with cache_path.open("a", encoding="utf-8") as cf:

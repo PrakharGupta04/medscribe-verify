@@ -249,5 +249,208 @@ def test_v5b_medication_name_grounding():
     assert [c for c in res_ext.claims if c.section == "subjective"][0].status == "supported"
 
 
+def test_v6_patient_mode_attempts_and_default_single_attempt(tmp_path, monkeypatch):
+    import httpx
+    from backend.app.core.config import settings
+    from evaluation import run_ablation, run_diarization_eval, run_extraction_eval, run_llm_judge_eval
+
+    sample = REPO_ROOT / "evaluation" / "data" / "sample_transcripts.jsonl"
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-key-v6")
+    monkeypatch.setattr("backend.app.services.llm_client.time.sleep", lambda s: None)
+
+    valid_extraction_json = json.dumps({
+        "symptoms": [], "medical_history": [], "medications": [],
+        "allergies": [], "observations": [], "diagnoses": [], "plan": [],
+        "negative_findings": [],
+    })
+
+    def _make_post(fail_count: int):
+        calls = {"n": 0}
+        def _fake_post(self, url, headers=None, **kwargs):
+            calls["n"] += 1
+            if calls["n"] <= fail_count:
+                return httpx.Response(
+                    429,
+                    json={"error": {"message": "Rate limit reached, try again in 0.25s."}},
+                    request=httpx.Request("POST", url),
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [{"message": {"content": valid_extraction_json}}],
+                    "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+                },
+                request=httpx.Request("POST", url),
+            )
+        return _fake_post, calls
+
+    # 1. Default mode (no --patient): single attempt, stops cleanly on 1st 429
+    fake_post_1, calls_1 = _make_post(1)
+    monkeypatch.setattr(httpx.Client, "post", fake_post_1)
+    monkeypatch.setattr(
+        sys, "argv",
+        [
+            "run_extraction_eval.py",
+            "--data", str(sample), "--split", "dev", "--limit", "1",
+            "--cache", str(tmp_path / "c1.jsonl"),
+            "--output", str(tmp_path / "o1.json"),
+            "--yes",
+        ],
+    )
+    rc_default = run_extraction_eval.main()
+    assert rc_default == 1
+    assert calls_1["n"] == 1
+    out1 = json.loads((tmp_path / "o1.json").read_text(encoding="utf-8"))
+    assert out1["stopped_on_429"] is True
+    assert out1["completed_samples"] == 0
+
+    # 2. --patient mode: allows up to 8 attempts (7x 429 then 1x 200 succeeds)
+    fake_post_7, calls_7 = _make_post(7)
+    monkeypatch.setattr(httpx.Client, "post", fake_post_7)
+    monkeypatch.setattr(
+        sys, "argv",
+        [
+            "run_extraction_eval.py",
+            "--data", str(sample), "--split", "dev", "--limit", "1",
+            "--cache", str(tmp_path / "c2.jsonl"),
+            "--output", str(tmp_path / "o2.json"),
+            "--yes", "--patient",
+        ],
+    )
+    rc_patient = run_extraction_eval.main()
+    assert rc_patient == 0
+    assert calls_7["n"] == 8
+    out2 = json.loads((tmp_path / "o2.json").read_text(encoding="utf-8"))
+    assert out2["stopped_on_429"] is False
+    assert out2["completed_samples"] == 1
+
+    # 3. Verify --patient flag is accepted by run_ablation, run_llm_judge_eval, and run_diarization_eval
+    for mod, extra in [
+        (run_ablation, ["--data", str(sample), "--dry-run", "--patient"]),
+        (run_llm_judge_eval, ["--data", str(sample), "--dry-run", "--patient"]),
+        (run_diarization_eval, ["--audio-dir", str(tmp_path), "--dry-run", "--patient"]),
+    ]:
+        monkeypatch.setattr(sys, "argv", [mod.__name__, *extra])
+        assert mod.main() == 0
+
+
+def test_v6_role_labeling_cache_patient_and_sample_warning(tmp_path, monkeypatch, capsys):
+    import httpx
+    from backend.app.core.config import settings
+    from scripts import eval_role_labeling
+
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-key-v6")
+    monkeypatch.setattr("backend.app.services.llm_client.time.sleep", lambda s: None)
+
+    sample_gold = tmp_path / "role_labeling_gold.sample.jsonl"
+    recs = [
+        {
+            "id": "rl-01",
+            "language": "hi-Latn",
+            "split": "dev",
+            "segments": [
+                {"i": 0, "start": 0.0, "end": 2.0, "text": "Kya dikkat hai?", "gold_role": "doctor"},
+                {"i": 1, "start": 2.5, "end": 4.5, "text": "Bukhar hai", "gold_role": "patient"},
+            ],
+        },
+        {
+            "id": "rl-02",
+            "language": "hi-Latn",
+            "split": "dev",
+            "segments": [
+                {"i": 0, "start": 0.0, "end": 2.0, "text": "Kab se hai?", "gold_role": "doctor"},
+                {"i": 1, "start": 2.5, "end": 4.5, "text": "Do din se", "gold_role": "patient"},
+            ],
+        },
+    ]
+    sample_gold.write_text("\n".join(json.dumps(r) for r in recs) + "\n", encoding="utf-8")
+
+    # 1. Sample warning printed for *sample.jsonl in --dry-run
+    monkeypatch.setattr(
+        sys, "argv",
+        ["eval_role_labeling.py", "--gold-path", str(sample_gold), "--dry-run", "--patient"],
+    )
+    eval_role_labeling.main()
+    out_warn = capsys.readouterr().out
+    assert "USING SAMPLE FILE, NOT THE GOLD FILE" in out_warn
+
+    # 2. Resumable cache keyed by gold path hash + split + languages + limit; 429 on 2nd stops cleanly
+    out_dir = tmp_path / "res"
+    call_counter = {"n": 0}
+    role_json = json.dumps([{"i": 0, "role": "doctor"}, {"i": 1, "role": "patient"}])
+
+    def _post_fail_second(self, url, headers=None, **kwargs):
+        call_counter["n"] += 1
+        if call_counter["n"] == 2:
+            return httpx.Response(
+                429,
+                json={"error": {"message": "Rate limit, try again in 0.1s"}},
+                request=httpx.Request("POST", url),
+            )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": role_json}}],
+                "usage": {"prompt_tokens": 8, "completion_tokens": 4, "total_tokens": 12},
+            },
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", _post_fail_second)
+    monkeypatch.setattr(eval_role_labeling, "assign_roles_text_llm", lambda segs, language="en": ["doctor", "patient"])
+
+    eval_role_labeling.run_evaluation(
+        str(sample_gold),
+        str(out_dir),
+        live=True,
+        split="dev",
+        languages=["hi-Latn"],
+        limit=2,
+        patient=False,
+    )
+    cache_files = list(out_dir.glob("role_labeling_cache_*.jsonl"))
+    assert len(cache_files) == 1
+    assert "dev" in cache_files[0].name and "limit2" in cache_files[0].name
+    cached_lines = [l for l in cache_files[0].read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert len(cached_lines) == 1
+
+    # Re-run: dialogue 1 skipped from cache; only dialogue 2 calls LLM (even with 1 transient 429 under patient=True)
+    call_counter["n"] = 0
+    retry_counter = {"n": 0}
+
+    def _post_retry_once(self, url, headers=None, **kwargs):
+        retry_counter["n"] += 1
+        if retry_counter["n"] == 1:
+            return httpx.Response(
+                429,
+                json={"error": {"message": "Rate limit, try again in 0.1s"}},
+                request=httpx.Request("POST", url),
+            )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": role_json}}],
+                "usage": {"prompt_tokens": 8, "completion_tokens": 4, "total_tokens": 12},
+            },
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", _post_retry_once)
+    eval_role_labeling.run_evaluation(
+        str(sample_gold),
+        str(out_dir),
+        live=True,
+        split="dev",
+        languages=["hi-Latn"],
+        limit=2,
+        patient=True,
+    )
+    # 2nd dialogue retried once after 429 and succeeded (2 HTTP calls total, 0 for dialogue 1)
+    assert retry_counter["n"] == 2
+    cached_lines_after = [l for l in cache_files[0].read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert len(cached_lines_after) == 2
+
+
+
 
 

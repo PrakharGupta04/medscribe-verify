@@ -89,6 +89,7 @@ def main() -> int:
     )
     parser.add_argument("--dry-run", action="store_true", help="Print call estimate and exit.")
     parser.add_argument("--yes", action="store_true", help="Confirm live Groq API execution.")
+    parser.add_argument("--patient", action="store_true", help="Retry 429 rate limits up to 8 attempts with backoff.")
     args = parser.parse_args()
 
     warn_if_test_split(args.split)
@@ -116,7 +117,7 @@ def main() -> int:
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     orig_max_attempts = settings.LLM_MAX_ATTEMPTS
-    settings.LLM_MAX_ATTEMPTS = 1  # Stop cleanly on first 429 without loop retries
+    settings.LLM_MAX_ATTEMPTS = 8 if args.patient else 1  # Single attempt by default; 8 with --patient
     stopped_429 = False
     try:
         with cache_path.open("a", encoding="utf-8") as cf:

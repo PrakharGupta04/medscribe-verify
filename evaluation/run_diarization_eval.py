@@ -67,6 +67,11 @@ def main() -> int:
         action="store_true",
         help="Required to confirm live evaluation runs.",
     )
+    parser.add_argument(
+        "--patient",
+        action="store_true",
+        help="Retry 429 rate limits up to 8 attempts with backoff.",
+    )
     args = parser.parse_args()
 
     audio_dir = Path(args.audio_dir)
@@ -114,7 +119,7 @@ def main() -> int:
     all_pred_roles: List[str] = []
 
     orig_max_attempts = settings.LLM_MAX_ATTEMPTS
-    settings.LLM_MAX_ATTEMPTS = 1  # Single attempt; stop cleanly on HTTP 429
+    settings.LLM_MAX_ATTEMPTS = 8 if args.patient else 1  # Single attempt by default; 8 with --patient
     stopped_429 = False
     try:
         for audio_path, rttm_path in pairs:

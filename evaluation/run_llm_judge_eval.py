@@ -118,6 +118,7 @@ def main() -> int:
     parser.add_argument("--output", default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--yes", action="store_true")
+    parser.add_argument("--patient", action="store_true", help="Retry 429 rate limits up to 8 attempts with backoff.")
     args = parser.parse_args()
 
     warn_if_test_split(args.split)
@@ -154,6 +155,7 @@ def main() -> int:
     stopped_429 = False
     run_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
+    max_attempts = 8 if args.patient else 1
     with cache_path.open("a", encoding="utf-8") as cf:
         for item in pending:
             payload = {
@@ -169,7 +171,7 @@ def main() -> int:
                 ],
             }
             try:
-                resp = llm_client.chat_completion(payload, max_attempts=1, url=chat_url)
+                resp = llm_client.chat_completion(payload, max_attempts=max_attempts, url=chat_url)
             except Exception as exc:
                 if "429" in str(exc):
                     print(f"[429] Rate limited on claim '{item['claim'][:40]}...'; stopping cleanly.")
