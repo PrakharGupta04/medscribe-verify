@@ -20,6 +20,29 @@ STOPWORDS = {
     "reports", "report", "denies", "stated", "states", "there", "their",
 }
 
+DOSE_MED_PATTERN = re.compile(
+    r"\b([a-zA-Z][a-zA-Z0-9\-]*)\s+\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units)\b",
+    flags=re.IGNORECASE,
+)
+
+
+def find_ungrounded_dose_medications(
+    claim: str,
+    transcript_lower: str,
+    med_names: List[str],
+) -> List[str]:
+    """Return words immediately before a dose pattern absent from transcript and extraction meds."""
+    ungrounded: List[str] = []
+    for match in DOSE_MED_PATTERN.finditer(claim or ""):
+        med_word = match.group(1)
+        med_lower = med_word.lower()
+        word_pat = re.compile(rf"\b{re.escape(med_lower)}\b")
+        in_transcript = bool(word_pat.search(transcript_lower))
+        in_extraction = any(bool(word_pat.search(m)) for m in med_names)
+        if not in_transcript and not in_extraction:
+            ungrounded.append(med_word)
+    return ungrounded
+
 
 def split_into_sentences(text: str) -> List[str]:
     """Splits a paragraph into discrete clinical claim sentences."""
@@ -506,6 +529,21 @@ def verify_soap_claims(
                     )
                 )
             claim_idx += 1
+
+    # Enforce medication-name grounding for any supported claim containing a dose pattern
+    for claim in claims:
+        if claim.status != "supported":
+            continue
+        ungrounded_meds = find_ungrounded_dose_medications(claim.claim, t_lower, med_names)
+        if ungrounded_meds:
+            claim.status = "unsupported"
+            claim.source = "none"
+            claim.evidence = (
+                "No explicit clinician prescription, investigation, or instruction found in transcript."
+                if claim.section == "plan"
+                else "No direct transcript or structured extraction evidence found."
+            )
+            claim.explanation = f"medication name not found in source ({', '.join(ungrounded_meds)})"
 
     # Summarize verification counts
     supported_cnt = sum(1 for c in claims if c.status == "supported")

@@ -195,4 +195,59 @@ def test_v4_extraction_cache_filters_transcripts_and_uses_cached_pred(tmp_path):
     assert ids == {"syn-hi-001"}
 
 
+def test_v5b_medication_name_grounding():
+    from backend.app.schemas.consultation import (
+        ClinicalExtraction,
+        ExtractedMedication,
+        SoapDraft,
+    )
+    from backend.app.services.verification_service import verify_soap_claims
+
+    transcript = (
+        "Doctor: Keep taking Paracetamol 500mg twice daily for fever.\n"
+        "Patient: Okay doctor, I take Paracetamol 500mg twice daily."
+    )
+    extraction = ClinicalExtraction(medications=[ExtractedMedication(name="Paracetamol 500mg")])
+
+    # Swapped drug with identical dose/schedule pattern in both Subjective and Plan must be unsupported
+    soap_bad = SoapDraft(
+        subjective="Patient takes Amoxicillin 500mg twice daily for fever.",
+        objective="Not documented.",
+        assessment="Not explicitly documented.",
+        plan="Continue Amoxicillin 500mg twice daily for fever.",
+    )
+    res_bad = verify_soap_claims(transcript, extraction, soap_bad)
+    sub_bad = [c for c in res_bad.claims if c.section == "subjective"][0]
+    plan_bad = [c for c in res_bad.claims if c.section == "plan"][0]
+    assert sub_bad.status == "unsupported"
+    assert "medication name not found in source" in sub_bad.explanation.lower()
+    assert plan_bad.status == "unsupported"
+    assert "medication name not found in source" in plan_bad.explanation.lower()
+
+    # Grounded medication in transcript / extraction stays supported
+    soap_ok = SoapDraft(
+        subjective="Patient takes Paracetamol 500mg twice daily for fever.",
+        objective="Not documented.",
+        assessment="Not explicitly documented.",
+        plan="Continue Paracetamol 500mg twice daily for fever.",
+    )
+    res_ok = verify_soap_claims(transcript, extraction, soap_ok)
+    assert [c for c in res_ok.claims if c.section == "subjective"][0].status == "supported"
+    assert [c for c in res_ok.claims if c.section == "plan"][0].status == "supported"
+
+    # Whole-word check: extraction-only medication match (e.g. non-English transcript) still passes
+    res_ext = verify_soap_claims(
+        "Patient: Mujhe bukhar hai.",
+        ClinicalExtraction(medications=[ExtractedMedication(name="Azithromycin")]),
+        SoapDraft(
+            subjective="Patient takes Azithromycin 250 mg daily.",
+            objective="Not documented.",
+            assessment="Not explicitly documented.",
+            plan="Not documented.",
+        ),
+    )
+    assert [c for c in res_ext.claims if c.section == "subjective"][0].status == "supported"
+
+
+
 
