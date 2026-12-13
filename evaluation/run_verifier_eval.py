@@ -22,6 +22,7 @@ from backend.app.services.verification_service import verify_soap_claims as curr
 from evaluation.common import get_run_metadata, warn_if_test_split
 from evaluation.inject_errors import ERROR_TYPES, inject_error
 from evaluation.legacy.baseline_verification import verify_soap_claims as baseline_verify
+from evaluation.legacy.verification_v1 import verify_soap_claims as v1_verify
 from evaluation.loader import load_transcripts
 from evaluation.metrics import detection_rate, false_positive_rate, normalize_term, wilson_interval
 
@@ -82,7 +83,12 @@ def run_verifier_evaluation(
 ) -> Dict[str, Any]:
     warn_if_test_split(split)
     records = load_transcripts(data_path, split=split)
-    verify_fn = baseline_verify if variant == "baseline" else current_verify
+    if variant == "baseline":
+        verify_fn = baseline_verify
+    elif variant == "v1":
+        verify_fn = v1_verify
+    else:
+        verify_fn = current_verify
 
     if sections:
         active_sections = {s.strip().lower() for s in sections if s.strip()}
@@ -204,7 +210,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate baseline vs current SOAP claim verifier.")
     parser.add_argument(
         "--variant",
-        choices=["baseline", "current"],
+        choices=["baseline", "v1", "current"],
         required=True,
         help="Which verifier implementation to run.",
     )
