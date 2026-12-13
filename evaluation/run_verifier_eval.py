@@ -73,6 +73,19 @@ ERROR_TYPE_SECTION: Dict[str, str] = {
 }
 
 
+def _load_extraction_cache(path: Path) -> Dict[str, Dict[str, Any]]:
+    cache: Dict[str, Dict[str, Any]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        obj = json.loads(stripped)
+        rid = obj.get("id")
+        if rid:
+            cache[str(rid)] = obj.get("pred") or {}
+    return cache
+
+
 def run_verifier_evaluation(
     data_path: Path,
     variant: str,
@@ -80,9 +93,20 @@ def run_verifier_evaluation(
     seed: int = 42,
     split: str = "dev",
     sections: Optional[List[str]] = None,
+    extraction_cache_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     warn_if_test_split(split)
     records = load_transcripts(data_path, split=split)
+    ext_cache: Optional[Dict[str, Dict[str, Any]]] = None
+    if extraction_cache_path is not None:
+        ext_cache = _load_extraction_cache(Path(extraction_cache_path))
+        records = [r for r in records if r["id"] in ext_cache]
+        lang_counts: Dict[str, int] = {}
+        for r in records:
+            lang = str(r.get("language") or "unknown")
+            lang_counts[lang] = lang_counts.get(lang, 0) + 1
+        print(f"Loaded {len(records)} cached transcripts by language: {dict(sorted(lang_counts.items()))}")
+
     if variant == "baseline":
         verify_fn = baseline_verify
     elif variant == "v1":
@@ -115,7 +139,8 @@ def run_verifier_evaluation(
     for rec_idx, rec in enumerate(records):
         transcript = rec["transcript"]
         lang = str(rec.get("language") or "unknown")
-        clinical_data = build_clinical_extraction(rec["gold"])
+        ext_source = ext_cache[rec["id"]] if ext_cache is not None else rec["gold"]
+        clinical_data = build_clinical_extraction(ext_source)
 
         # 1. Clean note false-positive check
         clean_soap = build_soap_draft(rec["gold_soap"])
@@ -230,7 +255,9 @@ def run_verifier_evaluation(
 
     meta = get_run_metadata()
     gold_keys = ("symptoms", "medications", "allergies", "negative_findings", "diagnoses", "plan")
-    if records and all(all(not rec.get("gold", {}).get(k) for k in gold_keys) for rec in records):
+    if ext_cache is not None:
+        meta["extraction"] = "llm-cache"
+    elif records and all(all(not rec.get("gold", {}).get(k) for k in gold_keys) for rec in records):
         meta["extraction"] = "none (transcript matching tier only)"
     if sections:
         meta["sections"] = sorted(active_sections)
@@ -240,6 +267,7 @@ def run_verifier_evaluation(
         "split": split,
         "dataset": str(data_path),
         "sample_count": len(records),
+        "n_transcripts": len(records),
         "skipped_invalid": skipped_invalid,
         "clean_claims_total": clean_claims_total,
         "clean_claims_flagged": clean_claims_flagged,
@@ -287,9 +315,15 @@ def main() -> int:
         default=None,
         help="Comma-separated SOAP sections to evaluate (default: all sections).",
     )
+    parser.add_argument(
+        "--extraction-cache",
+        default=None,
+        help="Optional JSONL extraction cache; skips transcripts not in cache and uses cached LLM extractions.",
+    )
     args = parser.parse_args()
 
     sections = [s.strip() for s in args.sections.split(",") if s.strip()] if args.sections else None
+    ext_cache_path = Path(args.extraction_cache) if args.extraction_cache else None
     out = (
         Path(args.output)
         if args.output
@@ -302,6 +336,7 @@ def main() -> int:
         seed=args.seed,
         split=args.split,
         sections=sections,
+        extraction_cache_path=ext_cache_path,
     )
     print(f"Wrote verifier evaluation results to {out}")
     return 0

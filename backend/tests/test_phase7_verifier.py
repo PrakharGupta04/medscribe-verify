@@ -159,3 +159,40 @@ def test_v3_injection_validity_digits_number_words_drugs_and_skipped_invalid(tmp
     assert res["by_error_type"]["medication_swap"]["total"] == 0
 
 
+def test_v4_extraction_cache_filters_transcripts_and_uses_cached_pred(tmp_path):
+    from evaluation.run_verifier_eval import run_verifier_evaluation
+
+    sample = REPO_ROOT / "evaluation" / "data" / "sample_transcripts.jsonl"
+    cache_path = tmp_path / "ext_cache.jsonl"
+    cache_path.write_text(
+        json.dumps({
+            "id": "syn-hi-001",
+            "language": "hi",
+            "pred": {
+                "symptoms": ["Fever", "Cough"],
+                "medications": ["Paracetamol"],
+                "allergies": [],
+                "negative_findings": ["No allergies"],
+                "diagnoses": [],
+                "plan": [],
+            },
+        }) + "\n",
+        encoding="utf-8",
+    )
+
+    out_path = tmp_path / "res_cached.json"
+    res = run_verifier_evaluation(
+        sample,
+        variant="current",
+        output_path=out_path,
+        split="dev",
+        extraction_cache_path=cache_path,
+    )
+    assert res["sample_count"] == 1
+    assert res["n_transcripts"] == 1
+    assert res["metadata"]["extraction"] == "llm-cache"
+    ids = {it["id"] for it in res["items"]}
+    assert ids == {"syn-hi-001"}
+
+
+
