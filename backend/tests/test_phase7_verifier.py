@@ -451,6 +451,54 @@ def test_v6_role_labeling_cache_patient_and_sample_warning(tmp_path, monkeypatch
     assert len(cached_lines_after) == 2
 
 
+def test_v7_summary_lists_v1_external_variants_and_fp_breakdown(tmp_path):
+    from evaluation.summary import generate_summary
+
+    res_dir = tmp_path / "results"
+    res_dir.mkdir()
+
+    def _verifier_payload(variant: str, fp_k: int, fp_n: int):
+        rate = fp_k / fp_n if fp_n else 0.0
+        return {
+            "variant": variant,
+            "split": "dev",
+            "sample_count": 2,
+            "clean_claims_flagged": fp_k,
+            "clean_claims_total": fp_n,
+            "overall_false_positive_rate": rate,
+            "overall_false_positive_ci": [0.05, 0.35],
+            "fp_by_language": {
+                "en": {"k": fp_k, "n": fp_n, "rate": rate, "ci": [0.05, 0.35]},
+            },
+            "fp_by_section": {
+                "subjective": {"k": fp_k, "n": fp_n, "rate": rate, "ci": [0.05, 0.35]},
+            },
+            "by_error_type": {
+                "medication_swap": {"detected": 2, "total": 2, "detection_rate": 1.0, "detection_ci": [0.34, 1.0]},
+            },
+            "metadata": {"model_id": None, "date": "2026-12-13"},
+        }
+
+    (res_dir / "verifier_baseline_dev.json").write_text(json.dumps(_verifier_payload("baseline", 2, 10)), encoding="utf-8")
+    (res_dir / "verifier_v1_dev.json").write_text(json.dumps(_verifier_payload("v1", 1, 10)), encoding="utf-8")
+    (res_dir / "verifier_current_dev.json").write_text(json.dumps(_verifier_payload("current", 1, 10)), encoding="utf-8")
+    (res_dir / "external_aci_v1.json").write_text(json.dumps(_verifier_payload("v1", 3, 20)), encoding="utf-8")
+
+    out_md = res_dir / "summary_dev.md"
+    txt = generate_summary(split="dev", results_dir=res_dir, role_results_dir=tmp_path / "none", output_path=out_md)
+
+    assert "Verifier Baseline" in txt
+    assert "Verifier v1" in txt
+    assert "Verifier Current" in txt
+    assert "External ACI-Bench v1" in txt
+    assert "External ACI-Bench Baseline: not run yet" in txt
+    assert "External ACI-Bench Current: not run yet" in txt
+    assert "fp_by_language" in txt
+    assert "fp_by_section" in txt
+    assert "en=" in txt and "subjective=" in txt
+
+
+
 
 
 

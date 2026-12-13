@@ -77,6 +77,56 @@ def _find_latest_role_json(results_dir: Path, role_results_dir: Optional[Path], 
     return _load_json(latest)
 
 
+def _fmt_fp_breakdown(breakdown: Any) -> str:
+    if not isinstance(breakdown, dict) or not breakdown:
+        return ""
+    parts = []
+    for key in sorted(breakdown.keys()):
+        d = breakdown[key]
+        if not isinstance(d, dict):
+            continue
+        parts.append(f"{key}={_fmt_rate_ci(d.get('k'), d.get('n'), d.get('rate'), d.get('ci'))}")
+    return ", ".join(parts)
+
+
+def _append_verifier_block(
+    lines: List[str],
+    label: str,
+    data: Optional[Dict[str, Any]],
+    *,
+    prefix: str = "- ",
+    show_sample_count: bool = False,
+) -> None:
+    if not data:
+        lines.append(f"{prefix}{label}: not run yet")
+        return
+    fpr = _fmt_rate_ci(
+        data.get("clean_claims_flagged"),
+        data.get("clean_claims_total"),
+        data.get("overall_false_positive_rate"),
+        data.get("overall_false_positive_ci"),
+    )
+    n_tag = f" (n={data.get('sample_count', 0)})" if show_sample_count else ""
+    lines.append(
+        f"{prefix}{label}{n_tag}: clean_FPR={fpr} | tokens={_fmt_tokens(data)} | {_fmt_meta(data)}"
+    )
+    sub_indent = "  " + ("  " if prefix.startswith("  ") else "")
+    fp_lang = _fmt_fp_breakdown(data.get("fp_by_language"))
+    if fp_lang:
+        lines.append(f"{sub_indent}- fp_by_language: {fp_lang}")
+    fp_sec = _fmt_fp_breakdown(data.get("fp_by_section"))
+    if fp_sec:
+        lines.append(f"{sub_indent}- fp_by_section: {fp_sec}")
+    for et, stats in data.get("by_error_type", {}).items():
+        det_str = _fmt_rate_ci(
+            stats.get("detected"),
+            stats.get("total"),
+            stats.get("detection_rate"),
+            stats.get("detection_ci"),
+        )
+        lines.append(f"{sub_indent}- {et}: {det_str}")
+
+
 def generate_summary(
     *,
     split: str = "dev",
@@ -89,33 +139,14 @@ def generate_summary(
 
     lines: List[str] = [f"# MedScribe Evaluation Summary (split={split})", ""]
 
-    # 1. Verifier baseline, Verifier current, LLM judge
+    # 1. Verifier Baseline, v1, Current, and LLM Judge
     for label, stem in (
         ("Verifier Baseline", "verifier_baseline"),
+        ("Verifier v1", "verifier_v1"),
         ("Verifier Current", "verifier_current"),
         ("LLM Judge", "llm_judge"),
     ):
-        data = _load_split_json(res_dir, stem, split)
-        if not data:
-            lines.append(f"- {label}: not run yet")
-            continue
-        fpr = _fmt_rate_ci(
-            data.get("clean_claims_flagged"),
-            data.get("clean_claims_total"),
-            data.get("overall_false_positive_rate"),
-            data.get("overall_false_positive_ci"),
-        )
-        lines.append(
-            f"- {label}: clean_FPR={fpr} | tokens={_fmt_tokens(data)} | {_fmt_meta(data)}"
-        )
-        for et, stats in data.get("by_error_type", {}).items():
-            det_str = _fmt_rate_ci(
-                stats.get("detected"),
-                stats.get("total"),
-                stats.get("detection_rate"),
-                stats.get("detection_ci"),
-            )
-            lines.append(f"  - {et}: {det_str}")
+        _append_verifier_block(lines, label, _load_split_json(res_dir, stem, split))
 
     # 2. Extraction
     ext = _load_split_json(res_dir, "extraction", split)
@@ -206,30 +237,16 @@ def generate_summary(
     lines.append("- External ACI-Bench:")
     for label, fname in (
         ("Baseline", "external_aci_baseline.json"),
+        ("v1", "external_aci_v1.json"),
         ("Current", "external_aci_current.json"),
     ):
-        ext_aci = _load_json(res_dir / fname)
-        if not ext_aci:
-            lines.append(f"  - External ACI-Bench {label}: not run yet")
-            continue
-        fpr = _fmt_rate_ci(
-            ext_aci.get("clean_claims_flagged"),
-            ext_aci.get("clean_claims_total"),
-            ext_aci.get("overall_false_positive_rate"),
-            ext_aci.get("overall_false_positive_ci"),
+        _append_verifier_block(
+            lines,
+            f"External ACI-Bench {label}",
+            _load_json(res_dir / fname),
+            prefix="  - ",
+            show_sample_count=True,
         )
-        lines.append(
-            f"  - External ACI-Bench {label} (n={ext_aci.get('sample_count', 0)}): "
-            f"clean_FPR={fpr} | tokens={_fmt_tokens(ext_aci)} | {_fmt_meta(ext_aci)}"
-        )
-        for et, stats in ext_aci.get("by_error_type", {}).items():
-            det_str = _fmt_rate_ci(
-                stats.get("detected"),
-                stats.get("total"),
-                stats.get("detection_rate"),
-                stats.get("detection_ci"),
-            )
-            lines.append(f"    - {et}: {det_str}")
 
     text = "\n".join(lines) + "\n"
     out = output_path or (res_dir / f"summary_{split}.md")
