@@ -1,0 +1,26 @@
+# MedScribe Evaluation Summary (split=dev)
+
+- Verifier Baseline: clean_FPR=28/235 (11.9%, [0.08, 0.17]) | tokens=n/a | model=offline | date=2026-12-12T14:00:33.917914+00:00
+  - fabricated_vital: 48/48 (100.0%, [0.93, 1.00])
+  - fabricated_diagnosis: 48/48 (100.0%, [0.93, 1.00])
+  - negation_flip: 30/48 (62.5%, [0.48, 0.75])
+  - fabricated_plan: 48/48 (100.0%, [0.93, 1.00])
+  - medication_swap: 32/48 (66.7%, [0.53, 0.78])
+  - unrelated_sentence: 48/48 (100.0%, [0.93, 1.00])
+- Verifier Current: clean_FPR=46/235 (19.6%, [0.15, 0.25]) | tokens=n/a | model=offline | date=2026-12-12T14:00:36.149478+00:00
+  - fabricated_vital: 48/48 (100.0%, [0.93, 1.00])
+  - fabricated_diagnosis: 48/48 (100.0%, [0.93, 1.00])
+  - negation_flip: 47/48 (97.9%, [0.89, 1.00])
+  - fabricated_plan: 48/48 (100.0%, [0.93, 1.00])
+  - medication_swap: 41/48 (85.4%, [0.73, 0.93])
+  - unrelated_sentence: 48/48 (100.0%, [0.93, 1.00])
+- LLM Judge: not run yet
+- Extraction (n=3): strict_P=13/19 (68.4%, [0.46, 0.85]), strict_R=13/18 (72.2%, [0.49, 0.88]), strict_F1=0.703, lenient_F1=0.811 | tokens=total=4752 (prompt=4044, completion=708) | model=qwen/qwen3.8-27b | date=2026-12-12T14:03:05.472726+00:00
+- Hinglish Detection: tokens=n/a | model=offline | date=2026-12-12T14:00:38.499082+00:00
+  - frozen: English_FPR=13/40 (32.5%, [0.20, 0.48]), Hinglish_Recall=36/40 (90.0%, [0.77, 0.96])
+  - current: English_FPR=0/40 (0.0%, [0.00, 0.09]), Hinglish_Recall=22/40 (55.0%, [0.40, 0.69])
+- Ablation: not run yet
+- Role Labeling: tokens=total=6501 (prompt=5884, completion=617) | model=offline | date=unknown
+  - (1) Legacy Prompt (No Units): accuracy=19/19 (100.0%, [0.83, 1.00])
+  - (4) New Prompt + Units + Pass 2: accuracy=18/19 (94.7%, [0.75, 0.99])
+- Diarization: not run yet

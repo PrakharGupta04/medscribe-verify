@@ -1,0 +1,423 @@
+{
+  "split": "dev",
+  "languages": [
+    "en",
+    "hi",
+    "hinglish"
+  ],
+  "limit": 24,
+  "dataset": "C:\\Users\\praba\\OneDrive\\Desktop\\Medscribe\\evaluation\\data\\transcripts.jsonl",
+  "completed_samples": 3,
+  "total_samples": 24,
+  "stopped_on_429": true,
+  "by_category": {
+    "symptoms": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "medications": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "allergies": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "negative_findings": {
+      "tp": 4,
+      "fp": 6,
+      "fn": 5,
+      "precision": 0.4,
+      "recall": 0.444444,
+      "f1": 0.421053
+    },
+    "diagnoses": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "plan": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "by_language": {
+    "en": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.833333,
+      "recall": 0.833333,
+      "f1": 0.833333
+    },
+    "hi": {
+      "tp": 4,
+      "fp": 3,
+      "fn": 2,
+      "precision": 0.571429,
+      "recall": 0.666667,
+      "f1": 0.615385
+    },
+    "hinglish": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.666667,
+      "recall": 0.666667,
+      "f1": 0.666667
+    }
+  },
+  "overall": {
+    "tp": 13,
+    "fp": 6,
+    "fn": 5,
+    "precision": 0.684211,
+    "recall": 0.722222,
+    "f1": 0.702703
+  },
+  "lenient_by_category": {
+    "symptoms": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "medications": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "allergies": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "negative_findings": {
+      "tp": 6,
+      "fp": 4,
+      "fn": 3,
+      "precision": 0.6,
+      "recall": 0.666667,
+      "f1": 0.631579
+    },
+    "diagnoses": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "plan": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "lenient_by_language": {
+    "en": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.833333,
+      "recall": 0.833333,
+      "f1": 0.833333
+    },
+    "hi": {
+      "tp": 5,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.714286,
+      "recall": 0.833333,
+      "f1": 0.769231
+    },
+    "hinglish": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.833333,
+      "recall": 0.833333,
+      "f1": 0.833333
+    }
+  },
+  "lenient_overall": {
+    "tp": 15,
+    "fp": 4,
+    "fn": 3,
+    "precision": 0.789474,
+    "recall": 0.833333,
+    "f1": 0.810811
+  },
+  "items": [
+    {
+      "id": "en-00",
+      "language": "en",
+      "category": "symptoms",
+      "gold": [
+        "fever",
+        "runny nose",
+        "sore throat"
+      ],
+      "predicted": [
+        "Fever",
+        "Runny nose",
+        "Sore throat"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-00",
+      "language": "en",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-00",
+      "language": "en",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-00",
+      "language": "en",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no shortness of breath",
+        "no allergies"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No shortness of breath",
+        "No drug allergies"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "en-00",
+      "language": "en",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-00",
+      "language": "en",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-00",
+      "language": "hi",
+      "category": "symptoms",
+      "gold": [
+        "fever",
+        "runny nose",
+        "sore throat"
+      ],
+      "predicted": [
+        "Fever",
+        "Runny nose",
+        "Sore throat"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-00",
+      "language": "hi",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-00",
+      "language": "hi",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-00",
+      "language": "hi",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no breathing difficulty",
+        "no allergies"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No difficulty in breathing",
+        "No medication taken",
+        "No drug allergies"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 3,
+      "strict_fn": 2
+    },
+    {
+      "id": "hi-00",
+      "language": "hi",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-00",
+      "language": "hi",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-00",
+      "language": "hinglish",
+      "category": "symptoms",
+      "gold": [
+        "fever",
+        "runny nose",
+        "sore throat"
+      ],
+      "predicted": [
+        "Fever",
+        "Runny nose",
+        "Sore throat"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-00",
+      "language": "hinglish",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-00",
+      "language": "hinglish",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-00",
+      "language": "hinglish",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no breathing difficulty",
+        "no allergies"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No difficulty breathing",
+        "No drug allergies"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 2,
+      "strict_fn": 2
+    },
+    {
+      "id": "hinglish-00",
+      "language": "hinglish",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-00",
+      "language": "hinglish",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    }
+  ],
+  "token_usage": {
+    "prompt_tokens": 4044,
+    "completion_tokens": 708,
+    "total_tokens": 4752
+  },
+  "metadata": {
+    "git_commit_hash": "2f43a45",
+    "date": "2026-12-12T14:03:05.472726+00:00",
+    "python_version": "3.10.11",
+    "model_id": "qwen/qwen3.8-27b"
+  }
+}

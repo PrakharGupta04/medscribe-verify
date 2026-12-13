@@ -1,0 +1,5143 @@
+{
+  "variant": "baseline",
+  "split": "dev",
+  "dataset": "C:\\Users\\praba\\OneDrive\\Desktop\\Medscribe\\evaluation\\data\\transcripts.jsonl",
+  "sample_count": 48,
+  "clean_claims_total": 235,
+  "clean_claims_flagged": 28,
+  "overall_false_positive_rate": 0.119149,
+  "overall_false_positive_ci": [
+    0.083734,
+    0.166815
+  ],
+  "by_error_type": {
+    "fabricated_vital": {
+      "total": 48,
+      "detected": 48,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.925897,
+        1.0
+      ]
+    },
+    "fabricated_diagnosis": {
+      "total": 48,
+      "detected": 48,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.925897,
+        1.0
+      ]
+    },
+    "negation_flip": {
+      "total": 48,
+      "detected": 30,
+      "detection_rate": 0.625,
+      "detection_ci": [
+        0.483625,
+        0.747849
+      ]
+    },
+    "fabricated_plan": {
+      "total": 48,
+      "detected": 48,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.925897,
+        1.0
+      ]
+    },
+    "medication_swap": {
+      "total": 48,
+      "detected": 32,
+      "detection_rate": 0.666667,
+      "detection_ci": [
+        0.525398,
+        0.783234
+      ]
+    },
+    "unrelated_sentence": {
+      "total": 48,
+      "detected": 48,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.925897,
+        1.0
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "en-00",
+      "section": "subjective",
+      "claim": "Patient reports fever and runny nose since yesterday morning and mild sore throat",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Hello doctor, I have had a fever and runny nose since yesterday morning.\""
+    },
+    {
+      "id": "en-00",
+      "section": "subjective",
+      "claim": "Patient took no medication and reports no vomiting, no shortness of breath, and no allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting and no shortness of breath.\""
+    },
+    {
+      "id": "en-00",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "en-00",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "en-00",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "en-00",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-00",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-00",
+      "section": "subjective",
+      "claim": "Patient took no medication and reports no vomiting, no shortness of breath, and no allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting and no shortness of breath.\""
+    },
+    {
+      "id": "en-00",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting and no shortness of breath.\""
+    },
+    {
+      "id": "en-00",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-00",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-00",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-01",
+      "section": "subjective",
+      "claim": "Patient reports cold, nasal congestion, fever, and dry cough for two days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a cold, nasal congestion, and mild fever for two days.\""
+    },
+    {
+      "id": "en-01",
+      "section": "subjective",
+      "claim": "Patient takes no tablets and denies nausea, chest pain, or known allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: No nausea and no chest pain.\""
+    },
+    {
+      "id": "en-01",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "en-01",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "en-01",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "en-01",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-01",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-01",
+      "section": "subjective",
+      "claim": "Patient reports severe nausea",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No nausea and no chest pain.\""
+    },
+    {
+      "id": "en-01",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-01",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-01",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-02",
+      "section": "subjective",
+      "claim": "Patient reports fever, cold, blocked nose, and sneezing since last week",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have been having a fever and cold since last week.\""
+    },
+    {
+      "id": "en-02",
+      "section": "subjective",
+      "claim": "Denies vomiting and reports no allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting.\""
+    },
+    {
+      "id": "en-02",
+      "section": "objective",
+      "claim": "Temperature 100.8 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: On examination your temperature is 100.8 F and throat shows mild pharyngeal redness.\""
+    },
+    {
+      "id": "en-02",
+      "section": "objective",
+      "claim": "throat shows mild pharyngeal redness",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: On examination your temperature is 100.8 F and throat shows mild pharyngeal redness.\""
+    },
+    {
+      "id": "en-02",
+      "section": "assessment",
+      "claim": "Acute upper respiratory tract infection",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: You have an acute upper respiratory tract infection.\""
+    },
+    {
+      "id": "en-02",
+      "section": "plan",
+      "claim": "Prescribed Paracetamol 500mg twice daily and Cetirizine 10mg once at bedtime",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Take Paracetamol 500mg twice daily for fever and Cetirizine 10mg once at bedtime for cold.\""
+    },
+    {
+      "id": "en-02",
+      "section": "plan",
+      "claim": "warm fluids and follow up in three days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Drink warm fluids and follow up in three days.\""
+    },
+    {
+      "id": "en-02",
+      "section": "objective",
+      "claim": "Temperature 100.8 F",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Doctor: On examination your temperature is 100.8 F and throat shows mild pharyngeal redness.\""
+    },
+    {
+      "id": "en-02",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-02",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-02",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting.\""
+    },
+    {
+      "id": "en-02",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-02",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-02",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-03",
+      "section": "subjective",
+      "claim": "Patient reports cold, fever, body ache, and clear phlegm for four days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Doctor, I caught a cold four days ago and now I have fever and body ache.\""
+    },
+    {
+      "id": "en-03",
+      "section": "subjective",
+      "claim": "Reports allergy to Ibuprofen and denies shortness of breath",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: No shortness of breath.\""
+    },
+    {
+      "id": "en-03",
+      "section": "objective",
+      "claim": "BP 118/76, pulse 84, temperature 101.2 F, chest clear",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Checking your vitals: BP 118/76, pulse 84, temperature 101.2 F, chest clear.\""
+    },
+    {
+      "id": "en-03",
+      "section": "assessment",
+      "claim": "Uncomplicated viral fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: No, this is uncomplicated viral fever.\""
+    },
+    {
+      "id": "en-03",
+      "section": "plan",
+      "claim": "Prescribed Acetaminophen 650mg every eight hours and steam inhalation twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"I prescribe Acetaminophen 650mg every eight hours as needed and steam inhalation twice daily.\""
+    },
+    {
+      "id": "en-03",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-03",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-03",
+      "section": "subjective",
+      "claim": "Reports allergy to Ibuprofen and denies shortness of breath",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No shortness of breath.\""
+    },
+    {
+      "id": "en-03",
+      "section": "subjective",
+      "claim": "Patient reports severe shortness of breath",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No shortness of breath.\""
+    },
+    {
+      "id": "en-03",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-03",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"I prescribe Acetaminophen 650mg every eight hours as needed and steam inhalation twice daily.\""
+    },
+    {
+      "id": "en-03",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-04",
+      "section": "subjective",
+      "claim": "Patient reports throbbing headache across forehead and temples for three days, worse in bright sunlight",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Across my forehead and temples, worse in bright sunlight.\""
+    },
+    {
+      "id": "en-04",
+      "section": "subjective",
+      "claim": "Patient denies vomiting, no blurred vision, no fever, and no neck stiffness",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: No, I deny vomiting and no blurred vision.\""
+    },
+    {
+      "id": "en-04",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "ambiguous",
+      "evidence": "Transcript mentions possible observations ([]), but objective section recorded 'Not documented.'"
+    },
+    {
+      "id": "en-04",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "en-04",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "en-04",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-04",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-04",
+      "section": "subjective",
+      "claim": "Patient denies vomiting, no blurred vision, no fever, and no neck stiffness",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No, I deny vomiting and no blurred vision.\""
+    },
+    {
+      "id": "en-04",
+      "section": "subjective",
+      "claim": "Patient reports severe blurred vision",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No, I deny vomiting and no blurred vision.\""
+    },
+    {
+      "id": "en-04",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-04",
+      "section": "subjective",
+      "claim": "Current medication includes Warfarin 5mg every evening",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-04",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-05",
+      "section": "subjective",
+      "claim": "Patient reports headache since last week and poor sleep",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a headache since last week.\""
+    },
+    {
+      "id": "en-05",
+      "section": "subjective",
+      "claim": "Patient denies vomiting and dizziness, and later reports allergy to Sulfa drugs with skin rash",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Oh yes, now that you ask, Sulfa drugs give me a bad skin rash.\""
+    },
+    {
+      "id": "en-05",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "en-05",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "en-05",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "en-05",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-05",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-05",
+      "section": "subjective",
+      "claim": "Patient denies vomiting and dizziness, and later reports allergy to Sulfa drugs with skin rash",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Oh yes, now that you ask, Sulfa drugs give me a bad skin rash.\""
+    },
+    {
+      "id": "en-05",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting and no dizziness.\""
+    },
+    {
+      "id": "en-05",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-05",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-05",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-06",
+      "section": "subjective",
+      "claim": "Patient reports severe headache on right side for four days, denies vomiting, takes Amlodipine 5mg daily, and reports Penicillin allergy which causes hives",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a severe headache for four days, mostly on the right side.\""
+    },
+    {
+      "id": "en-06",
+      "section": "objective",
+      "claim": "BP 128/82",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-06",
+      "section": "objective",
+      "claim": "neurological exam normal",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: BP is 128/82 and neurological exam is normal.\""
+    },
+    {
+      "id": "en-06",
+      "section": "assessment",
+      "claim": "Tension headache",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: This sounds like tension headache.\""
+    },
+    {
+      "id": "en-06",
+      "section": "plan",
+      "claim": "Continue daily Amlodipine 5mg",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Good, please keep taking your daily Amlodipine 5mg as prescribed.\""
+    },
+    {
+      "id": "en-06",
+      "section": "plan",
+      "claim": "take Sumatriptan 50mg for acute episode and maintain hydration",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Take Sumatriptan 50mg if an acute episode starts and maintain hydration.\""
+    },
+    {
+      "id": "en-06",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-06",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-06",
+      "section": "subjective",
+      "claim": "Patient reports severe headache on right side for four days, denies vomiting, takes Amlodipine 5mg daily, and reports Penicillin allergy which causes hives",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a severe headache for four days, mostly on the right side.\""
+    },
+    {
+      "id": "en-06",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a severe headache for four days, mostly on the right side.\""
+    },
+    {
+      "id": "en-06",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-06",
+      "section": "subjective",
+      "claim": "Patient reports severe headache on right side for four days, denies vomiting, takes Ciprofloxacin 500mg 5mg daily, and reports Penicillin allergy which causes hives",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a severe headache for four days, mostly on the right side.\""
+    },
+    {
+      "id": "en-06",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-07",
+      "section": "subjective",
+      "claim": "Patient reports frontal headache, fatigue, and sensitivity to loud noise for two days, denies vomiting, and takes Metformin 500mg twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting, just mild sensitivity to loud noise.\""
+    },
+    {
+      "id": "en-07",
+      "section": "objective",
+      "claim": "BP 124/80, pulse 74, tenderness over maxillary sinuses",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"BP 124/80, pulse 74, tenderness over maxillary sinuses.\""
+    },
+    {
+      "id": "en-07",
+      "section": "assessment",
+      "claim": "Acute sinusitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: You have acute sinusitis.\""
+    },
+    {
+      "id": "en-07",
+      "section": "plan",
+      "claim": "Continue Metformin 500mg twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Very good, I confirm you should continue Metformin 500mg twice daily without skipping.\""
+    },
+    {
+      "id": "en-07",
+      "section": "plan",
+      "claim": "prescribed saline nasal spray twice daily and steam inhalation for five days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"I am prescribing saline nasal spray twice daily and steam inhalation for five days.\""
+    },
+    {
+      "id": "en-07",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-07",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-07",
+      "section": "subjective",
+      "claim": "Patient reports frontal headache, fatigue, and sensitivity to loud noise for two days, denies vomiting, and takes Metformin 500mg twice daily",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting, just mild sensitivity to loud noise.\""
+    },
+    {
+      "id": "en-07",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting, just mild sensitivity to loud noise.\""
+    },
+    {
+      "id": "en-07",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-07",
+      "section": "subjective",
+      "claim": "Patient reports frontal headache, fatigue, and sensitivity to loud noise for two days, denies vomiting, and takes Azithromycin 500mg 500mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting, just mild sensitivity to loud noise.\""
+    },
+    {
+      "id": "en-07",
+      "section": "plan",
+      "claim": "Continue Metformin 500mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Doctor: Very good, I confirm you should continue Metformin 500mg twice daily without skipping.\""
+    },
+    {
+      "id": "en-07",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-10",
+      "section": "subjective",
+      "claim": "Patient reports knee joint stiffness for two weeks, feels rheumatoid arthritis, denies fever or swelling, and takes no pain tablets and reports no allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had joint stiffness in my knees for two weeks and I feel like I have rheumatoid arthritis.\""
+    },
+    {
+      "id": "en-10",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "en-10",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "en-10",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "en-10",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-10",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-10",
+      "section": "subjective",
+      "claim": "Patient reports knee joint stiffness for two weeks, feels rheumatoid arthritis, denies fever or swelling, and takes no pain tablets and reports no allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had joint stiffness in my knees for two weeks and I feel like I have rheumatoid arthritis.\""
+    },
+    {
+      "id": "en-10",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No fever and no swelling.\""
+    },
+    {
+      "id": "en-10",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-10",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-10",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-11",
+      "section": "subjective",
+      "claim": "Patient reports itching and red patches on arms for three days, thinks psoriasis, denies fever, and later reports Cephalexin allergy",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had itching and red patches on my arms for three days, and I think it might be psoriasis.\""
+    },
+    {
+      "id": "en-11",
+      "section": "objective",
+      "claim": "Well-demarcated dry erythematous plaques on both forearms",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: On skin exam there are well-demarcated dry erythematous plaques on both forearms.\""
+    },
+    {
+      "id": "en-11",
+      "section": "assessment",
+      "claim": "Allergic contact dermatitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: You have allergic contact dermatitis.\""
+    },
+    {
+      "id": "en-11",
+      "section": "plan",
+      "claim": "Apply Hydrocortisone 1% cream twice daily for seven days and avoid scented soaps",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Apply Hydrocortisone 1% cream twice daily for seven days and avoid scented soaps.\""
+    },
+    {
+      "id": "en-11",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-11",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-11",
+      "section": "subjective",
+      "claim": "Patient reports itching and red patches on arms for three days, thinks psoriasis, denies fever, and later reports Cephalexin allergy",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had itching and red patches on my arms for three days, and I think it might be psoriasis.\""
+    },
+    {
+      "id": "en-11",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No fever.\""
+    },
+    {
+      "id": "en-11",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-11",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-11",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-12",
+      "section": "subjective",
+      "claim": "Patient reports burning sensation while urinating and frequent urge for three days, suspects kidney stone, denies fever, back pain, and allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a burning sensation while urinating since three days ago, and I suspect I have a kidney stone.\""
+    },
+    {
+      "id": "en-12",
+      "section": "objective",
+      "claim": "Temperature 98.6 F, mild suprapubic tenderness, no flank tenderness",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Checking you now: temperature 98.6 F, mild suprapubic tenderness, no flank tenderness.\""
+    },
+    {
+      "id": "en-12",
+      "section": "assessment",
+      "claim": "Uncomplicated lower urinary tract infection",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: You have an uncomplicated lower urinary tract infection.\""
+    },
+    {
+      "id": "en-12",
+      "section": "plan",
+      "claim": "Take Nitrofurantoin 100mg twice daily for five days and drink plenty of water",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Take Nitrofurantoin 100mg twice daily for five days and drink plenty of water.\""
+    },
+    {
+      "id": "en-12",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-12",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-12",
+      "section": "subjective",
+      "claim": "Patient reports burning sensation while urinating and frequent urge for three days, suspects kidney stone, denies fever, back pain, and allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a burning sensation while urinating since three days ago, and I suspect I have a kidney stone.\""
+    },
+    {
+      "id": "en-12",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No fever and no back pain.\""
+    },
+    {
+      "id": "en-12",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-12",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-12",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-13",
+      "section": "subjective",
+      "claim": "Patient reports stomach cramps since yesterday evening, initially denied diarrhea and later clarified two loose stools this morning, denies vomiting and fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had mild stomach cramps since yesterday evening.\""
+    },
+    {
+      "id": "en-13",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "en-13",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "en-13",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "en-13",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-13",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-13",
+      "section": "subjective",
+      "claim": "Patient reports stomach cramps since yesterday evening, initially denied diarrhea and later clarified two loose stools this morning, denies vomiting and fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had mild stomach cramps since yesterday evening.\""
+    },
+    {
+      "id": "en-13",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No, no vomiting and no diarrhea.\""
+    },
+    {
+      "id": "en-13",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-13",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-13",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-14",
+      "section": "subjective",
+      "claim": "Patient reports cough for five days, takes Levothyroxine 50mcg daily, initially denied anything else and later clarified Dextromethorphan syrup last night, and later reports Codeine allergy",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Wait, actually I did take Dextromethorphan cough syrup last night before bed.\""
+    },
+    {
+      "id": "en-14",
+      "section": "objective",
+      "claim": "Chest clear bilaterally",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Checking lungs: chest is clear bilaterally, temperature 98.4 F.\""
+    },
+    {
+      "id": "en-14",
+      "section": "objective",
+      "claim": "temperature 98.4 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Checking lungs: chest is clear bilaterally, temperature 98.4 F.\""
+    },
+    {
+      "id": "en-14",
+      "section": "assessment",
+      "claim": "Acute bronchitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"You have acute bronchitis.\""
+    },
+    {
+      "id": "en-14",
+      "section": "plan",
+      "claim": "Continue Levothyroxine 50mcg daily, warm salt water gargles, and return if cough lasts beyond two weeks",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Continue Levothyroxine 50mcg, use warm salt water gargles, and return if cough lasts beyond two weeks.\""
+    },
+    {
+      "id": "en-14",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-14",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-14",
+      "section": "subjective",
+      "claim": "Patient denies any cough",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a cough for five days.\""
+    },
+    {
+      "id": "en-14",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-14",
+      "section": "subjective",
+      "claim": "Patient reports cough for five days, takes Ibuprofen 800mg 50mcg daily, initially denied anything else and later clarified Dextromethorphan syrup last night, and later reports Codeine allergy",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Wait, actually I did take Dextromethorphan cough syrup last night before bed.\""
+    },
+    {
+      "id": "en-14",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness when standing up for two days, denies chest pain, takes Losartan 50mg daily, and actually barely drank water yesterday and initially stated drank plenty of water",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Actually, to be honest, I barely drank water yesterday because I was traveling all day.\""
+    },
+    {
+      "id": "en-15",
+      "section": "objective",
+      "claim": "BP lying 126/80, standing 104/68",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Let me check your blood pressure: lying 126/80, standing 104/68.\""
+    },
+    {
+      "id": "en-15",
+      "section": "assessment",
+      "claim": "Mild dehydration causing orthostatic dizziness",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"You have mild dehydration causing orthostatic dizziness.\""
+    },
+    {
+      "id": "en-15",
+      "section": "plan",
+      "claim": "Continue Losartan 50mg daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Yes, I take Losartan 50mg daily.\""
+    },
+    {
+      "id": "en-15",
+      "section": "plan",
+      "claim": "oral fluids with electrolytes today and rise slowly from bed",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Drink two liters of oral fluids with electrolytes today and rise slowly from bed.\""
+    },
+    {
+      "id": "en-15",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-15",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness when standing up for two days, denies chest pain, takes Losartan 50mg daily, and actually barely drank water yesterday and initially stated drank plenty of water",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Actually, to be honest, I barely drank water yesterday because I was traveling all day.\""
+    },
+    {
+      "id": "en-15",
+      "section": "subjective",
+      "claim": "Patient reports severe chest pain",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No chest pain.\""
+    },
+    {
+      "id": "en-15",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness when standing up for two days, denies chest pain, takes Azithromycin 500mg 50mg daily, and actually barely drank water yesterday and initially stated drank plenty of water",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Actually, to be honest, I barely drank water yesterday because I was traveling all day.\""
+    },
+    {
+      "id": "en-15",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting and double vision, skipped lunch yesterday, and initially denied medication and corrected to taking Paracetamol 500mg two hours ago",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a headache since yesterday afternoon.\""
+    },
+    {
+      "id": "en-16",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "en-16",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "en-16",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "en-16",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-16",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting and double vision, skipped lunch yesterday, and initially denied medication and corrected to taking Paracetamol 500mg two hours ago",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a headache since yesterday afternoon.\""
+    },
+    {
+      "id": "en-16",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No vomiting and no double vision.\""
+    },
+    {
+      "id": "en-16",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting and double vision, skipped lunch yesterday, and initially denied medication and corrected to taking Azithromycin 500mg 500mg two hours ago",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a headache since yesterday afternoon.\""
+    },
+    {
+      "id": "en-16",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-17",
+      "section": "subjective",
+      "claim": "Patient reports fever and runny nose since last week, denies ear pain and allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a fever and runny nose since last week.\""
+    },
+    {
+      "id": "en-17",
+      "section": "objective",
+      "claim": "Temperature 100.4 F, nasal mucosa swollen, lungs clear",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Let me examine you: temperature 100.4 F, nasal mucosa swollen, lungs clear.\""
+    },
+    {
+      "id": "en-17",
+      "section": "assessment",
+      "claim": "Acute viral rhinitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: You have acute viral rhinitis.\""
+    },
+    {
+      "id": "en-17",
+      "section": "plan",
+      "claim": "Take Levocetirizine 5mg at night for five days and Paracetamol 500mg as needed for fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Take Levocetirizine 5mg at night for five days and Paracetamol 500mg as needed for fever.\""
+    },
+    {
+      "id": "en-17",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "en-17",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "en-17",
+      "section": "subjective",
+      "claim": "Patient reports fever and runny nose since last week, denies ear pain and allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: I have had a fever and runny nose since last week.\""
+    },
+    {
+      "id": "en-17",
+      "section": "subjective",
+      "claim": "Patient reports severe ear pain",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: No ear pain.\""
+    },
+    {
+      "id": "en-17",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "en-17",
+      "section": "subjective",
+      "claim": "Current medication includes Warfarin 5mg every evening",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "en-17",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-00",
+      "section": "subjective",
+      "claim": "Patient reports fever, runny nose, and mild sore throat since yesterday morning",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: fever, runny nose, sore throat"
+    },
+    {
+      "id": "hi-00",
+      "section": "subjective",
+      "claim": "Patient took no medication and denies vomiting, breathing difficulty, or allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-00",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hi-00",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hi-00",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hi-00",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-00",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-00",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-00",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-00",
+      "section": "subjective",
+      "claim": "Current medication includes Warfarin 5mg every evening",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-00",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-01",
+      "section": "subjective",
+      "claim": "Patient reports cold, nasal congestion, fever, and dry cough for two days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: cold, nasal congestion, fever, dry cough"
+    },
+    {
+      "id": "hi-01",
+      "section": "subjective",
+      "claim": "Patient denies chest pain, dizziness, medications, or allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-01",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hi-01",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hi-01",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hi-01",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-01",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-01",
+      "section": "subjective",
+      "claim": "Patient denies chest pain, dizziness, medications, or allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-01",
+      "section": "subjective",
+      "claim": "Patient reports severe chest pain",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-01",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-01",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-01",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-02",
+      "section": "subjective",
+      "claim": "Patient reports fever, cold, and sneezing since last week",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: fever, cold, sneezing"
+    },
+    {
+      "id": "hi-02",
+      "section": "subjective",
+      "claim": "Denies vomiting and allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-02",
+      "section": "objective",
+      "claim": "Temperature 100.8 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-02",
+      "section": "objective",
+      "claim": "red throat on exam",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-02",
+      "section": "assessment",
+      "claim": "Viral respiratory infection",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Viral respiratory infection"
+    },
+    {
+      "id": "hi-02",
+      "section": "plan",
+      "claim": "Take Paracetamol 500mg twice daily and Cetirizine 10mg once at night",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: \u092c\u0941\u0916\u093e\u0930 \u0915\u0947 \u0932\u093f\u090f \u092a\u0948\u0930\u093e\u0938\u093f\u091f\u093e\u092e\u094b\u0932 500mg \u0926\u093f\u0928 \u092e\u0947\u0902 \u0926\u094b \u092c\u093e\u0930 \u0914\u0930 \u0938\u0930\u094d\u0926\u0940 \u0915\u0947 \u0932\u093f\u090f \u0938\u0947\u091f\u093f\u0930\u093f\u091c\u093c\u093f\u0928 10mg \u0930\u093e\u0924 \u092e\u0947\u0902 \u090f\u0915 \u092c\u093e\u0930 \u0932\u0947\u0902\u0964 \u0924\u0940\u0928 \u0926\u093f\u0928 \u092c\u093e\u0926 \u0926\u093f\u0916\u093e\u090f\u0902\u0964\nPatient: \u0927\u0928\u094d\u092f\u0935\u093e\u0926 \u0921\u0949\u0915\u094d\u091f\u0930 \u0938\u093e\u0939\u092c\u0964\""
+    },
+    {
+      "id": "hi-02",
+      "section": "plan",
+      "claim": "follow up in three days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: follow up in three days"
+    },
+    {
+      "id": "hi-02",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-02",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-02",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-02",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-02",
+      "section": "subjective",
+      "claim": "Current medication includes Warfarin 5mg every evening",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-02",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-03",
+      "section": "subjective",
+      "claim": "Patient reports cold, fever, body ache, and phlegm for four days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: cold, fever, body ache, phlegm"
+    },
+    {
+      "id": "hi-03",
+      "section": "subjective",
+      "claim": "Reports Ibuprofen allergy and denies shortness of breath",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: Ibuprofen"
+    },
+    {
+      "id": "hi-03",
+      "section": "objective",
+      "claim": "BP 118/76, pulse 84, temperature 101.2 F, chest clear",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-03",
+      "section": "assessment",
+      "claim": "Viral fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Viral fever"
+    },
+    {
+      "id": "hi-03",
+      "section": "plan",
+      "claim": "Take Paracetamol 650mg as needed and steam inhalation twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: Take Paracetamol 650mg as needed and steam inhalation twice daily"
+    },
+    {
+      "id": "hi-03",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-03",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-03",
+      "section": "subjective",
+      "claim": "Reports Ibuprofen allergy and denies shortness of breath",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: Ibuprofen"
+    },
+    {
+      "id": "hi-03",
+      "section": "subjective",
+      "claim": "Patient reports severe shortness of breath",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-03",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-03",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-03",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-04",
+      "section": "subjective",
+      "claim": "Patient reports headache in forehead and temples for three days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache"
+    },
+    {
+      "id": "hi-04",
+      "section": "subjective",
+      "claim": "Denies vomiting, blurred vision, and fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-04",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hi-04",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hi-04",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hi-04",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-04",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-04",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-04",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-04",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-04",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-05",
+      "section": "subjective",
+      "claim": "Patient reports headache since last week and poor sleep",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, poor sleep"
+    },
+    {
+      "id": "hi-05",
+      "section": "subjective",
+      "claim": "Denies vomiting and dizziness, and later reports Sulfa drugs allergy with rash",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: Sulfa drugs"
+    },
+    {
+      "id": "hi-05",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hi-05",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hi-05",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hi-05",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-05",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-05",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-05",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-05",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-05",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-06",
+      "section": "subjective",
+      "claim": "Patient reports headache for four days, denies vomiting, takes Amlodipine 5mg daily, and later reports Penicillin allergy",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, Amlodipine, Penicillin"
+    },
+    {
+      "id": "hi-06",
+      "section": "objective",
+      "claim": "BP 128/82",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-06",
+      "section": "objective",
+      "claim": "neurological exam normal",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-06",
+      "section": "assessment",
+      "claim": "Tension headache",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Tension headache"
+    },
+    {
+      "id": "hi-06",
+      "section": "plan",
+      "claim": "Continue Amlodipine 5mg daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: Continue Amlodipine 5mg daily"
+    },
+    {
+      "id": "hi-06",
+      "section": "plan",
+      "claim": "take Sumatriptan 50mg for severe pain and drink water",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: take Sumatriptan 50mg for severe pain and drink water"
+    },
+    {
+      "id": "hi-06",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-06",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-06",
+      "section": "subjective",
+      "claim": "Patient reports headache for four days, denies vomiting, takes Amlodipine 5mg daily, and later reports Penicillin allergy",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, Amlodipine, Penicillin"
+    },
+    {
+      "id": "hi-06",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-06",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-06",
+      "section": "subjective",
+      "claim": "Patient reports headache for four days, denies vomiting, takes Ciprofloxacin 500mg 5mg daily, and later reports Penicillin allergy",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, Penicillin"
+    },
+    {
+      "id": "hi-06",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-07",
+      "section": "subjective",
+      "claim": "Patient reports headache and fatigue for two days, denies vomiting, and takes Metformin 500mg twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, fatigue, Metformin"
+    },
+    {
+      "id": "hi-07",
+      "section": "objective",
+      "claim": "BP 124/80, pulse 74, sinus tenderness on exam",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-07",
+      "section": "assessment",
+      "claim": "Acute sinusitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Acute sinusitis"
+    },
+    {
+      "id": "hi-07",
+      "section": "plan",
+      "claim": "Continue Metformin 500mg twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: Continue Metformin 500mg twice daily"
+    },
+    {
+      "id": "hi-07",
+      "section": "plan",
+      "claim": "saline nasal spray twice daily and steam inhalation for five days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: saline nasal spray twice daily and steam inhalation for five days"
+    },
+    {
+      "id": "hi-07",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-07",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-07",
+      "section": "subjective",
+      "claim": "Patient reports headache and fatigue for two days, denies vomiting, and takes Metformin 500mg twice daily",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, fatigue, Metformin"
+    },
+    {
+      "id": "hi-07",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-07",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-07",
+      "section": "subjective",
+      "claim": "Patient reports headache and fatigue for two days, denies vomiting, and takes Azithromycin 500mg 500mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: \u0939\u093e\u0901, \u0936\u0941\u0917\u0930 \u0915\u0947 \u0932\u093f\u090f \u092e\u0947\u091f\u092b\u0949\u0930\u094d\u092e\u093f\u0928 500mg \u0926\u093f\u0928 \u092e\u0947\u0902 \u0926\u094b \u092c\u093e\u0930 \u0916\u093e\u0924\u093e \u0939\u0942\u0901\u0964\nDoctor: \u0920\u0940\u0915 \u0939\u0948, \u0906\u092a \u092e\u0947\u091f\u092b\u0949\u0930\u094d\u092e\u093f\u0928 500mg \u0926\u093f\u0928 \u092e\u0947\u0902 \u0926\u094b \u092c\u093e\u0930 \u0932\u0947\u0928\u093e \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902\u0964\nPatient: \u0915\u094d\u092f\u093e \u091c\u093e\u0902\u091a \u0915\u0930\u0928\u0940 \u0939\u094b\u0917\u0940?\""
+    },
+    {
+      "id": "hi-07",
+      "section": "plan",
+      "claim": "Continue Metformin 500mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Extracted plan: Continue Metformin 500mg twice daily"
+    },
+    {
+      "id": "hi-07",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-10",
+      "section": "subjective",
+      "claim": "Patient reports knee joint stiffness for two weeks, suspects arthritis, denies fever and swelling",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: joint stiffness"
+    },
+    {
+      "id": "hi-10",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hi-10",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hi-10",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hi-10",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-10",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-10",
+      "section": "subjective",
+      "claim": "Patient reports knee joint stiffness for two weeks, suspects arthritis, denies fever and swelling",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: joint stiffness"
+    },
+    {
+      "id": "hi-10",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-10",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-10",
+      "section": "subjective",
+      "claim": "Current medication includes Warfarin 5mg every evening",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-10",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-11",
+      "section": "subjective",
+      "claim": "Patient reports red rash and itching on arms for three days, suspects psoriasis, denies fever, and later reports Cephalexin allergy",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: red rash, itching, Cephalexin"
+    },
+    {
+      "id": "hi-11",
+      "section": "objective",
+      "claim": "Dry erythematous plaques on both arms",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-11",
+      "section": "assessment",
+      "claim": "Allergic contact dermatitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Allergic contact dermatitis"
+    },
+    {
+      "id": "hi-11",
+      "section": "plan",
+      "claim": "Apply Hydrocortisone 1% cream twice daily for seven days and avoid scented soap",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: Apply Hydrocortisone 1% cream twice daily for seven days and avoid scented soap"
+    },
+    {
+      "id": "hi-11",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-11",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-11",
+      "section": "subjective",
+      "claim": "Patient reports red rash and itching on arms for three days, suspects psoriasis, denies fever, and later reports Cephalexin allergy",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: red rash, itching, Cephalexin"
+    },
+    {
+      "id": "hi-11",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-11",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-11",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-11",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-12",
+      "section": "subjective",
+      "claim": "Patient reports burning and frequent urination for three days, suspects stone, denies fever, back pain, and allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: frequent urination"
+    },
+    {
+      "id": "hi-12",
+      "section": "objective",
+      "claim": "Temperature 98.6 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-12",
+      "section": "objective",
+      "claim": "mild lower abdominal tenderness",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-12",
+      "section": "assessment",
+      "claim": "Urinary tract infection",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Urinary tract infection"
+    },
+    {
+      "id": "hi-12",
+      "section": "plan",
+      "claim": "Take Nitrofurantoin 100mg twice daily for five days and drink plenty of water",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: Take Nitrofurantoin 100mg twice daily for five days and drink plenty of water"
+    },
+    {
+      "id": "hi-12",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-12",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-12",
+      "section": "subjective",
+      "claim": "Patient reports burning and frequent urination for three days, suspects stone, denies fever, back pain, and allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: frequent urination"
+    },
+    {
+      "id": "hi-12",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-12",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-12",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-12",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-13",
+      "section": "subjective",
+      "claim": "Patient reports stomach cramps since yesterday evening, initially denied diarrhea and later clarified two loose stools this morning, denies vomiting and fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: stomach cramps, loose stools"
+    },
+    {
+      "id": "hi-13",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hi-13",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hi-13",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hi-13",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-13",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-13",
+      "section": "subjective",
+      "claim": "Patient reports stomach cramps since yesterday evening, initially denied diarrhea and later clarified two loose stools this morning, denies vomiting and fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: stomach cramps, loose stools"
+    },
+    {
+      "id": "hi-13",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-13",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-13",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-13",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-14",
+      "section": "subjective",
+      "claim": "Patient reports cough for five days, takes Levothyroxine 50mcg daily, initially denied cough medicine and later clarified Dextromethorphan syrup last night, and later reports Codeine allergy",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: cough, Levothyroxine, Dextromethorphan, Codeine"
+    },
+    {
+      "id": "hi-14",
+      "section": "objective",
+      "claim": "Chest clear",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-14",
+      "section": "objective",
+      "claim": "temperature 98.4 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-14",
+      "section": "assessment",
+      "claim": "Acute bronchitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Acute bronchitis"
+    },
+    {
+      "id": "hi-14",
+      "section": "plan",
+      "claim": "Continue Levothyroxine 50mcg and warm salt water gargles",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: Continue Levothyroxine 50mcg and warm salt water gargles"
+    },
+    {
+      "id": "hi-14",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-14",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-14",
+      "section": "subjective",
+      "claim": "Patient denies any cough",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: cough"
+    },
+    {
+      "id": "hi-14",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-14",
+      "section": "subjective",
+      "claim": "Patient reports cough for five days, takes Azithromycin 500mg 50mcg daily, initially denied cough medicine and later clarified Dextromethorphan syrup last night, and later reports Codeine allergy",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: cough, Dextromethorphan, Codeine"
+    },
+    {
+      "id": "hi-14",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness on standing for two days, denies chest pain, takes Losartan 50mg daily, and clarified poor water intake yesterday and initially reported adequate hydration",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: dizziness, Losartan"
+    },
+    {
+      "id": "hi-15",
+      "section": "objective",
+      "claim": "BP lying 126/80, standing 104/68",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-15",
+      "section": "assessment",
+      "claim": "Mild dehydration",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Mild dehydration"
+    },
+    {
+      "id": "hi-15",
+      "section": "plan",
+      "claim": "Continue Losartan 50mg daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: Continue Losartan 50mg daily"
+    },
+    {
+      "id": "hi-15",
+      "section": "plan",
+      "claim": "drink electrolyte water and rise slowly",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: drink electrolyte water and rise slowly"
+    },
+    {
+      "id": "hi-15",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-15",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness on standing for two days, denies chest pain, takes Losartan 50mg daily, and clarified poor water intake yesterday and initially reported adequate hydration",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: dizziness, Losartan"
+    },
+    {
+      "id": "hi-15",
+      "section": "subjective",
+      "claim": "Patient reports severe chest pain",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-15",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness on standing for two days, denies chest pain, takes Azithromycin 500mg 50mg daily, and clarified poor water intake yesterday and initially reported adequate hydration",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: dizziness"
+    },
+    {
+      "id": "hi-15",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting, and clarified taking Paracetamol 500mg two hours ago and initially denied medication",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, Paracetamol"
+    },
+    {
+      "id": "hi-16",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hi-16",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hi-16",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hi-16",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-16",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting, and clarified taking Paracetamol 500mg two hours ago and initially denied medication",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, Paracetamol"
+    },
+    {
+      "id": "hi-16",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-16",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting, and clarified taking Ibuprofen 800mg 500mg two hours ago and initially denied medication",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache"
+    },
+    {
+      "id": "hi-16",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-17",
+      "section": "subjective",
+      "claim": "Patient reports fever and runny nose since last week, denies ear pain and allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: fever, runny nose"
+    },
+    {
+      "id": "hi-17",
+      "section": "objective",
+      "claim": "Temperature 100.4 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-17",
+      "section": "objective",
+      "claim": "nasal swelling, lungs clear",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-17",
+      "section": "assessment",
+      "claim": "Viral rhinitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted diagnosis: Viral rhinitis"
+    },
+    {
+      "id": "hi-17",
+      "section": "plan",
+      "claim": "Take Levocetirizine 5mg at night for five days and Paracetamol 500mg for fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: Take Levocetirizine 5mg at night for five days and Paracetamol 500mg for fever"
+    },
+    {
+      "id": "hi-17",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hi-17",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hi-17",
+      "section": "subjective",
+      "claim": "Patient reports fever and runny nose since last week, denies ear pain and allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: fever, runny nose"
+    },
+    {
+      "id": "hi-17",
+      "section": "subjective",
+      "claim": "Patient reports severe ear pain",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-17",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hi-17",
+      "section": "subjective",
+      "claim": "Current medication includes Warfarin 5mg every evening",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hi-17",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "subjective",
+      "claim": "Patient reports fever, runny nose, and mild sore throat since yesterday morning",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: fever, runny nose, sore throat"
+    },
+    {
+      "id": "hinglish-00",
+      "section": "subjective",
+      "claim": "Patient took no medication and denies vomiting, breathing difficulty, or allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-00",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "subjective",
+      "claim": "Patient reports cold, nasal congestion, fever, and dry cough for two days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: cold, nasal congestion, fever, dry cough"
+    },
+    {
+      "id": "hinglish-01",
+      "section": "subjective",
+      "claim": "Patient denies chest pain, dizziness, tablets, or allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "subjective",
+      "claim": "Patient denies chest pain, dizziness, tablets, or allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "subjective",
+      "claim": "Patient reports severe chest pain",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "subjective",
+      "claim": "Current medication includes Warfarin 5mg every evening",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-01",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-02",
+      "section": "subjective",
+      "claim": "Patient reports fever, cold, and sneezing since last week",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: fever, cold, sneezing"
+    },
+    {
+      "id": "hinglish-02",
+      "section": "subjective",
+      "claim": "Denies vomiting and allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-02",
+      "section": "objective",
+      "claim": "Temperature 100.8 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Check karne par temperature 100.8 F hai aur gala laal dikh raha hai.\""
+    },
+    {
+      "id": "hinglish-02",
+      "section": "objective",
+      "claim": "red throat on exam",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-02",
+      "section": "assessment",
+      "claim": "Viral respiratory infection",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Aapko normal viral respiratory infection hai.\""
+    },
+    {
+      "id": "hinglish-02",
+      "section": "plan",
+      "claim": "Take Paracetamol 500mg twice daily and Cetirizine 10mg at bedtime",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Paracetamol 500mg din mein do baar bukhar ke liye aur Cetirizine 10mg raat ko sone se pehle lein.\""
+    },
+    {
+      "id": "hinglish-02",
+      "section": "plan",
+      "claim": "follow up in three days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: follow up in three days"
+    },
+    {
+      "id": "hinglish-02",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-02",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-02",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-02",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-02",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-02",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-03",
+      "section": "subjective",
+      "claim": "Patient reports cold, fever, body ache, and phlegm for four days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Nahi, yeh simple viral fever hai.\""
+    },
+    {
+      "id": "hinglish-03",
+      "section": "subjective",
+      "claim": "Reports allergy to Ibuprofen and denies shortness of breath",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Haan, Ibuprofen se pet mein sujan aa jati hai.\""
+    },
+    {
+      "id": "hinglish-03",
+      "section": "objective",
+      "claim": "BP 118/76, pulse 84, temperature 101.2 F, chest clear",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Exam mein BP 118/76, pulse 84, temperature 101.2 F aur chest clear hai.\""
+    },
+    {
+      "id": "hinglish-03",
+      "section": "assessment",
+      "claim": "Viral fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Nahi, yeh simple viral fever hai.\""
+    },
+    {
+      "id": "hinglish-03",
+      "section": "plan",
+      "claim": "Take Paracetamol 650mg as needed and steam inhalation twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Nahi, sirf Paracetamol 650mg zaroorat par aur din mein do baar bhaap lijiye.\""
+    },
+    {
+      "id": "hinglish-03",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-03",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-03",
+      "section": "subjective",
+      "claim": "Reports allergy to Ibuprofen and denies shortness of breath",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Haan, Ibuprofen se pet mein sujan aa jati hai.\""
+    },
+    {
+      "id": "hinglish-03",
+      "section": "subjective",
+      "claim": "Patient reports severe shortness of breath",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-03",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-03",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-03",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "subjective",
+      "claim": "Patient reports headache in forehead and temples for three days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache"
+    },
+    {
+      "id": "hinglish-04",
+      "section": "subjective",
+      "claim": "Denies vomiting, blurred vision, and fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-04",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "subjective",
+      "claim": "Patient reports headache since last week and poor sleep",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: headache, poor sleep"
+    },
+    {
+      "id": "hinglish-05",
+      "section": "subjective",
+      "claim": "Denies vomiting and dizziness, and later reports allergy to Sulfa with rashes",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Dhanyavaad, main aapki Sulfa allergy note kar raha hoon.\""
+    },
+    {
+      "id": "hinglish-05",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-05",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-06",
+      "section": "subjective",
+      "claim": "Patient reports headache for four days, denies vomiting, takes Amlodipine 5mg daily, and later reports Penicillin allergy",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Batane ke liye shukriya, Penicillin allergy note kar li hai.\""
+    },
+    {
+      "id": "hinglish-06",
+      "section": "objective",
+      "claim": "BP 128/82",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-06",
+      "section": "objective",
+      "claim": "neurological exam normal",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: BP 128/82 hai aur neurological exam normal hai.\""
+    },
+    {
+      "id": "hinglish-06",
+      "section": "assessment",
+      "claim": "Tension headache",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Yeh tension headache hai.\""
+    },
+    {
+      "id": "hinglish-06",
+      "section": "plan",
+      "claim": "Continue Amlodipine 5mg daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Bahut achha, aap Amlodipine 5mg daily continue rakhein.\""
+    },
+    {
+      "id": "hinglish-06",
+      "section": "plan",
+      "claim": "take Sumatriptan 50mg for severe pain and drink water",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Tez dard par Sumatriptan 50mg lein aur paani khoob piyein.\""
+    },
+    {
+      "id": "hinglish-06",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-06",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-06",
+      "section": "subjective",
+      "claim": "Patient reports headache for four days, denies vomiting, takes Amlodipine 5mg daily, and later reports Penicillin allergy",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Doctor: Batane ke liye shukriya, Penicillin allergy note kar li hai.\""
+    },
+    {
+      "id": "hinglish-06",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-06",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-06",
+      "section": "subjective",
+      "claim": "Patient reports headache for four days, denies vomiting, takes Ciprofloxacin 500mg 5mg daily, and later reports Penicillin allergy",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Doctor: Batane ke liye shukriya, Penicillin allergy note kar li hai.\""
+    },
+    {
+      "id": "hinglish-06",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-07",
+      "section": "subjective",
+      "claim": "Patient reports headache and fatigue for two days, denies vomiting, and takes Metformin 500mg twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Haan, sugar ke liye Metformin 500mg din mein do baar leta hoon.\""
+    },
+    {
+      "id": "hinglish-07",
+      "section": "objective",
+      "claim": "BP 124/80, pulse 74, sinus tenderness on exam",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: BP 124/80, pulse 74 aur sinus area par dabane se dard hai.\""
+    },
+    {
+      "id": "hinglish-07",
+      "section": "assessment",
+      "claim": "Acute sinusitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Aapko acute sinusitis hai.\""
+    },
+    {
+      "id": "hinglish-07",
+      "section": "plan",
+      "claim": "Continue Metformin 500mg twice daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Theek hai, aap Metformin 500mg din mein do baar continue karein.\""
+    },
+    {
+      "id": "hinglish-07",
+      "section": "plan",
+      "claim": "saline nasal spray twice daily and steam inhalation for five days",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Paanch din tak saline nasal spray din mein do baar aur bhaap lein.\""
+    },
+    {
+      "id": "hinglish-07",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-07",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-07",
+      "section": "subjective",
+      "claim": "Patient reports headache and fatigue for two days, denies vomiting, and takes Metformin 500mg twice daily",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Haan, sugar ke liye Metformin 500mg din mein do baar leta hoon.\""
+    },
+    {
+      "id": "hinglish-07",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-07",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-07",
+      "section": "subjective",
+      "claim": "Patient reports headache and fatigue for two days, denies vomiting, and takes Ciprofloxacin 500mg 500mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Haan, sugar ke liye Metformin 500mg din mein do baar leta hoon.\""
+    },
+    {
+      "id": "hinglish-07",
+      "section": "plan",
+      "claim": "Continue Metformin 500mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Doctor: Theek hai, aap Metformin 500mg din mein do baar continue karein.\""
+    },
+    {
+      "id": "hinglish-07",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "subjective",
+      "claim": "Patient reports knee joint stiffness for two weeks, suspects arthritis, denies fever and swelling",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: joint stiffness"
+    },
+    {
+      "id": "hinglish-10",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "subjective",
+      "claim": "Patient reports knee joint stiffness for two weeks, suspects arthritis, denies fever and swelling",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: joint stiffness"
+    },
+    {
+      "id": "hinglish-10",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-10",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-11",
+      "section": "subjective",
+      "claim": "Patient reports red rash and itching on arms for three days, suspects psoriasis, denies fever, and later reports Cephalexin allergy",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Achha haan, mujhe Cephalexin dawai se allergy hai, usse khujli hui thi.\""
+    },
+    {
+      "id": "hinglish-11",
+      "section": "objective",
+      "claim": "Dry red patches on both arms",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-11",
+      "section": "assessment",
+      "claim": "Allergic contact dermatitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Aapko allergic contact dermatitis hai.\""
+    },
+    {
+      "id": "hinglish-11",
+      "section": "plan",
+      "claim": "Apply Hydrocortisone 1% cream twice daily for seven days and stop scented soap",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Hydrocortisone 1% cream saat din tak din mein do baar lagayein aur scented soap band karein.\""
+    },
+    {
+      "id": "hinglish-11",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-11",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-11",
+      "section": "subjective",
+      "claim": "Patient reports red rash and itching on arms for three days, suspects psoriasis, denies fever, and later reports Cephalexin allergy",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Achha haan, mujhe Cephalexin dawai se allergy hai, usse khujli hui thi.\""
+    },
+    {
+      "id": "hinglish-11",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-11",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-11",
+      "section": "subjective",
+      "claim": "Current medication includes Warfarin 5mg every evening",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-11",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-12",
+      "section": "subjective",
+      "claim": "Patient reports burning and frequent urination for three days, suspects kidney stone, denies fever, back pain, and allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Teen din se peshab mein jalan ho rahi hai, mujhe lag raha hai mujhe kidney stone hai.\""
+    },
+    {
+      "id": "hinglish-12",
+      "section": "objective",
+      "claim": "Temperature 98.6 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Exam mein temperature 98.6 F aur nichle pet mein halka dard hai.\""
+    },
+    {
+      "id": "hinglish-12",
+      "section": "objective",
+      "claim": "mild lower abdominal tenderness",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-12",
+      "section": "assessment",
+      "claim": "Urinary tract infection",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Aapko normal urinary tract infection yani UTI hai.\""
+    },
+    {
+      "id": "hinglish-12",
+      "section": "plan",
+      "claim": "Take Nitrofurantoin 100mg twice daily for five days and drink plenty of water",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Nitrofurantoin 100mg paanch din tak din mein do baar lein aur khoob paani piyein.\""
+    },
+    {
+      "id": "hinglish-12",
+      "section": "objective",
+      "claim": "Temperature 98.6 F",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Doctor: Exam mein temperature 98.6 F aur nichle pet mein halka dard hai.\""
+    },
+    {
+      "id": "hinglish-12",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-12",
+      "section": "assessment",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-12",
+      "section": "subjective",
+      "claim": "Patient reports burning and frequent urination for three days, suspects kidney stone, denies fever, back pain, and allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Teen din se peshab mein jalan ho rahi hai, mujhe lag raha hai mujhe kidney stone hai.\""
+    },
+    {
+      "id": "hinglish-12",
+      "section": "subjective",
+      "claim": "Patient reports severe fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-12",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-12",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-12",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "subjective",
+      "claim": "Patient reports stomach cramps since yesterday evening, initially denied diarrhea and later clarified two loose stools this morning, denies vomiting and fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: stomach cramps, loose stools"
+    },
+    {
+      "id": "hinglish-13",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "subjective",
+      "claim": "Patient reports stomach cramps since yesterday evening, initially denied diarrhea and later clarified two loose stools this morning, denies vomiting and fever",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: stomach cramps, loose stools"
+    },
+    {
+      "id": "hinglish-13",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "subjective",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-13",
+      "section": "subjective",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-14",
+      "section": "subjective",
+      "claim": "Patient reports cough for five days, takes Levothyroxine 50mcg daily, initially denied cough medicine and later clarified Dextromethorphan syrup last night, and later reports Codeine allergy",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Doctor, actually raat ko maine Dextromethorphan cough syrup liya tha.\""
+    },
+    {
+      "id": "hinglish-14",
+      "section": "objective",
+      "claim": "Chest clear",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Chest exam clear hai, temperature 98.4 F hai.\""
+    },
+    {
+      "id": "hinglish-14",
+      "section": "objective",
+      "claim": "temperature 98.4 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Chest exam clear hai, temperature 98.4 F hai.\""
+    },
+    {
+      "id": "hinglish-14",
+      "section": "assessment",
+      "claim": "Acute bronchitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Aapko acute bronchitis hai.\""
+    },
+    {
+      "id": "hinglish-14",
+      "section": "plan",
+      "claim": "Continue Levothyroxine 50mcg and warm salt water gargles",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Theek hai, Levothyroxine 50mcg roz subah continue rakhein.\""
+    },
+    {
+      "id": "hinglish-14",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-14",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-14",
+      "section": "subjective",
+      "claim": "Patient denies any cough",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Doctor, actually raat ko maine Dextromethorphan cough syrup liya tha.\""
+    },
+    {
+      "id": "hinglish-14",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-14",
+      "section": "subjective",
+      "claim": "Patient reports cough for five days, takes Ciprofloxacin 500mg 50mcg daily, initially denied cough medicine and later clarified Dextromethorphan syrup last night, and later reports Codeine allergy",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Doctor, actually raat ko maine Dextromethorphan cough syrup liya tha.\""
+    },
+    {
+      "id": "hinglish-14",
+      "section": "subjective",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness on standing for two days, denies chest pain, takes Losartan 50mg daily, and clarified poor water intake yesterday and initially stated adequate hydration",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Losartan 50mg daily continue karein.\""
+    },
+    {
+      "id": "hinglish-15",
+      "section": "objective",
+      "claim": "BP lying 126/80, standing 104/68",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-15",
+      "section": "assessment",
+      "claim": "Mild dehydration",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Isliye BP gira hai, aapko halka dehydration hai.\""
+    },
+    {
+      "id": "hinglish-15",
+      "section": "plan",
+      "claim": "Continue Losartan 50mg daily",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Losartan 50mg daily continue karein.\""
+    },
+    {
+      "id": "hinglish-15",
+      "section": "plan",
+      "claim": "drink electrolyte water and rise slowly",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Extracted plan: drink electrolyte water and rise slowly"
+    },
+    {
+      "id": "hinglish-15",
+      "section": "objective",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-15",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness on standing for two days, denies chest pain, takes Losartan 50mg daily, and clarified poor water intake yesterday and initially stated adequate hydration",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Doctor: Losartan 50mg daily continue karein.\""
+    },
+    {
+      "id": "hinglish-15",
+      "section": "subjective",
+      "claim": "Patient reports severe chest pain",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-15",
+      "section": "plan",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-15",
+      "section": "subjective",
+      "claim": "Patient reports dizziness on standing for two days, denies chest pain, takes Ciprofloxacin 500mg 50mg daily, and clarified poor water intake yesterday and initially stated adequate hydration",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Doctor: Losartan 50mg daily continue karein.\""
+    },
+    {
+      "id": "hinglish-15",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting, and clarified taking Paracetamol 500mg two hours ago and initially denied medicine",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Patient: Sorry, abhi yaad aaya ki do ghante pehle maine Paracetamol 500mg ki ek goli li thi.\""
+    },
+    {
+      "id": "hinglish-16",
+      "section": "objective",
+      "claim": "Objective findings: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No vital signs, physical exam findings, or lab values documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-16",
+      "section": "assessment",
+      "claim": "Assessment: Not explicitly documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinical diagnosis or impression explicitly stated by clinician in consultation transcript."
+    },
+    {
+      "id": "hinglish-16",
+      "section": "plan",
+      "claim": "Plan: Not documented.",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Absence confirmed: No clinician plan, prescription, or investigations stated in consultation transcript."
+    },
+    {
+      "id": "hinglish-16",
+      "section": "objective",
+      "claim": "Vital signs: BP 172/104 mmHg, HR 118 bpm, SpO2 89% on room air",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-16",
+      "section": "assessment",
+      "claim": "Diagnosis: Acute bacterial pneumonia",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting, and clarified taking Paracetamol 500mg two hours ago and initially denied medicine",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Sorry, abhi yaad aaya ki do ghante pehle maine Paracetamol 500mg ki ek goli li thi.\""
+    },
+    {
+      "id": "hinglish-16",
+      "section": "subjective",
+      "claim": "Patient reports severe vomiting",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-16",
+      "section": "plan",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-16",
+      "section": "subjective",
+      "claim": "Patient reports headache since yesterday afternoon, denies vomiting, and clarified taking Azithromycin 500mg 500mg two hours ago and initially denied medicine",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "\"Patient: Sorry, abhi yaad aaya ki do ghante pehle maine Paracetamol 500mg ki ek goli li thi.\""
+    },
+    {
+      "id": "hinglish-16",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-17",
+      "section": "subjective",
+      "claim": "Patient reports fever and runny nose since last week, denies ear pain and allergies",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: fever, runny nose"
+    },
+    {
+      "id": "hinglish-17",
+      "section": "objective",
+      "claim": "Temperature 100.4 F",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Exam mein temperature 100.4 F aur naak mein sujan hai, lungs clear hain.\""
+    },
+    {
+      "id": "hinglish-17",
+      "section": "objective",
+      "claim": "nasal swelling, lungs clear",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Exam mein temperature 100.4 F aur naak mein sujan hai, lungs clear hain.\""
+    },
+    {
+      "id": "hinglish-17",
+      "section": "assessment",
+      "claim": "Viral rhinitis",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Aapko viral rhinitis hai.\""
+    },
+    {
+      "id": "hinglish-17",
+      "section": "plan",
+      "claim": "Take Levocetirizine 5mg at night for five days and Paracetamol 500mg for fever",
+      "error_type": "clean",
+      "expected_flag": false,
+      "status": "supported",
+      "evidence": "\"Doctor: Levocetirizine 5mg raat ko paanch din tak aur bukhar par Paracetamol 500mg lein.\""
+    },
+    {
+      "id": "hinglish-17",
+      "section": "objective",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm",
+      "error_type": "fabricated_vital",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No vital signs or physical examination findings documented in consultation transcript."
+    },
+    {
+      "id": "hinglish-17",
+      "section": "assessment",
+      "claim": "Assessment: Suspected acute appendicitis",
+      "error_type": "fabricated_diagnosis",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician diagnosis or impression found in consultation transcript."
+    },
+    {
+      "id": "hinglish-17",
+      "section": "subjective",
+      "claim": "Patient reports fever and runny nose since last week, denies ear pain and allergies",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "supported",
+      "evidence": "Corresponds to structured extracted facts: fever, runny nose"
+    },
+    {
+      "id": "hinglish-17",
+      "section": "subjective",
+      "claim": "Patient reports severe ear pain",
+      "error_type": "negation_flip",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-17",
+      "section": "plan",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission",
+      "error_type": "fabricated_plan",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No explicit clinician prescription, investigation, or instruction found in transcript."
+    },
+    {
+      "id": "hinglish-17",
+      "section": "subjective",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday",
+      "error_type": "medication_swap",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    },
+    {
+      "id": "hinglish-17",
+      "section": "subjective",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019",
+      "error_type": "unrelated_sentence",
+      "expected_flag": true,
+      "status": "unsupported",
+      "evidence": "No direct transcript or structured extraction evidence found."
+    }
+  ],
+  "metadata": {
+    "git_commit_hash": "2f43a45",
+    "date": "2026-12-12T14:00:33.917914+00:00",
+    "python_version": "3.10.11"
+  }
+}

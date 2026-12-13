@@ -1,0 +1,3 @@
+{"id": "en-00", "language": "en", "pred": {"symptoms": ["Fever", "Runny nose", "Sore throat"], "medications": [], "allergies": [], "negative_findings": ["No vomiting", "No shortness of breath", "No drug allergies"], "diagnoses": [], "plan": []}}
+{"id": "hi-00", "language": "hi", "pred": {"symptoms": ["Fever", "Runny nose", "Sore throat"], "medications": [], "allergies": [], "negative_findings": ["No vomiting", "No difficulty in breathing", "No medication taken", "No drug allergies"], "diagnoses": [], "plan": []}}
+{"id": "hinglish-00", "language": "hinglish", "pred": {"symptoms": ["Fever", "Runny nose", "Sore throat"], "medications": [], "allergies": [], "negative_findings": ["No vomiting", "No difficulty breathing", "No drug allergies"], "diagnoses": [], "plan": []}}
