@@ -7,11 +7,27 @@
   ],
   "limit": 24,
   "dataset": "C:\\Users\\praba\\OneDrive\\Desktop\\Medscribe\\evaluation\\data\\transcripts.jsonl",
-  "completed_samples": 3,
+  "completed_samples": 24,
   "total_samples": 24,
-  "stopped_on_429": true,
+  "stopped_on_429": false,
   "by_category": {
     "symptoms": {
+      "tp": 51,
+      "fp": 16,
+      "fn": 11,
+      "precision": 0.761194,
+      "recall": 0.822581,
+      "f1": 0.790698
+    },
+    "medications": {
+      "tp": 18,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.947368,
+      "recall": 1.0,
+      "f1": 0.972973
+    },
+    "allergies": {
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -19,83 +35,83 @@
       "recall": 1.0,
       "f1": 1.0
     },
-    "medications": {
-      "tp": 0,
-      "fp": 0,
-      "fn": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
-    },
-    "allergies": {
-      "tp": 0,
-      "fp": 0,
-      "fn": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
-    },
     "negative_findings": {
-      "tp": 4,
-      "fp": 6,
-      "fn": 5,
-      "precision": 0.4,
-      "recall": 0.444444,
-      "f1": 0.421053
+      "tp": 34,
+      "fp": 34,
+      "fn": 14,
+      "precision": 0.5,
+      "recall": 0.708333,
+      "f1": 0.586207
     },
     "diagnoses": {
-      "tp": 0,
-      "fp": 0,
-      "fn": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "tp": 8,
+      "fp": 4,
+      "fn": 4,
+      "precision": 0.666667,
+      "recall": 0.666667,
+      "f1": 0.666667
     },
     "plan": {
-      "tp": 0,
-      "fp": 0,
-      "fn": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "tp": 9,
+      "fp": 25,
+      "fn": 25,
+      "precision": 0.264706,
+      "recall": 0.264706,
+      "f1": 0.264706
     }
   },
   "by_language": {
     "en": {
-      "tp": 5,
-      "fp": 1,
-      "fn": 1,
-      "precision": 0.833333,
-      "recall": 0.833333,
-      "f1": 0.833333
+      "tp": 42,
+      "fp": 28,
+      "fn": 21,
+      "precision": 0.6,
+      "recall": 0.666667,
+      "f1": 0.631579
     },
     "hi": {
-      "tp": 4,
-      "fp": 3,
-      "fn": 2,
-      "precision": 0.571429,
-      "recall": 0.666667,
-      "f1": 0.615385
+      "tp": 44,
+      "fp": 26,
+      "fn": 16,
+      "precision": 0.628571,
+      "recall": 0.733333,
+      "f1": 0.676923
     },
     "hinglish": {
-      "tp": 4,
-      "fp": 2,
-      "fn": 2,
-      "precision": 0.666667,
-      "recall": 0.666667,
+      "tp": 43,
+      "fp": 26,
+      "fn": 17,
+      "precision": 0.623188,
+      "recall": 0.716667,
       "f1": 0.666667
     }
   },
   "overall": {
-    "tp": 13,
-    "fp": 6,
-    "fn": 5,
-    "precision": 0.684211,
-    "recall": 0.722222,
-    "f1": 0.702703
+    "tp": 129,
+    "fp": 80,
+    "fn": 54,
+    "precision": 0.617225,
+    "recall": 0.704918,
+    "f1": 0.658163
   },
   "lenient_by_category": {
     "symptoms": {
+      "tp": 55,
+      "fp": 12,
+      "fn": 7,
+      "precision": 0.820896,
+      "recall": 0.887097,
+      "f1": 0.852713
+    },
+    "medications": {
+      "tp": 18,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.947368,
+      "recall": 1.0,
+      "f1": 0.972973
+    },
+    "allergies": {
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -103,32 +119,16 @@
       "recall": 1.0,
       "f1": 1.0
     },
-    "medications": {
-      "tp": 0,
-      "fp": 0,
-      "fn": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
-    },
-    "allergies": {
-      "tp": 0,
-      "fp": 0,
-      "fn": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
-    },
     "negative_findings": {
-      "tp": 6,
-      "fp": 4,
-      "fn": 3,
-      "precision": 0.6,
-      "recall": 0.666667,
-      "f1": 0.631579
+      "tp": 42,
+      "fp": 26,
+      "fn": 6,
+      "precision": 0.617647,
+      "recall": 0.875,
+      "f1": 0.724138
     },
     "diagnoses": {
-      "tp": 0,
+      "tp": 12,
       "fp": 0,
       "fn": 0,
       "precision": 1.0,
@@ -136,47 +136,47 @@
       "f1": 1.0
     },
     "plan": {
-      "tp": 0,
-      "fp": 0,
-      "fn": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "tp": 30,
+      "fp": 4,
+      "fn": 4,
+      "precision": 0.882353,
+      "recall": 0.882353,
+      "f1": 0.882353
     }
   },
   "lenient_by_language": {
     "en": {
-      "tp": 5,
-      "fp": 1,
-      "fn": 1,
-      "precision": 0.833333,
-      "recall": 0.833333,
-      "f1": 0.833333
+      "tp": 59,
+      "fp": 11,
+      "fn": 4,
+      "precision": 0.842857,
+      "recall": 0.936508,
+      "f1": 0.887218
     },
     "hi": {
-      "tp": 5,
-      "fp": 2,
-      "fn": 1,
-      "precision": 0.714286,
-      "recall": 0.833333,
-      "f1": 0.769231
+      "tp": 55,
+      "fp": 15,
+      "fn": 5,
+      "precision": 0.785714,
+      "recall": 0.916667,
+      "f1": 0.846154
     },
     "hinglish": {
-      "tp": 5,
-      "fp": 1,
-      "fn": 1,
-      "precision": 0.833333,
-      "recall": 0.833333,
-      "f1": 0.833333
+      "tp": 52,
+      "fp": 17,
+      "fn": 8,
+      "precision": 0.753623,
+      "recall": 0.866667,
+      "f1": 0.806202
     }
   },
   "lenient_overall": {
-    "tp": 15,
-    "fp": 4,
-    "fn": 3,
-    "precision": 0.789474,
-    "recall": 0.833333,
-    "f1": 0.810811
+    "tp": 166,
+    "fp": 43,
+    "fn": 17,
+    "precision": 0.794258,
+    "recall": 0.907104,
+    "f1": 0.846939
   },
   "items": [
     {
@@ -407,16 +407,1805 @@
       "strict_tp": 0,
       "strict_fp": 0,
       "strict_fn": 0
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "category": "symptoms",
+      "gold": [
+        "cold",
+        "nasal congestion",
+        "fever",
+        "dry cough"
+      ],
+      "predicted": [
+        "Cold",
+        "Nasal congestion",
+        "Fever",
+        "Dry cough"
+      ],
+      "strict_tp": 4,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "category": "negative_findings",
+      "gold": [
+        "no nausea",
+        "no chest pain",
+        "no known allergies"
+      ],
+      "predicted": [
+        "No ear pain",
+        "No nausea",
+        "No chest pain",
+        "No known medication allergies",
+        "No chronic conditions such as asthma or diabetes"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 3,
+      "strict_fn": 1
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-01",
+      "language": "hi",
+      "category": "symptoms",
+      "gold": [
+        "cold",
+        "nasal congestion",
+        "fever",
+        "dry cough"
+      ],
+      "predicted": [
+        "Cold",
+        "Nasal congestion",
+        "Fever",
+        "Dry cough"
+      ],
+      "strict_tp": 4,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-01",
+      "language": "hi",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-01",
+      "language": "hi",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-01",
+      "language": "hi",
+      "category": "negative_findings",
+      "gold": [
+        "no chest pain",
+        "no dizziness",
+        "no allergies"
+      ],
+      "predicted": [
+        "No chest pain",
+        "No dizziness",
+        "No medication taken",
+        "No drug allergies",
+        "No history of diabetes",
+        "No history of asthma"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 4,
+      "strict_fn": 1
+    },
+    {
+      "id": "hi-01",
+      "language": "hi",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-01",
+      "language": "hi",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-01",
+      "language": "hinglish",
+      "category": "symptoms",
+      "gold": [
+        "cold",
+        "nasal congestion",
+        "fever",
+        "dry cough"
+      ],
+      "predicted": [
+        "Cold",
+        "Nasal congestion",
+        "Fever",
+        "Dry cough"
+      ],
+      "strict_tp": 4,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-01",
+      "language": "hinglish",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-01",
+      "language": "hinglish",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-01",
+      "language": "hinglish",
+      "category": "negative_findings",
+      "gold": [
+        "no chest pain",
+        "no dizziness",
+        "no allergies"
+      ],
+      "predicted": [
+        "No chest pain",
+        "No dizziness",
+        "No medication taken",
+        "No known allergies",
+        "No history of diabetes",
+        "No history of asthma"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 4,
+      "strict_fn": 1
+    },
+    {
+      "id": "hinglish-01",
+      "language": "hinglish",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-01",
+      "language": "hinglish",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "category": "symptoms",
+      "gold": [
+        "fever",
+        "cold",
+        "blocked nose",
+        "sneezing"
+      ],
+      "predicted": [
+        "Fever",
+        "Cold",
+        "Blocked nose",
+        "Sneezing"
+      ],
+      "strict_tp": 4,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "category": "medications",
+      "gold": [
+        "Paracetamol",
+        "Cetirizine"
+      ],
+      "predicted": [
+        "Paracetamol",
+        "Cetirizine"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no allergies"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No allergies"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "category": "diagnoses",
+      "gold": [
+        "upper respiratory tract infection"
+      ],
+      "predicted": [
+        "Acute upper respiratory tract infection"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "category": "plan",
+      "gold": [
+        "Paracetamol 500mg twice daily",
+        "Cetirizine 10mg once at bedtime",
+        "warm fluids",
+        "follow up in three days"
+      ],
+      "predicted": [
+        "Take Paracetamol 500mg twice daily for fever",
+        "Take Cetirizine 10mg once at bedtime for cold",
+        "Drink warm fluids",
+        "Follow up in three days"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 3,
+      "strict_fn": 3
+    },
+    {
+      "id": "hi-02",
+      "language": "hi",
+      "category": "symptoms",
+      "gold": [
+        "fever",
+        "cold",
+        "sneezing"
+      ],
+      "predicted": [
+        "Fever",
+        "Cold",
+        "Sneezing"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-02",
+      "language": "hi",
+      "category": "medications",
+      "gold": [
+        "Paracetamol",
+        "Cetirizine"
+      ],
+      "predicted": [
+        "Paracetamol",
+        "Cetirizine"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-02",
+      "language": "hi",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-02",
+      "language": "hi",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no allergies"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No allergies"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-02",
+      "language": "hi",
+      "category": "diagnoses",
+      "gold": [
+        "viral respiratory infection"
+      ],
+      "predicted": [
+        "Common viral respiratory infection"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "hi-02",
+      "language": "hi",
+      "category": "plan",
+      "gold": [
+        "Paracetamol 500mg twice daily",
+        "Cetirizine 10mg once at night",
+        "follow up in three days"
+      ],
+      "predicted": [
+        "Take Paracetamol 500mg twice daily for fever",
+        "Take Cetirizine 10mg once at night for cold",
+        "Follow up in 3 days"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 3,
+      "strict_fn": 3
+    },
+    {
+      "id": "hinglish-02",
+      "language": "hinglish",
+      "category": "symptoms",
+      "gold": [
+        "fever",
+        "cold",
+        "sneezing"
+      ],
+      "predicted": [
+        "Fever",
+        "Cold",
+        "Sneezing"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-02",
+      "language": "hinglish",
+      "category": "medications",
+      "gold": [
+        "Paracetamol",
+        "Cetirizine"
+      ],
+      "predicted": [
+        "Paracetamol",
+        "Cetirizine"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-02",
+      "language": "hinglish",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-02",
+      "language": "hinglish",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no allergies"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No drug allergies"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "hinglish-02",
+      "language": "hinglish",
+      "category": "diagnoses",
+      "gold": [
+        "viral respiratory infection"
+      ],
+      "predicted": [
+        "Normal viral respiratory infection"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "hinglish-02",
+      "language": "hinglish",
+      "category": "plan",
+      "gold": [
+        "Paracetamol 500mg twice daily",
+        "Cetirizine 10mg at bedtime",
+        "follow up in three days"
+      ],
+      "predicted": [
+        "Take Paracetamol 500mg twice daily for fever",
+        "Take Cetirizine 10mg at night before sleep",
+        "Follow up in 3 days"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 3,
+      "strict_fn": 3
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "category": "symptoms",
+      "gold": [
+        "cold",
+        "fever",
+        "body ache",
+        "clear phlegm"
+      ],
+      "predicted": [
+        "Cold",
+        "Fever",
+        "Body ache",
+        "Phlegm"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "category": "medications",
+      "gold": [
+        "Acetaminophen"
+      ],
+      "predicted": [
+        "Acetaminophen"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "category": "allergies",
+      "gold": [
+        "Ibuprofen"
+      ],
+      "predicted": [
+        "Ibuprofen"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "category": "negative_findings",
+      "gold": [
+        "no shortness of breath"
+      ],
+      "predicted": [
+        "No shortness of breath",
+        "No antibiotics needed"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 1,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "category": "diagnoses",
+      "gold": [
+        "viral fever"
+      ],
+      "predicted": [
+        "Uncomplicated viral fever"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "category": "plan",
+      "gold": [
+        "Acetaminophen 650mg every eight hours",
+        "steam inhalation twice daily"
+      ],
+      "predicted": [
+        "Acetaminophen 650mg every eight hours as needed",
+        "Steam inhalation twice daily"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "hi-03",
+      "language": "hi",
+      "category": "symptoms",
+      "gold": [
+        "cold",
+        "fever",
+        "body ache",
+        "phlegm"
+      ],
+      "predicted": [
+        "Common cold",
+        "Fever",
+        "Body ache",
+        "Cough with sputum"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 2,
+      "strict_fn": 2
+    },
+    {
+      "id": "hi-03",
+      "language": "hi",
+      "category": "medications",
+      "gold": [
+        "Paracetamol"
+      ],
+      "predicted": [
+        "Paracetamol"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-03",
+      "language": "hi",
+      "category": "allergies",
+      "gold": [
+        "Ibuprofen"
+      ],
+      "predicted": [
+        "Ibuprofen"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-03",
+      "language": "hi",
+      "category": "negative_findings",
+      "gold": [
+        "no shortness of breath"
+      ],
+      "predicted": [
+        "No shortness of breath"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-03",
+      "language": "hi",
+      "category": "diagnoses",
+      "gold": [
+        "viral fever"
+      ],
+      "predicted": [
+        "Viral fever"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-03",
+      "language": "hi",
+      "category": "plan",
+      "gold": [
+        "Paracetamol 650mg",
+        "steam inhalation twice daily"
+      ],
+      "predicted": [
+        "Take Paracetamol 650mg as needed",
+        "Take steam inhalation twice daily"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 2,
+      "strict_fn": 2
+    },
+    {
+      "id": "hinglish-03",
+      "language": "hinglish",
+      "category": "symptoms",
+      "gold": [
+        "cold",
+        "fever",
+        "body ache",
+        "phlegm"
+      ],
+      "predicted": [
+        "Cold",
+        "Fever",
+        "Body pain",
+        "Cough"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 2,
+      "strict_fn": 2
+    },
+    {
+      "id": "hinglish-03",
+      "language": "hinglish",
+      "category": "medications",
+      "gold": [
+        "Paracetamol"
+      ],
+      "predicted": [
+        "Paracetamol"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-03",
+      "language": "hinglish",
+      "category": "allergies",
+      "gold": [
+        "Ibuprofen"
+      ],
+      "predicted": [
+        "Ibuprofen"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-03",
+      "language": "hinglish",
+      "category": "negative_findings",
+      "gold": [
+        "no shortness of breath"
+      ],
+      "predicted": [
+        "No shortness of breath"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-03",
+      "language": "hinglish",
+      "category": "diagnoses",
+      "gold": [
+        "viral fever"
+      ],
+      "predicted": [
+        "Viral fever"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-03",
+      "language": "hinglish",
+      "category": "plan",
+      "gold": [
+        "Paracetamol 650mg",
+        "steam inhalation twice daily"
+      ],
+      "predicted": [
+        "Take Paracetamol 650mg as needed",
+        "Take steam inhalation twice daily"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 2,
+      "strict_fn": 2
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "category": "symptoms",
+      "gold": [
+        "throbbing headache"
+      ],
+      "predicted": [
+        "Headache"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "category": "negative_findings",
+      "gold": [
+        "no blurred vision",
+        "no fever",
+        "no neck stiffness"
+      ],
+      "predicted": [
+        "Vomiting",
+        "Blurred vision",
+        "Fever",
+        "Neck stiffness"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 4,
+      "strict_fn": 3
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-04",
+      "language": "hi",
+      "category": "symptoms",
+      "gold": [
+        "headache"
+      ],
+      "predicted": [
+        "Headache"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-04",
+      "language": "hi",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-04",
+      "language": "hi",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-04",
+      "language": "hi",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no blurred vision",
+        "no fever"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No blurred vision",
+        "No fever",
+        "No neck stiffness",
+        "No regular medications",
+        "No drug allergies"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 3,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-04",
+      "language": "hi",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-04",
+      "language": "hi",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-04",
+      "language": "hinglish",
+      "category": "symptoms",
+      "gold": [
+        "headache"
+      ],
+      "predicted": [
+        "Headache"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-04",
+      "language": "hinglish",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-04",
+      "language": "hinglish",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-04",
+      "language": "hinglish",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no blurred vision",
+        "no fever"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No blurred vision",
+        "No fever",
+        "No neck stiffness",
+        "No regular medications",
+        "No drug allergies"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 3,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-04",
+      "language": "hinglish",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-04",
+      "language": "hinglish",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "category": "symptoms",
+      "gold": [
+        "headache",
+        "poor sleep"
+      ],
+      "predicted": [
+        "Headache",
+        "Poor sleep"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "category": "allergies",
+      "gold": [
+        "Sulfa drugs"
+      ],
+      "predicted": [
+        "Sulfa drugs"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no dizziness"
+      ],
+      "predicted": [
+        "Vomiting",
+        "Dizziness",
+        "Nausea"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 3,
+      "strict_fn": 2
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-05",
+      "language": "hi",
+      "category": "symptoms",
+      "gold": [
+        "headache",
+        "poor sleep"
+      ],
+      "predicted": [
+        "Headache",
+        "Insomnia"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "hi-05",
+      "language": "hi",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-05",
+      "language": "hi",
+      "category": "allergies",
+      "gold": [
+        "Sulfa drugs"
+      ],
+      "predicted": [
+        "Sulfa drugs"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-05",
+      "language": "hi",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no dizziness"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No dizziness",
+        "No pain medication taken"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 1,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-05",
+      "language": "hi",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-05",
+      "language": "hi",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-05",
+      "language": "hinglish",
+      "category": "symptoms",
+      "gold": [
+        "headache",
+        "poor sleep"
+      ],
+      "predicted": [
+        "Headache",
+        "Insomnia"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "hinglish-05",
+      "language": "hinglish",
+      "category": "medications",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-05",
+      "language": "hinglish",
+      "category": "allergies",
+      "gold": [
+        "Sulfa"
+      ],
+      "predicted": [
+        "Sulfa"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-05",
+      "language": "hinglish",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting",
+        "no dizziness"
+      ],
+      "predicted": [
+        "No vomiting",
+        "No dizziness",
+        "No medication taken for pain"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 1,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-05",
+      "language": "hinglish",
+      "category": "diagnoses",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-05",
+      "language": "hinglish",
+      "category": "plan",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "category": "symptoms",
+      "gold": [
+        "severe headache"
+      ],
+      "predicted": [
+        "Headache"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 1,
+      "strict_fn": 1
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "category": "medications",
+      "gold": [
+        "Amlodipine",
+        "Sumatriptan"
+      ],
+      "predicted": [
+        "Amlodipine",
+        "Sumatriptan"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "category": "allergies",
+      "gold": [
+        "Penicillin"
+      ],
+      "predicted": [
+        "Penicillin"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting"
+      ],
+      "predicted": [
+        "No vomiting"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "category": "diagnoses",
+      "gold": [
+        "tension headache"
+      ],
+      "predicted": [
+        "Tension headache"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "category": "plan",
+      "gold": [
+        "Sumatriptan 50mg",
+        "hydration",
+        "keep taking your daily Amlodipine 5mg"
+      ],
+      "predicted": [
+        "Continue Amlodipine 5mg daily",
+        "Take Sumatriptan 50mg if an acute episode starts",
+        "Maintain hydration"
+      ],
+      "strict_tp": 0,
+      "strict_fp": 3,
+      "strict_fn": 3
+    },
+    {
+      "id": "hi-06",
+      "language": "hi",
+      "category": "symptoms",
+      "gold": [
+        "headache"
+      ],
+      "predicted": [
+        "Headache"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-06",
+      "language": "hi",
+      "category": "medications",
+      "gold": [
+        "Amlodipine",
+        "Sumatriptan"
+      ],
+      "predicted": [
+        "Amlodipine",
+        "Sumatriptan"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-06",
+      "language": "hi",
+      "category": "allergies",
+      "gold": [
+        "Penicillin"
+      ],
+      "predicted": [
+        "Penicillin"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-06",
+      "language": "hi",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting"
+      ],
+      "predicted": [
+        "No vomiting"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-06",
+      "language": "hi",
+      "category": "diagnoses",
+      "gold": [
+        "tension headache"
+      ],
+      "predicted": [
+        "Tension headache"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-06",
+      "language": "hi",
+      "category": "plan",
+      "gold": [
+        "continue Amlodipine 5mg",
+        "Sumatriptan 50mg",
+        "drink water"
+      ],
+      "predicted": [
+        "Continue Amlodipine 5mg regularly",
+        "Take Sumatriptan 50mg for severe pain",
+        "Drink water"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 2,
+      "strict_fn": 2
+    },
+    {
+      "id": "hinglish-06",
+      "language": "hinglish",
+      "category": "symptoms",
+      "gold": [
+        "headache"
+      ],
+      "predicted": [
+        "Headache"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-06",
+      "language": "hinglish",
+      "category": "medications",
+      "gold": [
+        "Amlodipine",
+        "Sumatriptan"
+      ],
+      "predicted": [
+        "Amlodipine",
+        "Sumatriptan"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-06",
+      "language": "hinglish",
+      "category": "allergies",
+      "gold": [
+        "Penicillin"
+      ],
+      "predicted": [
+        "Penicillin"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-06",
+      "language": "hinglish",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting"
+      ],
+      "predicted": [
+        "No vomiting"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-06",
+      "language": "hinglish",
+      "category": "diagnoses",
+      "gold": [
+        "tension headache"
+      ],
+      "predicted": [
+        "Tension headache"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-06",
+      "language": "hinglish",
+      "category": "plan",
+      "gold": [
+        "continue Amlodipine 5mg daily",
+        "Sumatriptan 50mg",
+        "drink water"
+      ],
+      "predicted": [
+        "Continue Amlodipine 5mg daily",
+        "Take Sumatriptan 50mg for severe pain",
+        "Drink plenty of water"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 2,
+      "strict_fn": 2
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "category": "symptoms",
+      "gold": [
+        "frontal headache",
+        "fatigued",
+        "sensitivity to loud noise"
+      ],
+      "predicted": [
+        "Headache",
+        "Fatigue",
+        "Sensitivity to loud noise",
+        "Heavy forehead"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 3,
+      "strict_fn": 2
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "category": "medications",
+      "gold": [
+        "Metformin"
+      ],
+      "predicted": [
+        "Metformin",
+        "Saline nasal spray"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 1,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting"
+      ],
+      "predicted": [
+        "No vomiting"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "category": "diagnoses",
+      "gold": [
+        "acute sinusitis"
+      ],
+      "predicted": [
+        "Acute sinusitis"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "category": "plan",
+      "gold": [
+        "continue Metformin 500mg twice daily",
+        "saline nasal spray twice daily",
+        "steam inhalation for five days"
+      ],
+      "predicted": [
+        "Continue Metformin 500mg twice daily",
+        "Saline nasal spray twice daily",
+        "Steam inhalation for five days"
+      ],
+      "strict_tp": 3,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-07",
+      "language": "hi",
+      "category": "symptoms",
+      "gold": [
+        "headache",
+        "fatigue"
+      ],
+      "predicted": [
+        "Headache",
+        "Fatigue",
+        "Sinus pain",
+        "Heavy forehead"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 2,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-07",
+      "language": "hi",
+      "category": "medications",
+      "gold": [
+        "Metformin"
+      ],
+      "predicted": [
+        "Metformin"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-07",
+      "language": "hi",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-07",
+      "language": "hi",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting"
+      ],
+      "predicted": [
+        "No vomiting"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-07",
+      "language": "hi",
+      "category": "diagnoses",
+      "gold": [
+        "acute sinusitis"
+      ],
+      "predicted": [
+        "Acute sinusitis"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hi-07",
+      "language": "hi",
+      "category": "plan",
+      "gold": [
+        "continue Metformin 500mg twice daily",
+        "saline nasal spray twice daily",
+        "steam inhalation for five days"
+      ],
+      "predicted": [
+        "Continue Metformin 500mg twice daily",
+        "Saline nasal spray twice daily for 5 days",
+        "Steam inhalation"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 2,
+      "strict_fn": 2
+    },
+    {
+      "id": "hinglish-07",
+      "language": "hinglish",
+      "category": "symptoms",
+      "gold": [
+        "headache",
+        "fatigue"
+      ],
+      "predicted": [
+        "Headache",
+        "Fatigue",
+        "Sinus tenderness",
+        "Heavy forehead"
+      ],
+      "strict_tp": 2,
+      "strict_fp": 2,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-07",
+      "language": "hinglish",
+      "category": "medications",
+      "gold": [
+        "Metformin"
+      ],
+      "predicted": [
+        "Metformin"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-07",
+      "language": "hinglish",
+      "category": "allergies",
+      "gold": [],
+      "predicted": [],
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-07",
+      "language": "hinglish",
+      "category": "negative_findings",
+      "gold": [
+        "no vomiting"
+      ],
+      "predicted": [
+        "No vomiting"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-07",
+      "language": "hinglish",
+      "category": "diagnoses",
+      "gold": [
+        "acute sinusitis"
+      ],
+      "predicted": [
+        "Acute sinusitis"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0
+    },
+    {
+      "id": "hinglish-07",
+      "language": "hinglish",
+      "category": "plan",
+      "gold": [
+        "continue Metformin 500mg twice daily",
+        "saline nasal spray twice daily",
+        "steam inhalation for five days"
+      ],
+      "predicted": [
+        "Continue Metformin 500mg twice daily",
+        "Saline nasal spray twice daily for 5 days",
+        "Steam inhalation for 5 days"
+      ],
+      "strict_tp": 1,
+      "strict_fp": 2,
+      "strict_fn": 2
     }
   ],
   "token_usage": {
-    "prompt_tokens": 4044,
-    "completion_tokens": 708,
-    "total_tokens": 4752
+    "prompt_tokens": 1359,
+    "completion_tokens": 411,
+    "total_tokens": 1770
   },
   "metadata": {
-    "git_commit_hash": "2f43a45",
-    "date": "2026-12-12T14:03:05.472726+00:00",
+    "git_commit_hash": "decd906",
+    "date": "2026-12-13T13:45:44.690209+00:00",
     "python_version": "3.10.11",
     "model_id": "qwen/qwen3.8-27b"
   }

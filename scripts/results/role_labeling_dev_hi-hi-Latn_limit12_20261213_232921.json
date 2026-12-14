@@ -1,0 +1,1008 @@
+{
+  "split": "dev",
+  "languages": [
+    "hi",
+    "hi-Latn"
+  ],
+  "limit": 12,
+  "completed_samples": 12,
+  "total_samples": 12,
+  "stopped_on_429": false,
+  "items": [
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 0,
+      "text": "\u0928\u092e\u0938\u094d\u0924\u0947 \u092e\u0940\u0930\u093e \u091c\u0940, \u092c\u0924\u093e\u0907\u090f \u0906\u091c \u0915\u094d\u092f\u093e \u0924\u0915\u0932\u0940\u092b \u0932\u0947\u0915\u0930 \u0906\u0908 \u0939\u0948\u0902?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 1,
+      "text": "\u0921\u0949\u0915\u094d\u091f\u0930 \u0938\u093e\u0939\u092c, \u0915\u0932 \u0930\u093e\u0924 \u0938\u0947 \u092e\u0941\u091d\u0947 \u092c\u0939\u0941\u0924 \u0924\u0947\u091c \u092a\u0947\u091f \u0926\u0930\u094d\u0926 \u0914\u0930 \u092e\u0930\u094b\u0921\u093c \u0939\u094b \u0930\u0939\u0940 \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 2,
+      "text": "\u0915\u094d\u092f\u093e \u0938\u093e\u0925 \u092e\u0947\u0902 \u0909\u0932\u094d\u091f\u0940 \u092f\u093e \u0926\u0938\u094d\u0924 \u0915\u0940 \u092d\u0940 \u0938\u092e\u0938\u094d\u092f\u093e \u0939\u0941\u0908 \u0939\u0948?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 3,
+      "text": "\u091c\u0940",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 4,
+      "text": "\u0938\u0941\u092c\u0939 \u0938\u0947 \u0924\u0940\u0928 \u092c\u093e\u0930 \u092a\u0924\u0932\u0947 \u0926\u0938\u094d\u0924 \u0939\u0941\u090f \u0939\u0948\u0902 \u0914\u0930 \u0939\u0932\u094d\u0915\u093e \u092c\u0941\u0916\u093e\u0930 \u092d\u0940 \u0932\u0917 \u0930\u0939\u093e \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 5,
+      "text": "\u0915\u0932 \u092c\u093e\u0939\u0930 \u0915\u093e \u0915\u0941\u091b \u0924\u0932\u093e \u0939\u0941\u0906 \u092f\u093e \u092c\u093e\u0938\u0940 \u0916\u093e\u0928\u093e \u0916\u093e\u092f\u093e \u0925\u093e \u0915\u094d\u092f\u093e?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 6,
+      "text": "\u0939\u093e\u0901, \u0936\u093e\u092e \u0915\u094b \u0938\u0921\u093c\u0915 \u0915\u093f\u0928\u093e\u0930\u0947 \u091a\u093e\u091f \u0916\u093e\u0908 \u0925\u0940, \u0909\u0938\u0915\u0947 \u092c\u093e\u0926 \u0938\u0947 \u0924\u092c\u0940\u092f\u0924 \u0916\u0930\u093e\u092c \u0939\u0941\u0908\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 7,
+      "text": "\u0932\u0917\u0924\u093e \u0939\u0948 \u092a\u0947\u091f \u0915\u093e \u0938\u0902\u0915\u094d\u0930\u092e\u0923 \u0939\u0948\u0964 \u0906\u091c \u0909\u092c\u0932\u093e \u092a\u093e\u0928\u0940 \u0914\u0930 \u0913\u0906\u0930\u090f\u0938 \u0918\u094b\u0932 \u0926\u093f\u0928 \u092e\u0947\u0902 \u0915\u0908 \u092c\u093e\u0930 \u092a\u093f\u090f\u0902\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-00",
+      "i": 8,
+      "text": "\u092f\u0939 \u0926\u0935\u093e \u0924\u0940\u0928 \u0926\u093f\u0928 \u0938\u0941\u092c\u0939-\u0936\u093e\u092e \u0916\u093e\u0928\u0947 \u0915\u0947 \u092c\u093e\u0926 \u0932\u0947\u0902 \u0914\u0930 \u0939\u0932\u094d\u0915\u0940 \u0916\u093f\u091a\u0921\u093c\u0940 \u0939\u0940 \u0916\u093e\u090f\u0902\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 0,
+      "text": "Namaste Rohit ji, bataiye aaj kya problem leke aaye hain?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 1,
+      "text": "Doctor sahab, kal raat se tez bukhar aur poore badan me dard ho raha hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 2,
+      "text": "Bukhar check kiya tha thermometer se? Thand lag ke aa raha hai kya?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 3,
+      "text": "Haan",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 4,
+      "text": "Raat me 101.6 degree tha aur thodi kapkapi bhi lag rahi thi.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 5,
+      "text": "Koi khansi, gala kharab ya pet me dard ki shikayat hai?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 6,
+      "text": "Gala halka kharab hai, baaki pet theek hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 7,
+      "text": "Thik hai, gala dekhne me thoda laal lag raha hai. Yeh viral lagta hai.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-00",
+      "i": 8,
+      "text": "Paracetamol 650mg bukhar aane par lein aur teen din baad CBC test dikhayein.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 0,
+      "text": "\u0921\u0949\u0915\u094d\u091f\u0930 \u0938\u093e\u0939\u092c, \u092e\u0947\u0930\u0947 \u092c\u093e\u090f\u0902 \u0918\u0941\u091f\u0928\u0947 \u092e\u0947\u0902 \u090f\u0915 \u0939\u092b\u094d\u0924\u0947 \u0938\u0947 \u0938\u0942\u091c\u0928 \u0914\u0930 \u0926\u0930\u094d\u0926 \u092c\u0928\u093e \u0939\u0941\u0906 \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 1,
+      "text": "\u0905\u091a\u094d\u091b\u093e, \u0915\u094d\u092f\u093e \u0938\u0940\u0922\u093c\u093f\u092f\u093e\u0902 \u091a\u0922\u093c\u0924\u0947 \u0935\u0915\u094d\u0924 \u092f\u093e \u0938\u0941\u092c\u0939 \u0909\u0920\u0928\u0947 \u092a\u0930 \u091c\u0915\u0921\u093c\u0928 \u091c\u094d\u092f\u093e\u0926\u093e \u0932\u0917\u0924\u0940 \u0939\u0948?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 2,
+      "text": "\u091c\u0940 \u0939\u093e\u0901, \u0938\u0941\u092c\u0939 \u0909\u0920\u0928\u0947 \u092a\u0930 \u092a\u0948\u0930 \u0938\u0940\u0927\u093e \u0915\u0930\u0928\u0947 \u092e\u0947\u0902 \u0915\u093e\u092b\u0940 \u0926\u093f\u0915\u094d\u0915\u0924 \u0939\u094b\u0924\u0940 \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 3,
+      "text": "\u0915\u094b\u0908 \u092a\u0941\u0930\u093e\u0928\u0940 \u091a\u094b\u091f \u0932\u0917\u0940 \u0925\u0940 \u092f\u093e \u0939\u093e\u0932 \u092e\u0947\u0902 \u0917\u093f\u0930 \u0917\u090f \u0925\u0947?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 4,
+      "text": "\u0928\u0939\u0940\u0902",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 5,
+      "text": "\u092a\u093f\u091b\u0932\u0947 \u092e\u0939\u0940\u0928\u0947 \u0938\u0947 \u0938\u0941\u092c\u0939 \u0915\u0940 \u0938\u0948\u0930 \u092c\u0922\u093c\u093e\u0908 \u0925\u0940, \u0924\u092c \u0938\u0947 \u0927\u0940\u0930\u0947-\u0927\u0940\u0930\u0947 \u0926\u0930\u094d\u0926 \u0936\u0941\u0930\u0942 \u0939\u0941\u0906\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 6,
+      "text": "\u091c\u093e\u0902\u091a \u092e\u0947\u0902 \u0939\u0932\u094d\u0915\u0940 \u0938\u0942\u091c\u0928 \u0926\u093f\u0916 \u0930\u0939\u0940 \u0939\u0948\u0964 \u090f\u0915\u094d\u0938-\u0930\u0947 \u0915\u0930\u093e\u0928\u093e \u0939\u094b\u0917\u093e \u0924\u093e\u0915\u093f \u0939\u0921\u094d\u0921\u0940 \u0915\u0940 \u0938\u094d\u0925\u093f\u0924\u093f \u0938\u093e\u092b \u0939\u094b\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 7,
+      "text": "\u0920\u0940\u0915 \u0939\u0948 \u0921\u0949\u0915\u094d\u091f\u0930, \u090f\u0915\u094d\u0938-\u0930\u0947 \u092f\u0939\u0940\u0902 \u0915\u0930\u0935\u093e \u0932\u0942\u0901 \u0915\u094d\u092f\u093e?",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 8,
+      "text": "\u0939\u093e\u0901, \u0906\u091c \u090f\u0915\u094d\u0938-\u0930\u0947 \u0915\u0930\u093e \u0932\u0947\u0902, \u092a\u093e\u0902\u091a \u0926\u093f\u0928 \u0915\u0947 \u0932\u093f\u090f \u0926\u0930\u094d\u0926 \u0928\u093f\u0935\u093e\u0930\u0915 \u091c\u0947\u0932 \u0914\u0930 \u0906\u0930\u093e\u092e \u0915\u0940 \u0938\u0932\u093e\u0939 \u0926\u0947\u0924\u093e \u0939\u0942\u0901\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-01",
+      "i": 9,
+      "text": "\u0927\u0928\u094d\u092f\u0935\u093e\u0926 \u0921\u0949\u0915\u094d\u091f\u0930 \u0938\u093e\u0939\u092c\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 0,
+      "text": "Doctor, mujhe pichle chaar din se seene me jalan aur khatti dakaar aa rahi hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 1,
+      "text": "Kya yeh jalan khana khane ke turant baad badhti hai ya subah khali pet?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 2,
+      "text": "Raat ko dinner ke baad letne par sabse zyada jalan hoti hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 3,
+      "text": "Bahar ka spicy khana ya chai coffee zyada lete hain kya?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 4,
+      "text": "Ji",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 5,
+      "text": "Office me din bhar teen chaar cup chai ho jati hai aur dinner late hota hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 6,
+      "text": "Yeh acid reflux aur gastritis hai. Chai kam karein aur sone se do ghante pehle khana khayein.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 7,
+      "text": "Pantoprazole 40mg roz subah nashte se tees minute pehle pandrah din lijiye.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-01",
+      "i": 8,
+      "text": "Theek hai doctor, main time se dawai le lunga.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 0,
+      "text": "\u0928\u092e\u0938\u094d\u0915\u093e\u0930 \u0930\u092e\u0947\u0936 \u091c\u0940, \u0915\u0948\u0938\u0947 \u0939\u0948\u0902? \u0906\u091c \u0915\u093f\u0938 \u0935\u091c\u0939 \u0938\u0947 \u0906\u0928\u093e \u0939\u0941\u0906?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 1,
+      "text": "\u0928\u092e\u0938\u094d\u0924\u0947 \u0921\u0949\u0915\u094d\u091f\u0930, \u091a\u093e\u0930 \u0926\u093f\u0928 \u0938\u0947 \u0938\u0942\u0916\u0940 \u0916\u093e\u0902\u0938\u0940 \u0914\u0930 \u0917\u0932\u0947 \u092e\u0947\u0902 \u0916\u0930\u093e\u0936 \u092a\u0930\u0947\u0936\u093e\u0928 \u0915\u0930 \u0930\u0939\u0940 \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 2,
+      "text": "\u0915\u094d\u092f\u093e \u0930\u093e\u0924 \u0915\u094b \u0932\u0947\u091f\u0928\u0947 \u092a\u0930 \u0916\u093e\u0902\u0938\u0940 \u091c\u094d\u092f\u093e\u0926\u093e \u092c\u0922\u093c\u0924\u0940 \u0939\u0948 \u092f\u093e \u0938\u093e\u0902\u0938 \u092b\u0942\u0932\u0924\u0940 \u0939\u0948?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 3,
+      "text": "\u0938\u093e\u0902\u0938 \u0924\u094b \u0928\u0939\u0940\u0902 \u092b\u0942\u0932\u0924\u0940, \u0932\u0947\u0915\u093f\u0928 \u0930\u093e\u0924 \u092e\u0947\u0902 \u0932\u0917\u093e\u0924\u093e\u0930 \u0916\u093e\u0902\u0938\u0940 \u0938\u0947 \u0928\u0940\u0902\u0926 \u091f\u0942\u091f \u091c\u093e\u0924\u0940 \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 4,
+      "text": "\u092c\u0941\u0916\u093e\u0930 \u0928\u093e\u092a\u093e \u0925\u093e \u0918\u0930 \u092a\u0930? \u0915\u094b\u0908 \u092c\u0926\u0928 \u0926\u0930\u094d\u0926?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 5,
+      "text": "\u0928\u0939\u0940\u0902",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 6,
+      "text": "\u092c\u0941\u0916\u093e\u0930 \u092c\u093f\u0932\u094d\u0915\u0941\u0932 \u0928\u0939\u0940\u0902 \u0925\u093e, \u0938\u093f\u0930\u094d\u092b \u0917\u0932\u0947 \u092e\u0947\u0902 \u091a\u0941\u092d\u0928 \u0938\u0940 \u092e\u0939\u0938\u0942\u0938 \u0939\u094b\u0924\u0940 \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 7,
+      "text": "\u091b\u093e\u0924\u0940 \u092c\u093f\u0932\u094d\u0915\u0941\u0932 \u0938\u093e\u092b \u0939\u0948\u0964 \u092f\u0939 \u092e\u094c\u0938\u092e \u092c\u0926\u0932\u0928\u0947 \u0915\u0940 \u0935\u091c\u0939 \u0938\u0947 \u0917\u0932\u0947 \u0915\u0940 \u090f\u0932\u0930\u094d\u091c\u0940 \u091c\u0948\u0938\u093e \u0932\u0917 \u0930\u0939\u093e \u0939\u0948\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 8,
+      "text": "\u0930\u093e\u0924 \u0915\u094b \u0938\u094b\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u092d\u093e\u092a \u0932\u0947\u0902 \u0914\u0930 \u092f\u0939 \u0938\u093f\u0930\u092a \u0926\u094b \u091a\u092e\u094d\u092e\u091a \u0917\u0941\u0928\u0917\u0941\u0928\u0947 \u092a\u093e\u0928\u0940 \u0915\u0947 \u0938\u093e\u0925 \u0932\u0947\u0902\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 9,
+      "text": "\u091c\u0940, \u0915\u093f\u0924\u0928\u0947 \u0926\u093f\u0928 \u0924\u0915 \u0932\u0947\u0928\u093e \u0939\u0948 \u092f\u0939 \u0938\u093f\u0930\u092a?",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-02",
+      "i": 10,
+      "text": "\u092a\u093e\u0902\u091a \u0926\u093f\u0928 \u0924\u0915 \u0932\u0947\u0902, \u0905\u0917\u0930 \u0906\u0930\u093e\u092e \u0928 \u092e\u093f\u0932\u0947 \u0924\u094b \u0926\u094b\u092c\u093e\u0930\u093e \u0926\u093f\u0916\u093e\u090f\u0902\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 0,
+      "text": "Hello Neha ji, kaise hain? Aaj kya takleef hai?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 1,
+      "text": "Doctor, mujhe teen din se aadhe sir me bahut tez dard ho raha hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 2,
+      "text": "Dard ke saath aankhon me roshni se chubhan ya ulti jaisa lagta hai?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 3,
+      "text": "Haan, tez light se sir dard badhta hai aur subah ek baar ulti bhi hui thi.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 4,
+      "text": "Pehle bhi aise sir dard ke attacks aa chuke hain kya?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 5,
+      "text": "Ji",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 6,
+      "text": "Mahine me ek do baar hota hai jab neend poori nahi hoti ya dhoop me nikalti hoon.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 7,
+      "text": "Yeh migraine ke lakshan hain. Roz saat ghante ki neend aur paani ki matra sahi rakhein.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 8,
+      "text": "Dard shuru hote hi yeh migraine ki goli le lein aur thode der andhere kamre me aaram karein.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 9,
+      "text": "Kya iski koi daily dawai chalu karni padegi?",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-02",
+      "i": 10,
+      "text": "Abhi sirf SOS tablet dete hain, agar attacks badhein to next visit me prophylactic sochenge.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 0,
+      "text": "\u0928\u092e\u0938\u094d\u0924\u0947 \u0921\u0949\u0915\u094d\u091f\u0930, \u0924\u0940\u0928 \u0926\u093f\u0928 \u0938\u0947 \u092e\u0947\u0930\u0947 \u0915\u093e\u0928 \u092e\u0947\u0902 \u0939\u0932\u094d\u0915\u093e \u0926\u0930\u094d\u0926 \u0914\u0930 \u092d\u093e\u0930\u0940\u092a\u0928 \u0932\u0917 \u0930\u0939\u093e \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 1,
+      "text": "\u0915\u093f\u0938 \u0924\u0930\u092b \u0915\u0947 \u0915\u093e\u0928 \u092e\u0947\u0902 \u0926\u093f\u0915\u094d\u0915\u0924 \u0939\u0948, \u0926\u093e\u090f\u0902 \u092f\u093e \u092c\u093e\u090f\u0902?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 2,
+      "text": "\u0926\u093e\u090f\u0902 \u0915\u093e\u0928 \u092e\u0947\u0902 \u0939\u0948, \u0914\u0930 \u0915\u092d\u0940-\u0915\u092d\u0940 \u0938\u0940\u091f\u0940 \u091c\u0948\u0938\u0940 \u0906\u0935\u093e\u091c \u092d\u0940 \u0938\u0941\u0928\u093e\u0908 \u0926\u0947\u0924\u0940 \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 3,
+      "text": "\u0915\u094d\u092f\u093e \u0939\u093e\u0932 \u092e\u0947\u0902 \u091c\u0941\u0915\u093e\u092e \u0939\u0941\u0906 \u0925\u093e \u092f\u093e \u0938\u094d\u0935\u093f\u092e\u093f\u0902\u0917 \u0935\u0917\u0948\u0930\u0939 \u0915\u0940 \u0925\u0940?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 4,
+      "text": "\u0939\u093e\u0901",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 5,
+      "text": "\u092a\u093f\u091b\u0932\u0947 \u0939\u092b\u094d\u0924\u0947 \u0924\u0947\u091c \u091c\u0941\u0915\u093e\u092e \u0925\u093e \u0914\u0930 \u092a\u0930\u0938\u094b\u0902 \u092c\u093e\u0932 \u0927\u094b\u0924\u0947 \u0938\u092e\u092f \u0915\u093e\u0928 \u092e\u0947\u0902 \u092a\u093e\u0928\u0940 \u091a\u0932\u093e \u0917\u092f\u093e \u0925\u093e\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 6,
+      "text": "\u091f\u0949\u0930\u094d\u091a \u0938\u0947 \u0926\u0947\u0916\u0928\u0947 \u092a\u0930 \u0915\u093e\u0928 \u0915\u0947 \u092a\u0930\u094d\u0926\u0947 \u0915\u0947 \u092a\u093e\u0938 \u0925\u094b\u0921\u093c\u0940 \u0932\u093e\u0932\u093f\u092e\u093e \u0914\u0930 \u092e\u0948\u0932 \u0926\u093f\u0916 \u0930\u0939\u093e \u0939\u0948\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 7,
+      "text": "\u0905\u092d\u0940 \u0915\u093e\u0928 \u092e\u0947\u0902 \u0915\u094b\u0908 \u0924\u0947\u0932 \u092f\u093e \u092c\u0921\u094d\u0938 \u0928 \u0921\u093e\u0932\u0947\u0902\u0964 \u092f\u0939 \u0915\u093e\u0928 \u0915\u0940 \u092c\u0942\u0902\u0926 \u091a\u093e\u0930 \u0926\u093f\u0928 \u0921\u093e\u0932\u0928\u0940 \u0939\u0948\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 8,
+      "text": "\u0915\u093f\u0924\u0928\u0940 \u092c\u0942\u0902\u0926 \u0921\u093e\u0932\u0928\u0940 \u0939\u0948 \u090f\u0915 \u092c\u093e\u0930 \u092e\u0947\u0902?",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-03",
+      "i": 9,
+      "text": "\u0926\u094b \u092c\u0942\u0902\u0926 \u0938\u0941\u092c\u0939 \u0914\u0930 \u0926\u094b \u092c\u0942\u0902\u0926 \u0930\u093e\u0924 \u0915\u094b \u0921\u093e\u0932\u0947\u0902, \u0928\u0939\u093e\u0924\u0947 \u0938\u092e\u092f \u0930\u0942\u0908 \u0932\u0917\u093e \u0932\u0947\u0902\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 0,
+      "text": "Doctor sahab, mera BP pichle hafte se thoda high aa raha hai ghar ki machine par.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 1,
+      "text": "Kitna aa raha tha reading, aur subah shaam dono time check kiya tha?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 2,
+      "text": "Subah 148/92 ke aas paas tha aur shaam ko kabhi 152 bhi gaya.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 3,
+      "text": "Aap Amlodipine 5mg roz subah le rahe hain na? Koi dose miss to nahi hui?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 4,
+      "text": "Nahi",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 5,
+      "text": "Dawai roz time se li hai, lekin pichle mahine se stress aur neend kam ho rahi hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 6,
+      "text": "Aaj clinic me BP 144/88 hai. Namak kam rakhein aur roz subah walk karein.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 7,
+      "text": "Abhi do hafte subah-shaam BP log note karein, phir dose adjust karni hai ya nahi dekhenge.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-03",
+      "i": 8,
+      "text": "Ji doctor, chart bana ke launga agle hafte.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 0,
+      "text": "\u0906\u0907\u090f \u0915\u0935\u093f\u0924\u093e \u091c\u0940, \u092c\u0924\u093e\u0907\u090f \u0915\u094d\u092f\u093e \u092a\u0930\u0947\u0936\u093e\u0928\u0940 \u0939\u0948?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 1,
+      "text": "\u0921\u0949\u0915\u094d\u091f\u0930, \u092a\u093f\u091b\u0932\u0947 \u0926\u0938 \u0926\u093f\u0928 \u0938\u0947 \u092c\u0939\u0941\u0924 \u0925\u0915\u093e\u0928 \u0932\u0917 \u0930\u0939\u0940 \u0939\u0948 \u0914\u0930 \u091a\u0915\u094d\u0915\u0930 \u0938\u0947 \u0906\u0924\u0947 \u0939\u0948\u0902\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 2,
+      "text": "\u0915\u094d\u092f\u093e \u0938\u0940\u0928\u0947 \u092e\u0947\u0902 \u0927\u0921\u093c\u0915\u0928 \u0924\u0947\u091c \u0939\u094b\u0928\u093e \u092f\u093e \u0906\u0902\u0916\u094b\u0902 \u0915\u0947 \u0938\u093e\u092e\u0928\u0947 \u0905\u0902\u0927\u0947\u0930\u093e \u0906\u0928\u093e \u092d\u0940 \u0939\u094b\u0924\u093e \u0939\u0948?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 3,
+      "text": "\u0939\u093e\u0901, \u091c\u092c \u092e\u0948\u0902 \u0905\u091a\u093e\u0928\u0915 \u0915\u0941\u0930\u094d\u0938\u0940 \u0938\u0947 \u0909\u0920\u0924\u0940 \u0939\u0942\u0901 \u0924\u094b \u0915\u0941\u091b \u0938\u0947\u0915\u0902\u0921 \u0905\u0902\u0927\u0947\u0930\u093e \u091b\u093e \u091c\u093e\u0924\u093e \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 4,
+      "text": "\u0906\u092a\u0915\u093e \u0916\u093e\u0928\u092a\u093e\u0928 \u0915\u0948\u0938\u093e \u0930\u0939\u0924\u093e \u0939\u0948? \u0939\u0930\u0940 \u0938\u092c\u094d\u091c\u093f\u092f\u093e\u0902 \u0914\u0930 \u092b\u0932 \u0928\u093f\u092f\u092e\u093f\u0924 \u0932\u0947\u0924\u0940 \u0939\u0948\u0902?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 5,
+      "text": "\u0928\u0939\u0940\u0902",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 6,
+      "text": "\u0915\u093e\u092e \u0915\u0940 \u0935\u091c\u0939 \u0938\u0947 \u0905\u0915\u094d\u0938\u0930 \u0938\u0941\u092c\u0939 \u0915\u093e \u0928\u093e\u0936\u094d\u0924\u093e \u091b\u0942\u091f \u091c\u093e\u0924\u093e \u0939\u0948 \u0914\u0930 \u091a\u093e\u092f \u091c\u094d\u092f\u093e\u0926\u093e \u092a\u0940\u0924\u0940 \u0939\u0942\u0901\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 7,
+      "text": "\u0906\u092a\u0915\u0940 \u092a\u0932\u0915\u094b\u0902 \u0915\u0947 \u0928\u0940\u091a\u0947 \u0939\u0932\u094d\u0915\u093e \u092a\u0940\u0932\u093e\u092a\u0928 \u0926\u093f\u0916 \u0930\u0939\u093e \u0939\u0948, \u0939\u0940\u092e\u094b\u0917\u094d\u0932\u094b\u092c\u093f\u0928 \u0915\u092e \u0939\u094b \u0938\u0915\u0924\u093e \u0939\u0948\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 8,
+      "text": "\u0938\u0940\u092c\u0940\u0938\u0940 \u0914\u0930 \u0925\u093e\u092f\u0930\u0949\u0907\u0921 \u0915\u0940 \u091c\u093e\u0902\u091a \u0932\u093f\u0916 \u0930\u0939\u093e \u0939\u0942\u0901, \u0915\u0932 \u0916\u093e\u0932\u0940 \u092a\u0947\u091f \u0938\u0948\u0902\u092a\u0932 \u0926\u0947 \u0926\u0947\u0902\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 9,
+      "text": "\u0938\u093e\u0925 \u092e\u0947\u0902 \u0906\u092f\u0930\u0928 \u0915\u0940 \u0917\u094b\u0932\u0940 \u0930\u094b\u091c \u0926\u094b\u092a\u0939\u0930 \u0916\u093e\u0928\u0947 \u0915\u0947 \u092c\u093e\u0926 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902 \u0914\u0930 \u0928\u093e\u0936\u094d\u0924\u093e \u0928\u093f\u092f\u092e\u093f\u0924 \u0930\u0916\u0947\u0902\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-04",
+      "i": 10,
+      "text": "\u091c\u0940 \u0921\u0949\u0915\u094d\u091f\u0930, \u0915\u0932 \u0938\u0941\u092c\u0939 \u0939\u0940 \u091c\u093e\u0902\u091a \u0915\u0930\u093e \u0932\u0942\u0902\u0917\u0940\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 0,
+      "text": "Aaiye Anjali ji, bataiye kya pareshani hai?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 1,
+      "text": "Mujhe do din se peshab karte waqt jalan aur baar-baar jaane ki dikkat ho rahi hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 2,
+      "text": "Kya peshab me koi khoon ya neeche pet me dard aur bukhar bhi hai?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 3,
+      "text": "Nahi",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 4,
+      "text": "Bukhar nahi hai lekin lower abdomen me halka dard aur jalan bani rehti hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 5,
+      "text": "Din me paani kitna peeti hain aap? Travel wagairah kiya tha kya?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 6,
+      "text": "Kal teen ghante bus me safar kiya tha aur paani bahut kam piya.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 7,
+      "text": "Yeh urinary tract infection lagta hai. Abhi urine routine aur culture test karwa lein.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 8,
+      "text": "Saath me din me teen litre paani piyein aur yeh antibiotic paanch din course poora karein.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 9,
+      "text": "Report kab tak dikhani hai aapko?",
+      "gold_role": "patient",
+      "pred_old": "doctor",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-04",
+      "i": 10,
+      "text": "Parso culture report aate hi dikha dijiyega.",
+      "gold_role": "doctor",
+      "pred_old": "patient",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 0,
+      "text": "\u092c\u0924\u093e\u0907\u090f \u092e\u094b\u0939\u0928 \u091c\u0940, \u0906\u091c \u092c\u0940\u092a\u0940 \u0914\u0930 \u0936\u0941\u0917\u0930 \u0915\u0940 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0926\u093f\u0916\u093e\u0928\u0947 \u0906\u090f \u0939\u0948\u0902?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 1,
+      "text": "\u091c\u0940 \u0921\u0949\u0915\u094d\u091f\u0930, \u0938\u0941\u092c\u0939 \u0939\u0940 \u0932\u0948\u092c \u0938\u0947 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0932\u0947\u0915\u0930 \u0906\u092f\u093e \u0939\u0942\u0901, \u0916\u093e\u0928\u0947 \u0915\u0947 \u092c\u093e\u0926 \u0936\u0941\u0917\u0930 \u0925\u094b\u0921\u093c\u0940 \u092c\u0922\u093c\u0940 \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 2,
+      "text": "\u0926\u093f\u0916\u093e\u0907\u090f\u0964 \u0916\u093e\u0932\u0940 \u092a\u0947\u091f \u0936\u0941\u0917\u0930 118 \u0939\u0948 \u0914\u0930 \u0916\u093e\u0928\u0947 \u0915\u0947 \u092c\u093e\u0926 176 \u0906\u0908 \u0939\u0948\u0964 \u0926\u0935\u093e \u0930\u094b\u091c \u0938\u092e\u092f \u0938\u0947 \u0932\u0947 \u0930\u0939\u0947 \u0939\u0948\u0902?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 3,
+      "text": "\u0939\u093e\u0901",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 4,
+      "text": "\u092a\u093f\u091b\u0932\u0947 \u092e\u0939\u0940\u0928\u0947 \u090f\u0915 \u0936\u093e\u0926\u0940 \u0915\u0940 \u0935\u091c\u0939 \u0938\u0947 \u0915\u0941\u091b \u0926\u093f\u0928 \u0936\u093e\u092e \u0915\u0940 \u0917\u094b\u0932\u0940 \u091b\u0942\u091f \u0917\u0908 \u0925\u0940\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 5,
+      "text": "\u0914\u0930 \u0928\u092e\u0915 \u092f\u093e \u092e\u0940\u0920\u0947 \u0915\u093e \u092a\u0930\u0939\u0947\u091c \u0915\u0948\u0938\u093e \u091a\u0932 \u0930\u0939\u093e \u0939\u0948?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 6,
+      "text": "\u092e\u0940\u0920\u093e \u0924\u094b \u092c\u0902\u0926 \u0939\u0948 \u0932\u0947\u0915\u093f\u0928 \u0936\u093e\u092e \u0915\u094b \u091a\u093e\u092f \u0915\u0947 \u0938\u093e\u0925 \u0928\u092e\u0915\u0940\u0928 \u0932\u0947 \u0932\u0947\u0924\u093e \u0939\u0942\u0901\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 7,
+      "text": "\u0928\u092e\u0915\u0940\u0928 \u0914\u0930 \u0924\u0932\u0940 \u091a\u0940\u091c\u0947\u0902 \u0915\u092e \u0915\u0930\u0947\u0902 \u0914\u0930 \u0930\u094b\u091c \u0915\u092e \u0938\u0947 \u0915\u092e \u0924\u0940\u0938 \u092e\u093f\u0928\u091f \u0924\u0947\u091c \u092a\u0948\u0926\u0932 \u091a\u0932\u0947\u0902\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-hi-05",
+      "i": 8,
+      "text": "\u0905\u092d\u0940 \u0916\u0941\u0930\u093e\u0915 \u0935\u0939\u0940 \u0930\u0916\u0924\u0947 \u0939\u0948\u0902, \u0924\u0940\u0928 \u092e\u0939\u0940\u0928\u0947 \u092c\u093e\u0926 \u090f\u091a\u092c\u0940\u090f1\u0938\u0940 \u0926\u094b\u092c\u093e\u0930\u093e \u091a\u0947\u0915 \u0915\u0930\u0947\u0902\u0917\u0947\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 0,
+      "text": "Namaste Amit, batao kaise gir gaye aur pair me kahan chot lagi?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 1,
+      "text": "Doctor, kal shaam cricket khelte waqt mera right ankle mud gaya tha.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 2,
+      "text": "Uske baad chal pa rahe the ya turant sujan aa gayi?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 3,
+      "text": "Chal to pa raha hoon thoda, par subah se ankle par kaafi sujan aur dard hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 4,
+      "text": "Haddi par dabane se tez dard ho raha hai yahan par?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 5,
+      "text": "Haan",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 6,
+      "text": "Is side me zyada chubhan lag rahi hai aur wazan daalne me dard hota hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 7,
+      "text": "Fracture rule out karne ke liye ek ankle X-ray karwana zaroori hai.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 8,
+      "text": "Tab tak barf ki sikai din me teen baar karein, crepe bandage baandhein aur pair upar rakhein.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "role-latn-05",
+      "i": 9,
+      "text": "Theek hai doctor, abhi X-ray karwa ke report laata hoon.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    }
+  ],
+  "token_usage": {
+    "prompt_tokens": 27253,
+    "completion_tokens": 3821,
+    "total_tokens": 31074
+  },
+  "(1) Legacy Prompt (No Units)": {
+    "total": 119,
+    "correct": 117,
+    "accuracy": 0.9832,
+    "accuracy_ci": [
+      0.940786,
+      0.995379
+    ],
+    "unknown_count": 0,
+    "unknown_rate": 0.0,
+    "confusion_matrix": {
+      "doctor_as_doctor": 60,
+      "doctor_as_patient": 1,
+      "doctor_as_unknown": 0,
+      "patient_as_patient": 57,
+      "patient_as_doctor": 1,
+      "patient_as_unknown": 0
+    }
+  },
+  "(4) New Prompt + Units + Pass 2": {
+    "total": 119,
+    "correct": 119,
+    "accuracy": 1.0,
+    "accuracy_ci": [
+      0.968727,
+      1.0
+    ],
+    "unknown_count": 0,
+    "unknown_rate": 0.0,
+    "confusion_matrix": {
+      "doctor_as_doctor": 61,
+      "doctor_as_patient": 0,
+      "doctor_as_unknown": 0,
+      "patient_as_patient": 58,
+      "patient_as_doctor": 0,
+      "patient_as_unknown": 0
+    }
+  }
+}
