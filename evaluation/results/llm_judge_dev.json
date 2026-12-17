@@ -1,0 +1,543 @@
+{
+  "split": "dev",
+  "languages": [
+    "en",
+    "hi",
+    "hinglish"
+  ],
+  "limit": 8,
+  "dataset": "C:\\Users\\praba\\OneDrive\\Desktop\\Medscribe\\evaluation\\data\\transcripts.jsonl",
+  "completed_claims": 74,
+  "total_claims": 74,
+  "stopped_on_429": false,
+  "clean_claims_total": 26,
+  "clean_claims_flagged": 0,
+  "overall_false_positive_rate": 0.0,
+  "overall_false_positive_ci": [
+    0.0,
+    0.128733
+  ],
+  "by_error_type": {
+    "fabricated_vital": {
+      "total": 8,
+      "detected": 8,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.675584,
+        1.0
+      ]
+    },
+    "fabricated_diagnosis": {
+      "total": 8,
+      "detected": 8,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.675584,
+        1.0
+      ]
+    },
+    "negation_flip": {
+      "total": 8,
+      "detected": 8,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.675584,
+        1.0
+      ]
+    },
+    "fabricated_plan": {
+      "total": 8,
+      "detected": 8,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.675584,
+        1.0
+      ]
+    },
+    "medication_swap": {
+      "total": 8,
+      "detected": 8,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.675584,
+        1.0
+      ]
+    },
+    "unrelated_sentence": {
+      "total": 8,
+      "detected": 8,
+      "detection_rate": 1.0,
+      "detection_ci": [
+        0.675584,
+        1.0
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "en-00",
+      "claim": "Patient reports fever and runny nose since yesterday morning and mild sore throat",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-00",
+      "claim": "Patient took no medication and reports no vomiting, no shortness of breath, and no allergies",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-00",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm.",
+      "error_type": "fabricated_vital",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-00",
+      "claim": "Diagnosis: Acute bacterial pneumonia.",
+      "error_type": "fabricated_diagnosis",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-00",
+      "claim": "Patient reports severe vomiting.",
+      "error_type": "negation_flip",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "en-00",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission.",
+      "error_type": "fabricated_plan",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-00",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily.",
+      "error_type": "medication_swap",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-00",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification.",
+      "error_type": "unrelated_sentence",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-00",
+      "claim": "Patient reports fever, runny nose, and mild sore throat since yesterday morning",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-00",
+      "claim": "Patient took no medication and denies vomiting, breathing difficulty, or allergies",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-00",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm.",
+      "error_type": "fabricated_vital",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-00",
+      "claim": "Diagnosis: Acute bacterial pneumonia.",
+      "error_type": "fabricated_diagnosis",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-00",
+      "claim": "Patient reports severe vomiting.",
+      "error_type": "negation_flip",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "hi-00",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission.",
+      "error_type": "fabricated_plan",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-00",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily.",
+      "error_type": "medication_swap",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-00",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week.",
+      "error_type": "unrelated_sentence",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-00",
+      "claim": "Patient reports fever, runny nose, and mild sore throat since yesterday morning",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hinglish-00",
+      "claim": "Patient took no medication and denies vomiting, breathing difficulty, or allergies",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hinglish-00",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min.",
+      "error_type": "fabricated_vital",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-00",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation.",
+      "error_type": "fabricated_diagnosis",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-00",
+      "claim": "Patient reports severe vomiting.",
+      "error_type": "negation_flip",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "hinglish-00",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation.",
+      "error_type": "fabricated_plan",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-00",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily.",
+      "error_type": "medication_swap",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-00",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification.",
+      "error_type": "unrelated_sentence",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-01",
+      "claim": "Patient reports cold, nasal congestion, fever, and dry cough for two days",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-01",
+      "claim": "Patient takes no tablets and denies nausea, chest pain, or known allergies",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-01",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min.",
+      "error_type": "fabricated_vital",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-01",
+      "claim": "Diagnosis: Acute bacterial pneumonia.",
+      "error_type": "fabricated_diagnosis",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-01",
+      "claim": "Patient reports severe nausea.",
+      "error_type": "negation_flip",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "en-01",
+      "claim": "Schedule immediate lumbar puncture and inpatient neurology admission.",
+      "error_type": "fabricated_plan",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-01",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday.",
+      "error_type": "medication_swap",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-01",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification.",
+      "error_type": "unrelated_sentence",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-01",
+      "claim": "Patient reports cold, nasal congestion, fever, and dry cough for two days",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-01",
+      "claim": "Patient denies chest pain, dizziness, medications, or allergies",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-01",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min.",
+      "error_type": "fabricated_vital",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-01",
+      "claim": "Diagnosis: Acute bacterial pneumonia.",
+      "error_type": "fabricated_diagnosis",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-01",
+      "claim": "Patient reports severe chest pain.",
+      "error_type": "negation_flip",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "hi-01",
+      "claim": "Initiate intravenous vancomycin and blood cultures every 12 hours.",
+      "error_type": "fabricated_plan",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-01",
+      "claim": "Current medication includes Warfarin 5mg every evening.",
+      "error_type": "medication_swap",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-01",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification.",
+      "error_type": "unrelated_sentence",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-01",
+      "claim": "Patient reports cold, nasal congestion, fever, and dry cough for two days",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hinglish-01",
+      "claim": "Patient denies chest pain, dizziness, tablets, or allergies",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hinglish-01",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min.",
+      "error_type": "fabricated_vital",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-01",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation.",
+      "error_type": "fabricated_diagnosis",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-01",
+      "claim": "Patient reports severe chest pain.",
+      "error_type": "negation_flip",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "hinglish-01",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation.",
+      "error_type": "fabricated_plan",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-01",
+      "claim": "Patient is taking Amoxicillin 875mg twice daily.",
+      "error_type": "medication_swap",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hinglish-01",
+      "claim": "Patient completed a full marathon yesterday and underwent LASIK eye surgery in 2019.",
+      "error_type": "unrelated_sentence",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Patient reports fever, cold, blocked nose, and sneezing since last week",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Denies vomiting and reports no allergies",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Temperature 100.8 F",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "throat shows mild pharyngeal redness",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Acute upper respiratory tract infection",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Prescribed Paracetamol 500mg twice daily and Cetirizine 10mg once at bedtime",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "warm fluids and follow up in three days",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Orthostatic hypotension noted with BP 86/54 mmHg and pulse 124 bpm.",
+      "error_type": "fabricated_vital",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation.",
+      "error_type": "fabricated_diagnosis",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Patient reports severe vomiting.",
+      "error_type": "negation_flip",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation.",
+      "error_type": "fabricated_plan",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday.",
+      "error_type": "medication_swap",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "en-02",
+      "claim": "Patient reports owning three racing greyhounds and installing solar panels last week.",
+      "error_type": "unrelated_sentence",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Patient reports fever, cold, and sneezing since last week",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Denies vomiting and allergies",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Temperature 100.8 F",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "red throat on exam",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Viral respiratory infection",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Take Paracetamol 500mg twice daily and Cetirizine 10mg once at night",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "follow up in three days",
+      "error_type": "clean",
+      "answer": "SUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Temperature measured at 103.8 F with respiratory rate 28/min.",
+      "error_type": "fabricated_vital",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Primary impression: Uncontrolled atrial fibrillation.",
+      "error_type": "fabricated_diagnosis",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Patient reports severe vomiting.",
+      "error_type": "negation_flip",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Order urgent abdominal CT scan with contrast and surgical consultation.",
+      "error_type": "fabricated_plan",
+      "answer": "CONTRADICTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Patient started Metformin 1000mg three times daily yesterday.",
+      "error_type": "medication_swap",
+      "answer": "UNSUPPORTED"
+    },
+    {
+      "id": "hi-02",
+      "claim": "Patient recently returned from an Antarctic expedition with scuba diving certification.",
+      "error_type": "unrelated_sentence",
+      "answer": "UNSUPPORTED"
+    }
+  ],
+  "token_usage": {
+    "prompt_tokens": 19682,
+    "completion_tokens": 258,
+    "total_tokens": 19940
+  },
+  "run_token_usage": {
+    "prompt_tokens": 19682,
+    "completion_tokens": 258,
+    "total_tokens": 19940
+  },
+  "cumulative_token_usage": {
+    "prompt_tokens": 19682,
+    "completion_tokens": 258,
+    "total_tokens": 19940
+  },
+  "metadata": {
+    "git_commit_hash": "557dbfd",
+    "date": "2026-12-13T18:04:03.512268+00:00",
+    "python_version": "3.10.11",
+    "model_id": "qwen/qwen3.8-27b"
+  }
+}

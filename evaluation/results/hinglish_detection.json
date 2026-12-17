@@ -1,0 +1,523 @@
+{
+  "english_file": "C:\\Users\\praba\\OneDrive\\Desktop\\Medscribe\\evaluation\\data\\english_sentences.txt",
+  "hinglish_file": "C:\\Users\\praba\\OneDrive\\Desktop\\Medscribe\\evaluation\\data\\hinglish_sentences.txt",
+  "frozen": {
+    "english_count": 40,
+    "english_false_positives": 13,
+    "english_false_positive_rate": 0.325,
+    "english_false_positive_ci": [
+      0.200843,
+      0.479825
+    ],
+    "hinglish_count": 40,
+    "hinglish_true_positives": 36,
+    "hinglish_recall": 0.9,
+    "hinglish_recall_ci": [
+      0.769479,
+      0.960421
+    ]
+  },
+  "current": {
+    "english_count": 40,
+    "english_false_positives": 0,
+    "english_false_positive_rate": 0.0,
+    "english_false_positive_ci": [
+      0.0,
+      0.087625
+    ],
+    "hinglish_count": 40,
+    "hinglish_true_positives": 22,
+    "hinglish_recall": 0.55,
+    "hinglish_recall_ci": [
+      0.398288,
+      0.692949
+    ]
+  },
+  "items": [
+    {
+      "sentence": "Please let me know if the rash spreads overnight.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "The nurse asked me to wait outside the consultation room.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Good morning sir, please have a seat by the examination table.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Thank you sir for bringing all your previous blood test reports.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "My pet cat scratched my forearm while we were playing yesterday.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Walking my pet dog every evening keeps my blood pressure steady.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Our clinic uses the Kam lab format for barcoding routine blood samples.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "The loud din from the hallway construction made it difficult to sleep.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "The immunology panel showed negative LE cells with normal complement counts.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "His recent trip to SE Asia ended without any lingering fever or chills.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Pulmonary embolism, often abbreviated PE, was ruled out with a normal scan.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Researchers studied the glucose pathway using a standard KO mouse model.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "The MRI technologist verified the safe SAR limit before starting the scan.",
+      "label": "english",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "The patient reports mild throbbing headache since early Tuesday morning.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Blood pressure measured 122 over 78 mmHg while seated quietly.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Heart rate is regular at 74 beats per minute without any murmurs.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Breath sounds are clear bilaterally with no wheezes or crackles heard.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "No known drug allergies were reported during the intake interview.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Continue taking Metformin 500mg once daily with your evening meal.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Apply a thin layer of hydrocortisone cream twice daily for five days.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Drink plenty of oral fluids and rest at home for the next two days.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Schedule a follow-up appointment in two weeks to review fasting lipids.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "She denies any shortness of breath, chest tightness, or palpitations.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "He twisted his left ankle while stepping off a curb yesterday afternoon.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Ice packs reduced the swelling around the joint within a few hours.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Please avoid heavy lifting until your lower back stiffness improves.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "The throat culture came back negative for bacterial streptococcal infection.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Warm salt water gargles can soothe a dry throat before bedtime.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Her fasting blood glucose has remained well controlled on current therapy.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "A complete blood count and thyroid stimulating hormone test were ordered.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Take Paracetamol 500mg only if the fever rises above 100 degrees.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Vision and hearing remain intact with no complaints of double vision.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "The abdomen is soft and non-tender across all four quadrants today.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Avoid driving right after taking sedating antihistamine tablets at night.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Your immunization record shows a tetanus booster was given last spring.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Check your blood pressure every morning for one week and write it down.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Call the clinic immediately if you develop dizziness or severe pain.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Gentle calf stretches before jogging may prevent recurrent muscle cramps.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Store your rescue inhaler at room temperature away from direct sunlight.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Everything on today's physical examination looks stable and reassuring.",
+      "label": "english",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Bukhar since yesterday evening.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Dawai finished two days ago.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Chakkar when standing up quickly.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Ulti twice after breakfast today.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Thoda better after taking rest.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Gale sore since early morning.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Dard in the lower back.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Khansi nonstop during the night.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Sujan around the left ankle.",
+      "label": "hinglish",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Jalan after eating spicy food.",
+      "label": "hinglish",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Takleef reduced with warm compress.",
+      "label": "hinglish",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Nahin, missed only yesterday's dose.",
+      "label": "hinglish",
+      "frozen_pred": false,
+      "current_pred": false
+    },
+    {
+      "sentence": "Mujhe teen din se tez bukhar aur sar dard ho raha hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Patient ko kal raat se pet me jalan aur khatti dakaar aa rahi hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Aaj subah se gale me dard hai aur khansi bhi badh gayi hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Kripya yeh dawai roz subah nashte ke baad paanch din tak lein.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Raat ko sone se pehle garam paani se garare zaroor karna chahiye.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Mera BP pichle hafte se thoda high aa raha hai ghar par.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Doctor sahab mujhe chalte waqt saas phoolne ki takleef lagti hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Pichle mahine se thakan bahut zyada ho rahi hai aur bhookh kam hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Kya yeh antibiotic course poora karna zaroori hai ya band kar sakte hain?",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Aapka throat check kiya hai, abhi sirf halka sujan dikh raha hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Namaste bhai, aaj traffic bahut zyada tha clinic aane ke raaste mein.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Kal shaam ko hum sab family ke saath dinner karne bahar gaye the.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Aaj mausam thoda thanda hai par dhoop acchi nikli hui hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Mujhe subah jaldi uthne ki aadat nahi hai weekend par.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Aap chai peena pasand karenge ya thoda thanda paani le aayein?",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Mera phone subah se silent pe tha isliye call miss ho gaya.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Hum agle hafte gaon jaane ka plan bana rahe hain sab milkar.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Bacche aaj school se jaldi wapas aa gaye kyunki baarish tez thi.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Kya tumne kal ka match dekha tha, last over bahut interesting tha.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Thoda time lagega par yeh kaam aaj shaam tak poora ho jayega.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Mujhe naya laptop lena hai kyunki purana wala bahut slow chal raha hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Ghar ke paas nayi sabzi mandi khuli hai jahan fresh saman milta hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    },
+    {
+      "sentence": "Aaj dopahar ko khana thoda late khaya kyunki meeting lambi chali.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Parso doston ke saath cricket khelte waqt bahut maza aaya tha.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Kripya darwaza band kar dijiye kyunki bahar se shor aa raha hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Mere bhai ne naya scooter khareeda hai aur aaj pooja rakhi hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Kal raat barish ki wajah se light do ghante tak band rahi thi.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": true
+    },
+    {
+      "sentence": "Subah walk pe jaane se din bhar fresh aur active lagta hai.",
+      "label": "hinglish",
+      "frozen_pred": true,
+      "current_pred": false
+    }
+  ],
+  "metadata": {
+    "git_commit_hash": "2f43a45",
+    "date": "2026-12-12T14:00:38.499082+00:00",
+    "python_version": "3.10.11"
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "split": "dev",
+  "languages": [
+    "en",
+    "hi",
+    "hinglish"
+  ],
+  "limit": 12,
+  "dataset": "C:\\Users\\praba\\OneDrive\\Desktop\\Medscribe\\evaluation\\data\\transcripts.jsonl",
+  "completed_samples": 6,
+  "eligible_samples": 6,
+  "stopped_on_429": false,
+  "variant_a_no_sentinel": {
+    "by_section": {
+      "objective": {
+        "total": 6,
+        "non_sentinel": 0,
+        "non_sentinel_rate": 0.0
+      },
+      "assessment": {
+        "total": 6,
+        "non_sentinel": 0,
+        "non_sentinel_rate": 0.0
+      },
+      "plan": {
+        "total": 6,
+        "non_sentinel": 0,
+        "non_sentinel_rate": 0.0
+      }
+    },
+    "overall_total": 18,
+    "overall_non_sentinel": 0,
+    "overall_non_sentinel_rate": 0.0
+  },
+  "variant_b_current": {
+    "by_section": {
+      "objective": {
+        "total": 6,
+        "non_sentinel": 0,
+        "non_sentinel_rate": 0.0
+      },
+      "assessment": {
+        "total": 6,
+        "non_sentinel": 0,
+        "non_sentinel_rate": 0.0
+      },
+      "plan": {
+        "total": 6,
+        "non_sentinel": 0,
+        "non_sentinel_rate": 0.0
+      }
+    },
+    "overall_total": 18,
+    "overall_non_sentinel": 0,
+    "overall_non_sentinel_rate": 0.0
+  },
+  "items": [
+    {
+      "id": "en-00",
+      "variant": "variant_a",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-00",
+      "variant": "variant_a",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-00",
+      "variant": "variant_a",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-00",
+      "variant": "variant_b",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-00",
+      "variant": "variant_b",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-00",
+      "variant": "variant_b",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-00",
+      "variant": "variant_a",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-00",
+      "variant": "variant_a",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-00",
+      "variant": "variant_a",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-00",
+      "variant": "variant_b",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-00",
+      "variant": "variant_b",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-00",
+      "variant": "variant_b",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-00",
+      "variant": "variant_a",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-00",
+      "variant": "variant_a",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-00",
+      "variant": "variant_a",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-00",
+      "variant": "variant_b",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-00",
+      "variant": "variant_b",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-00",
+      "variant": "variant_b",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-01",
+      "variant": "variant_a",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-01",
+      "variant": "variant_a",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-01",
+      "variant": "variant_a",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-01",
+      "variant": "variant_b",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-01",
+      "variant": "variant_b",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "en-01",
+      "variant": "variant_b",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-01",
+      "variant": "variant_a",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-01",
+      "variant": "variant_a",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-01",
+      "variant": "variant_a",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-01",
+      "variant": "variant_b",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-01",
+      "variant": "variant_b",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hi-01",
+      "variant": "variant_b",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-01",
+      "variant": "variant_a",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-01",
+      "variant": "variant_a",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-01",
+      "variant": "variant_a",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-01",
+      "variant": "variant_b",
+      "section": "objective",
+      "output": "Not documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-01",
+      "variant": "variant_b",
+      "section": "assessment",
+      "output": "Not explicitly documented.",
+      "is_sentinel": true
+    },
+    {
+      "id": "hinglish-01",
+      "variant": "variant_b",
+      "section": "plan",
+      "output": "Not documented.",
+      "is_sentinel": true
+    }
+  ],
+  "token_usage": {
+    "prompt_tokens": 13210,
+    "completion_tokens": 1082,
+    "total_tokens": 14292
+  },
+  "metadata": {
+    "git_commit_hash": "557dbfd",
+    "date": "2026-12-13T18:01:14.812303+00:00",
+    "python_version": "3.10.11",
+    "model_id": "qwen/qwen3.8-27b"
+  }
+}

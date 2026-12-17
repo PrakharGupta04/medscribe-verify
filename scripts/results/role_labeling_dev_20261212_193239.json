@@ -1,0 +1,206 @@
+{
+  "split": "dev",
+  "languages": [
+    "en",
+    "hi",
+    "hi-Latn"
+  ],
+  "limit": null,
+  "items": [
+    {
+      "dialogue_id": "sample_en_01",
+      "i": 0,
+      "text": "Good morning Mr. Sharma, what brings you into the clinic today?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "sample_en_01",
+      "i": 1,
+      "text": "Doctor, I have had a terrible throbbing headache since yesterday morning.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_en_01",
+      "i": 2,
+      "text": "I also started feeling very nauseous and dizzy an hour ago.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_en_01",
+      "i": 3,
+      "text": "Have you noticed any blurred vision or high fever?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "sample_en_01",
+      "i": 4,
+      "text": "No doctor, just the headache and nausea.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_en_01",
+      "i": 5,
+      "text": "Okay, let me check your blood pressure and examine your eyes.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_hindi_01",
+      "i": 0,
+      "text": "\u0928\u092e\u0938\u094d\u0924\u0947, \u092c\u0924\u093e\u0907\u090f \u0915\u094d\u092f\u093e \u0926\u093f\u0915\u094d\u0915\u0924 \u0939\u094b \u0930\u0939\u0940 \u0939\u0948? \u0915\u092c \u0938\u0947 \u0939\u0948?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "sample_hindi_01",
+      "i": 1,
+      "text": "\u0921\u0949\u0915\u094d\u091f\u0930 \u0938\u093e\u0939\u092c \u092e\u0941\u091d\u0947 \u0926\u094b \u0926\u093f\u0928 \u0938\u0947 \u092a\u0947\u091f \u092e\u0947\u0902 \u092c\u0939\u0941\u0924 \u0924\u0947\u091c \u0926\u0930\u094d\u0926 \u0914\u0930 \u0909\u0932\u094d\u091f\u0940 \u091c\u0948\u0938\u093e \u0932\u0917 \u0930\u0939\u093e \u0939\u0948\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_hindi_01",
+      "i": 2,
+      "text": "\u0915\u094d\u092f\u093e \u0906\u092a\u0928\u0947 \u092c\u093e\u0939\u0930 \u0915\u093e \u0915\u0941\u091b \u0924\u0932\u093e-\u092d\u0941\u0928\u093e \u092f\u093e \u092c\u093e\u0938\u0940 \u0916\u093e\u0928\u093e \u0916\u093e\u092f\u093e \u0925\u093e?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "sample_hindi_01",
+      "i": 3,
+      "text": "\u091c\u0940 \u0921\u0949\u0915\u094d\u091f\u0930 \u0938\u093e\u0939\u092c",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_hindi_01",
+      "i": 4,
+      "text": "\u092a\u0930\u0938\u094b\u0902 \u0930\u093e\u0924 \u0915\u094b \u0936\u093e\u0926\u0940 \u092e\u0947\u0902 \u0916\u093e\u0928\u093e \u0916\u093e\u092f\u093e \u0925\u093e\u0964",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_hindi_01",
+      "i": 5,
+      "text": "\u0920\u0940\u0915 \u0939\u0948, \u0932\u0947\u091f \u091c\u093e\u0907\u090f \u092a\u0947\u091f \u0915\u0940 \u091c\u093e\u0902\u091a \u0915\u0930\u0924\u0947 \u0939\u0948\u0902, \u0914\u0930 \u092f\u0939 \u0917\u094b\u0932\u0940 \u0938\u0941\u092c\u0939-\u0936\u093e\u092e \u0932\u0940\u091c\u093f\u090f\u0964",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "sample_hinglish_01",
+      "i": 0,
+      "text": "Namaste, bataiye kya takleef hai? Kab se pareshani hai?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "sample_hinglish_01",
+      "i": 1,
+      "text": "Doctor sahab mujhe teen din se tez bukhar hai aur gale me jalan hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_hinglish_01",
+      "i": 2,
+      "text": "Khana khane me bhi bahut dard ho raha hai.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_hinglish_01",
+      "i": 3,
+      "text": "Pehle se koi dawai li thi aapne? Koi allergy to nahi hai?",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    },
+    {
+      "dialogue_id": "sample_hinglish_01",
+      "i": 4,
+      "text": "Haan",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_hinglish_01",
+      "i": 5,
+      "text": "Maine kal ek paracetamol li thi.",
+      "gold_role": "patient",
+      "pred_old": "patient",
+      "pred_new": "patient"
+    },
+    {
+      "dialogue_id": "sample_hinglish_01",
+      "i": 6,
+      "text": "Theek hai, muh kholiye dikhaiye, ye dawai paanch din lijiye.",
+      "gold_role": "doctor",
+      "pred_old": "doctor",
+      "pred_new": "doctor"
+    }
+  ],
+  "token_usage": {
+    "prompt_tokens": 5884,
+    "completion_tokens": 617,
+    "total_tokens": 6501
+  },
+  "(1) Legacy Prompt (No Units)": {
+    "total": 19,
+    "correct": 19,
+    "accuracy": 1.0,
+    "accuracy_ci": [
+      0.831816,
+      1.0
+    ],
+    "unknown_count": 0,
+    "unknown_rate": 0.0,
+    "confusion_matrix": {
+      "doctor_as_doctor": 9,
+      "doctor_as_patient": 0,
+      "doctor_as_unknown": 0,
+      "patient_as_patient": 10,
+      "patient_as_doctor": 0,
+      "patient_as_unknown": 0
+    }
+  },
+  "(4) New Prompt + Units + Pass 2": {
+    "total": 19,
+    "correct": 18,
+    "accuracy": 0.9474,
+    "accuracy_ci": [
+      0.753608,
+      0.990648
+    ],
+    "unknown_count": 0,
+    "unknown_rate": 0.0,
+    "confusion_matrix": {
+      "doctor_as_doctor": 8,
+      "doctor_as_patient": 1,
+      "doctor_as_unknown": 0,
+      "patient_as_patient": 10,
+      "patient_as_doctor": 0,
+      "patient_as_unknown": 0
+    }
+  }
+}

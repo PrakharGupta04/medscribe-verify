@@ -176,7 +176,7 @@ export interface SoapDraft {
   objective: string;
   assessment: string;
   plan: string;
-  provenance?: string;
+  provenance?: 'ai-generated-draft-unverified' | 'doctor-edited-draft' | string;
   generated_at?: string | null;
   updated_at?: string | null;
 }
@@ -220,6 +220,7 @@ export interface ComparisonItem {
   description: string;
   resolution?: string | null;
   status: 'unresolved' | 'resolved';
+  discrepancy?: boolean;
 }
 
 export interface ComparisonResults {
@@ -260,12 +261,40 @@ export interface ResolveDiscrepancyRequest {
   resolution: string;
 }
 
+export interface SpeakerSegment {
+  id: string;
+  start: number;
+  end: number;
+  speaker_label?: string | null;
+  role: 'doctor' | 'patient' | 'unknown';
+  text: string;
+  confidence?: number | null;
+}
+
+export interface DiarizationProposal {
+  segments: SpeakerSegment[];
+  method: string;
+  warnings: string[];
+  transcript: string;
+  confidence?: number | null;
+  speakers_confirmed: boolean;
+}
+
+export interface ConsultationTranscriptUpdateRequest {
+  transcript: string;
+  allow_clear?: boolean;
+  segments?: SpeakerSegment[] | null;
+  diarization_method?: string | null;
+  speakers_confirmed?: boolean | null;
+}
+
 export interface ConsultationResponse {
   id: string;
   patient_id: string;
   session_id?: string | null;
   status: string;
   transcript?: string;
+  transcript_segments?: SpeakerSegment[] | null;
   extracted_clinical_data?: ClinicalExtraction | null;
   soap_draft?: SoapDraft | null;
   verification_results?: VerificationResults | null;

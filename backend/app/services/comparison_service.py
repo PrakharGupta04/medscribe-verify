@@ -15,6 +15,12 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+ALLERGY_STOP_TOKENS = {
+    "allergy", "allergic", "reaction", "to", "drug", "drugs",
+    "severe", "mild", "moderate", "rash", "hives", "and", "with", "the", "a"
+}
+
+
 def is_negative_allergy_statement(text: Optional[str]) -> bool:
     """Returns True only for explicit negative allergy statements such as NKDA,
     no known drug allergies, no allergies, none reported, and denies allergies.
@@ -425,8 +431,8 @@ def compare_intake_and_consultation(
         item_idx += 1
     elif not m1_no_meds and m2_has_meds:
         m1_lower = m1_meds.lower()
-        matched_meds = [m for m in m2_meds if m.lower() in m1_lower]
-        new_meds = [m for m in m2_meds if m.lower() not in m1_lower]
+        matched_meds = [m for m in m2_meds if re.search(r"\b" + re.escape(m.strip().lower()) + r"\b", m1_lower)]
+        new_meds = [m for m in m2_meds if not re.search(r"\b" + re.escape(m.strip().lower()) + r"\b", m1_lower)]
         if matched_meds:
             items.append(
                 ComparisonItem(
@@ -519,11 +525,18 @@ def compare_intake_and_consultation(
         item_idx += 1
     elif not m1_no_allergies and m2_has_allergies:
         m1_alg_lower = m1_allergies.lower()
-        matched = [
-            a
-            for a in m2_allergies
-            if a.lower() in m1_alg_lower or any(w in m1_alg_lower for w in a.lower().split())
-        ]
+        intake_tokens = {
+            w for w in re.findall(r"\b[a-zA-Z0-9]+\b", m1_alg_lower)
+            if w not in ALLERGY_STOP_TOKENS
+        }
+        matched = []
+        for a in m2_allergies:
+            consult_tokens = {
+                w for w in re.findall(r"\b[a-zA-Z0-9]+\b", a.lower())
+                if w not in ALLERGY_STOP_TOKENS
+            }
+            if intake_tokens and consult_tokens and intake_tokens.intersection(consult_tokens):
+                matched.append(a)
         if matched:
             items.append(
                 ComparisonItem(

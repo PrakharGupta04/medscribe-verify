@@ -105,7 +105,7 @@ def test_successful_submit_and_duplicate_protection(client):
     data = submit_res.json()
 
     assert data["patient_name"] == "Alex Smith"
-    assert data["mrn"].startswith("MRN-2026-")
+    assert data["mrn"].startswith(f"MRN-{datetime.now(timezone.utc).year}-")
     assert data["queue_position"] == 1
     assert data["wait_time_minutes"] == 10
     assert data["summary"]["provenance"] == "patient-reported"

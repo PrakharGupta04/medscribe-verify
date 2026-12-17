@@ -1,36 +1,57 @@
 import re
-import time
 from typing import Optional, Tuple
 import httpx
 
 from backend.app.core.config import settings
+from backend.app.services import llm_client
 
-GROQ_AUDIO_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
-GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
-TRANSLATION_MODEL = "qwen/qwen3.8-27b"
-WHISPER_MODEL = "whisper-large-v3"
+GROQ_AUDIO_URL = f"{settings.GROQ_BASE_URL.rstrip('/')}/audio/transcriptions"
+GROQ_CHAT_URL = f"{settings.GROQ_BASE_URL.rstrip('/')}/chat/completions"
+TRANSLATION_MODEL = settings.LLM_MODEL
+WHISPER_MODEL = settings.WHISPER_MODEL
 
 # Common Hinglish markers, Urdu/Arabic script, and Devanagari Unicode range
 DEVANAGARI_REGEX = re.compile(r"[\u0900-\u097F]")
 URDU_ARABIC_REGEX = re.compile(r"[\u0600-\u06FF]")
 HINGLISH_PROMPT = "Patient clinical intake speaking in Hinglish (Roman Hindi) or English: Mujhe bukhar hai, sar dard, dawai, allergy, koi medicine nahi le raha hoon, paracetamol, fever."
-HINGLISH_KEYWORDS = {
-    "hai", "hain", "mujhe", "mera", "meri", "mere", "ko", "se", "me", "mein",
-    "bukhar", "dard", "gale", "sar", "sir", "pet", "ulti", "chakkar", "khansi",
-    "dawai", "le", "raha", "rahi", "tha", "thi", "bahut", "thoda", "kam",
-    "din", "hafte", "kuch", "nahi", "hota", "hoti", "pehle", "baad", "pe"
+# Strong Hinglish markers uniquely indicative of Romanized Hindi in outpatient medical contexts.
+# Common English homographs ('me', 'sir', 'pet', 'se', 'din', 'le', 'pe') are excluded to avoid
+# false-positive classifications of legitimate English sentences.
+STRONG_HINGLISH_KEYWORDS = {
+    "hai", "hain", "mujhe", "mera", "meri", "mere", "mein", "hum", "aap", "tum",
+    "bukhar", "dard", "gale", "ulti", "chakkar", "khansi", "dawai", "dawakhana",
+    "raha", "rahi", "rahe", "tha", "thi", "bahut", "thoda", "kuch",
+    "nahi", "nahin", "hota", "hoti", "hote", "pehle", "baad", "kripya",
+    "takleef", "bimari", "ilaaj", "saas", "khana", "peena", "jalan", "sujan"
 }
+HINGLISH_KEYWORDS = STRONG_HINGLISH_KEYWORDS
 
 
 def is_hindi_or_hinglish(text: str) -> bool:
+    """
+    Detects whether clinical input is Hindi (Devanagari) or Hinglish (Romanized Hindi).
+
+    Detection strategy:
+    1. If Devanagari Unicode characters are found, return True immediately.
+    2. For Latin script, extract word tokens and match against STRONG_HINGLISH_KEYWORDS.
+       To avoid false positives from English homographs ('me', 'sir', 'pet', etc.),
+       at least 2 distinct strong Hinglish keywords are required.
+
+    Note on trade-off / limitation:
+    Requiring >= 2 distinct strong tokens means isolated single-word Hinglish inputs
+    (e.g., a patient typing only 'Bukhar' or 'Dawai' into a field) will not be detected
+    as Hinglish (false-negative risk) unless accompanied by additional context or written
+    in Devanagari. This conservative threshold is an intentional design choice to guarantee
+    zero false-positive translation interception on English sentences in clinical documentation.
+    """
     if not text:
         return False
     if DEVANAGARI_REGEX.search(text):
         return True
-    # Check lowercase tokens for Hinglish indicators
+    # Check lowercase tokens for Hinglish indicators (requires >= 2 distinct strong tokens)
     tokens = set(re.findall(r"[a-zA-Z]+", text.lower()))
-    matches = tokens.intersection(HINGLISH_KEYWORDS)
-    return len(matches) >= 1
+    matches = tokens.intersection(STRONG_HINGLISH_KEYWORDS)
+    return len(matches) >= 2
 
 
 def normalize_to_clinical_english_with_status(text: Optional[str]) -> Tuple[str, bool]:
@@ -72,27 +93,7 @@ def normalize_to_clinical_english_with_status(text: Optional[str]) -> Tuple[str,
     }
 
     try:
-        resp = None
-        for attempt in range(4):
-            with httpx.Client(timeout=30.0) as client:
-                resp = client.post(
-                    GROQ_CHAT_URL,
-                    headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-                    json=payload,
-                )
-            if resp.status_code == 429 and attempt < 3:
-                wait_sec = 4.0 + (attempt * 2.0)
-                try:
-                    err_data = resp.json()
-                    err_msg = err_data.get("error", {}).get("message", "")
-                    match = re.search(r"try again in ([0-9.]+)s", err_msg)
-                    if match:
-                        wait_sec = float(match.group(1)) + 0.5
-                except Exception:
-                    pass
-                time.sleep(wait_sec)
-                continue
-            break
+        resp = llm_client.chat_completion(payload, url=GROQ_CHAT_URL)
 
         if resp is not None and resp.status_code == 200:
             data = resp.json()
@@ -164,24 +165,19 @@ def transcribe_audio_groq(
         if prompt_param:
             data["prompt"] = prompt_param
 
-        with httpx.Client(timeout=25.0) as client:
-            resp = client.post(
-                GROQ_AUDIO_URL,
-                headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-                files=files,
-                data=data,
-            )
-            if resp.status_code != 200:
-                if resp.status_code == 400 and "audio_too_short" in resp.text:
-                    return "", ""
-                raise RuntimeError(
-                    f"Groq Whisper transcription failed ({resp.status_code}): {resp.text}"
-                )
-            result = resp.json()
-            raw_text = result.get("text", "").strip()
-            detected_lang = (result.get("language") or "").lower()
-            print(f"[WHISPER_DEBUG] Groq status={resp.status_code}, raw_text='{raw_text}', detected_lang='{detected_lang}'", flush=True)
-            return raw_text, detected_lang
+        try:
+            resp = llm_client.audio_transcription(files=files, data=data, url=GROQ_AUDIO_URL)
+        except RuntimeError as exc:
+            err_str = str(exc)
+            if "400" in err_str and "audio_too_short" in err_str:
+                return "", ""
+            raise
+
+        result = resp.json()
+        raw_text = result.get("text", "").strip()
+        detected_lang = (result.get("language") or "").lower()
+        print(f"[WHISPER_DEBUG] Groq status={resp.status_code}, raw_text='{raw_text}', detected_lang='{detected_lang}'", flush=True)
+        return raw_text, detected_lang
 
     def _filter_hallucinations(raw_text: str) -> str:
         if not raw_text:

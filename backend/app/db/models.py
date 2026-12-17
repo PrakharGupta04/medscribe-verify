@@ -28,7 +28,7 @@ class Patient(Base):
     name = Column(String(128), nullable=False)
     dob = Column(String(32), nullable=True)
     phone = Column(String(32), nullable=True)
-    gender = Column(String(32), nullable=True, default="Not specified")
+    gender = Column(String(32), nullable=True, default="Not documented")
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
 
@@ -109,6 +109,7 @@ class Consultation(Base):
     session_id = Column(String(36), ForeignKey("intake_sessions.id"), nullable=True)
     status = Column(String(32), default="in-progress", nullable=False)  # in-progress, completed
     transcript = Column(Text, nullable=True, default="")
+    transcript_segments = Column(Text, nullable=True, default=None)  # JSON-serialized SpeakerSegment list
     extracted_clinical_data = Column(Text, nullable=True, default=None)  # JSON-serialized ClinicalExtraction
     soap_draft = Column(Text, nullable=True, default=None)  # JSON-serialized SoapDraft
     verification_results = Column(Text, nullable=True, default=None)  # JSON-serialized VerificationResults

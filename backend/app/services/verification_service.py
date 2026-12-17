@@ -20,6 +20,29 @@ STOPWORDS = {
     "reports", "report", "denies", "stated", "states", "there", "their",
 }
 
+DOSE_MED_PATTERN = re.compile(
+    r"\b([a-zA-Z][a-zA-Z0-9\-]*)\s+\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units)\b",
+    flags=re.IGNORECASE,
+)
+
+
+def find_ungrounded_dose_medications(
+    claim: str,
+    transcript_lower: str,
+    med_names: List[str],
+) -> List[str]:
+    """Return words immediately before a dose pattern absent from transcript and extraction meds."""
+    ungrounded: List[str] = []
+    for match in DOSE_MED_PATTERN.finditer(claim or ""):
+        med_word = match.group(1)
+        med_lower = med_word.lower()
+        word_pat = re.compile(rf"\b{re.escape(med_lower)}\b")
+        in_transcript = bool(word_pat.search(transcript_lower))
+        in_extraction = any(bool(word_pat.search(m)) for m in med_names)
+        if not in_transcript and not in_extraction:
+            ungrounded.append(med_word)
+    return ungrounded
+
 
 def split_into_sentences(text: str) -> List[str]:
     """Splits a paragraph into discrete clinical claim sentences."""
@@ -53,8 +76,9 @@ def find_matching_snippet(claim: str, text: str) -> Optional[str]:
         if not sent_clean:
             continue
         sent_lower = sent_clean.lower()
-        matches = sum(1 for w in words if w in sent_lower)
-        content_matches = sum(1 for w in content_words if w in sent_lower)
+        sent_tokens = set(re.findall(r"\b[a-zA-Z0-9]+\b", sent_lower))
+        matches = sum(1 for w in words if w in sent_tokens)
+        content_matches = sum(1 for w in content_words if w in sent_tokens)
 
         # Allow content_matches >= 2, or for concise claims (<= 2 content words), require at least 1 content word match (e.g. 'vomiting')
         is_candidate = (content_matches >= 2) or (len(content_words) <= 2 and content_matches >= 1)
@@ -95,6 +119,80 @@ def best_sentence_overlap(claim: str, transcript: str) -> Optional[Tuple[str, in
     if best_sentence is None:
         return None
     return best_sentence, best_matched, len(content_words)
+
+
+NEGATION_SINGLE_WORDS = {
+    "no",
+    "not",
+    "denies",
+    "denied",
+    "deny",
+    "denying",
+    "denial",
+    "without",
+    "never",
+    "none",
+    "nil",
+    "dont",
+    "doesnt",
+}
+
+
+def polarity(text: str) -> str:
+    """
+    Returns 'negative' if text contains a negation cue within 4 tokens before
+    a matched content word, else 'positive'.
+    Cues: no, not, denies, denied, deny, denying, denial, without, never, none, nil, 'do not', 'don't', 'does not'.
+    """
+    if not text:
+        return "positive"
+    clean_text = text.lower().replace("don't", "dont").replace("doesn't", "doesnt")
+    tokens = re.findall(r"\b[a-zA-Z0-9]+\b", clean_text)
+    if not tokens:
+        return "positive"
+
+    content_indices = [
+        i for i, tok in enumerate(tokens)
+        if len(tok) > 3 and tok not in STOPWORDS and tok not in NEGATION_SINGLE_WORDS
+    ]
+    if not content_indices:
+        for i, tok in enumerate(tokens):
+            if tok in NEGATION_SINGLE_WORDS:
+                return "negative"
+            if i + 1 < len(tokens) and tok in ("do", "does") and tokens[i + 1] == "not":
+                return "negative"
+        return "positive"
+
+    for c_idx in content_indices:
+        start_idx = max(0, c_idx - 4)
+        preceding = tokens[start_idx:c_idx]
+        for p_idx, tok in enumerate(preceding):
+            if tok in NEGATION_SINGLE_WORDS:
+                return "negative"
+            if p_idx + 1 < len(preceding) and tok in ("do", "does") and preceding[p_idx + 1] == "not":
+                return "negative"
+
+    return "positive"
+
+
+def has_term(text_lower: str, terms: List[str]) -> bool:
+    """Checks whether any term in terms appears with word boundaries in text_lower."""
+    if not text_lower:
+        return False
+    tl = text_lower.lower()
+    for term in terms:
+        t = term.strip().lower()
+        if not t:
+            continue
+        if t == "temp":
+            pattern = r"\btemp(?:erature)?\b"
+        elif t.endswith(":"):
+            pattern = r"\b" + re.escape(t)
+        else:
+            pattern = r"\b" + re.escape(t) + r"\b"
+        if re.search(pattern, tl):
+            return True
+    return False
 
 
 def verify_soap_claims(
@@ -139,17 +237,26 @@ def verify_soap_claims(
         has_neg_match = any(nf in sent_lower for nf in neg_findings)
         has_history_match = any(h in sent_lower for h in history_items)
 
-        is_supported = False
+        claim_status = "supported"
         evidence_str = ""
         explanation_str = ""
         source_type = "consultation-transcript"
 
         if matched_snippet:
-            is_supported = True
             evidence_str = f'"{matched_snippet}"'
-            explanation_str = "Explicitly documented in consultation transcript."
+            claim_pol = polarity(sent)
+            snippet_pol = polarity(matched_snippet)
+            if claim_pol != snippet_pol and "?" not in matched_snippet:
+                claim_status = "conflicting"
+                explanation_str = (
+                    f"Polarity conflict: claim expresses {claim_pol} finding ('{sent}'), "
+                    f"but consultation transcript documents {snippet_pol} finding ('{matched_snippet}')."
+                )
+            else:
+                claim_status = "supported"
+                explanation_str = "Explicitly documented in consultation transcript."
         elif has_symptom_match or has_med_match or has_allergy_match or has_neg_match or has_history_match:
-            is_supported = True
+            claim_status = "supported"
             matched_items = []
             if has_symptom_match:
                 matched_items.extend([s.name for s in clinical_data.symptoms if s.name.lower() in sent_lower])
@@ -186,11 +293,11 @@ def verify_soap_claims(
             # Check if any significant word appears in transcript
             overlap = best_sentence_overlap(sent, t_clean)
             if overlap is not None and overlap[1] >= 3 and (overlap[1] / overlap[2]) >= 0.6:
-                is_supported = True
+                claim_status = "supported"
                 evidence_str = f'"{overlap[0]}"'
                 explanation_str = "Contextually supported: multiple claim terms appear together in one transcript statement."
             else:
-                is_supported = False
+                claim_status = "unsupported"
                 source_type = "none"
                 evidence_str = "No direct transcript or structured extraction evidence found."
                 explanation_str = "Claim contains statements not explicitly found in transcript."
@@ -200,7 +307,7 @@ def verify_soap_claims(
                 id=f"verif-sub-{claim_idx}",
                 section="subjective",
                 claim=sent,
-                status="supported" if is_supported else "unsupported",
+                status=claim_status,
                 source=source_type,
                 evidence=evidence_str,
                 explanation=explanation_str,
@@ -216,9 +323,9 @@ def verify_soap_claims(
         or obj_text.lower() in {"none", "n/a", "not documented."}
     ):
         # Absence verification: verify that no vitals or exam findings exist
-        has_vitals_in_transcript = any(
-            v in t_lower
-            for v in ["blood pressure", "bp", "pulse", "heart rate", "temperature", "temp", "spo2", "saturation", "exam:", "examination:"]
+        has_vitals_in_transcript = has_term(
+            t_lower,
+            ["blood pressure", "bp", "pulse", "heart rate", "temperature", "temp", "spo2", "saturation", "exam:", "examination:"]
         )
         has_extracted_obs = len(clinical_data.observations) > 0
 
@@ -422,6 +529,21 @@ def verify_soap_claims(
                     )
                 )
             claim_idx += 1
+
+    # Enforce medication-name grounding for any supported claim containing a dose pattern
+    for claim in claims:
+        if claim.status != "supported":
+            continue
+        ungrounded_meds = find_ungrounded_dose_medications(claim.claim, t_lower, med_names)
+        if ungrounded_meds:
+            claim.status = "unsupported"
+            claim.source = "none"
+            claim.evidence = (
+                "No explicit clinician prescription, investigation, or instruction found in transcript."
+                if claim.section == "plan"
+                else "No direct transcript or structured extraction evidence found."
+            )
+            claim.explanation = f"medication name not found in source ({', '.join(ungrounded_meds)})"
 
     # Summarize verification counts
     supported_cnt = sum(1 for c in claims if c.status == "supported")

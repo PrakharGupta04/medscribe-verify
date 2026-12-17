@@ -76,6 +76,7 @@ def test_verification_agent_unit():
     assert any(c.status == "unsupported" for c in bad_plan_claims)
 
 
+@pytest.mark.live_llm
 def test_end_to_end_agentic_consultation_workflow(client: TestClient):
     """
     End-to-end integration test verifying the complete Module 2 Agentic pipeline:

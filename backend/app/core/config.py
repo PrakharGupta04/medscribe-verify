@@ -24,6 +24,20 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     DEFAULT_DOCTOR_NAME: str = "Attending Physician"
 
+    # LLM & Whisper Client
+    LLM_MODEL: str = "qwen/qwen3.8-27b"
+    WHISPER_MODEL: str = "whisper-large-v3"
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    LLM_TIMEOUT_SECONDS: int = 30
+    LLM_MAX_ATTEMPTS: int = 4
+
+    # Speaker Diarization
+    DIARIZATION_BACKEND: str = "text_llm"
+    HF_TOKEN: str = ""
+    DIARIZATION_MODEL: str = "pyannote/speaker-diarization-community-1"
+    DIARIZATION_MAX_AUDIO_MB: int = 24
+    DIARIZATION_NUM_SPEAKERS: int = 2
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:

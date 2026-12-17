@@ -1097,6 +1097,7 @@ def test_pdf_soap_table_wraps_long_clinical_text_without_clipping(db_session):
 # Tests: Hinglish clinical dialogue extraction and SOAP preservation
 # ---------------------------------------------------------------------------
 
+@pytest.mark.live_llm
 def test_hinglish_voice_pipeline_extraction_and_soap_preservation():
     """
     Validate that clinical extraction and SOAP generation correctly process

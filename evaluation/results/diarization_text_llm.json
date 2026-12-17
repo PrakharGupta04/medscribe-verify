@@ -1,0 +1,208 @@
+{
+  "backend": "text_llm",
+  "audio_dir": "evaluation\\data\\audio",
+  "file_count": 5,
+  "stopped_on_429": false,
+  "per_file": [
+    {
+      "file": "primock-day1-c01.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.167674,
+        "false_alarm": 0.014802,
+        "confusion": 0.287356,
+        "der": 0.469832,
+        "total_ref_seconds": 504.67,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    },
+    {
+      "file": "primock-day1-c02.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.080655,
+        "false_alarm": 0.048951,
+        "confusion": 0.378196,
+        "der": 0.507803,
+        "total_ref_seconds": 547.89,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    },
+    {
+      "file": "primock-day1-c03.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.058351,
+        "false_alarm": 0.066925,
+        "confusion": 0.309286,
+        "der": 0.434562,
+        "total_ref_seconds": 521.33,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    },
+    {
+      "file": "primock-day1-c04.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.073772,
+        "false_alarm": 0.056682,
+        "confusion": 0.40715,
+        "der": 0.537604,
+        "total_ref_seconds": 598.6,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    },
+    {
+      "file": "primock-day1-c05.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.058681,
+        "false_alarm": 0.067437,
+        "confusion": 0.339594,
+        "der": 0.465711,
+        "total_ref_seconds": 551.63,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    }
+  ],
+  "items": [
+    {
+      "file": "primock-day1-c01.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.167674,
+        "false_alarm": 0.014802,
+        "confusion": 0.287356,
+        "der": 0.469832,
+        "total_ref_seconds": 504.67,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    },
+    {
+      "file": "primock-day1-c02.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.080655,
+        "false_alarm": 0.048951,
+        "confusion": 0.378196,
+        "der": 0.507803,
+        "total_ref_seconds": 547.89,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    },
+    {
+      "file": "primock-day1-c03.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.058351,
+        "false_alarm": 0.066925,
+        "confusion": 0.309286,
+        "der": 0.434562,
+        "total_ref_seconds": 521.33,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    },
+    {
+      "file": "primock-day1-c04.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.073772,
+        "false_alarm": 0.056682,
+        "confusion": 0.40715,
+        "der": 0.537604,
+        "total_ref_seconds": 598.6,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    },
+    {
+      "file": "primock-day1-c05.wav",
+      "method_used": "text_llm",
+      "der": {
+        "miss": 0.058681,
+        "false_alarm": 0.067437,
+        "confusion": 0.339594,
+        "der": 0.465711,
+        "total_ref_seconds": 551.63,
+        "mapping": {
+          "unknown": "doctor"
+        }
+      },
+      "role_accuracy": 0.0,
+      "warnings": [
+        "Speaker roles could not be determined reliably for several turns; please review speaker labels."
+      ]
+    }
+  ],
+  "overall": {
+    "miss": 0.087827,
+    "false_alarm": 0.050959,
+    "confusion": 0.344316,
+    "der": 0.483102,
+    "role_accuracy": 0.0
+  },
+  "token_usage": {
+    "prompt_tokens": 4135,
+    "completion_tokens": 2048,
+    "total_tokens": 6183
+  },
+  "metadata": {
+    "git_commit_hash": "557dbfd",
+    "date": "2026-12-13T17:55:17.267797+00:00",
+    "python_version": "3.10.11",
+    "model_id": "qwen/qwen3.8-27b"
+  }
+}

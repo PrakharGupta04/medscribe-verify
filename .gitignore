@@ -43,3 +43,7 @@ Frontend/.dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+external_data/
+evaluation/data/external/
+evaluation/data/audio/
